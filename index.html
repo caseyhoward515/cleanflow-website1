@@ -375,7 +375,7 @@
                     value="CleanFlow of Ohio"
                 >
 
-                <h2>Request Your Free Quote</h2>
+                <h2 id="quoteFormTitle" tabindex="-1">Request Your Free Quote</h2>
 
                 <div class="form-group">
                     <input
@@ -411,6 +411,12 @@
                         <option value="Multiple Services">Not Sure / Multiple Services</option>
                     </select>
                 </div>
+
+                <fieldset id="calculatorQuoteDetails" disabled hidden>
+                    <input type="hidden" name="lead_source" value="gutter_cleaning_calculator">
+                    <input type="hidden" name="calculator_estimate">
+                    <p id="calculatorEstimate"></p>
+                </fieldset>
 
                 <div class="form-group">
                     <label for="quoteNotes">
@@ -1532,6 +1538,9 @@
                             exact price, call or text
                             <a href="tel:9374780689">937-478-0689</a>.
                         </p>
+                        <button type="button" class="btn btn-primary" id="calculatorQuoteButton" hidden>
+                            Request my exact quote
+                        </button>
                     </div>
                 </div>
             </div>

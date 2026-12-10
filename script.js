@@ -200,10 +200,12 @@
     resultBox.style.display = "block";
     resultBox.classList.add("active");
 
-    resultBox.scrollIntoView({
-      behavior: scrollBehaviour(),
-      block: "nearest"
-    });
+    return (
+      estimatedPrice.textContent + " for " + linearFeet + " linear feet, " +
+      storiesInput.selectedOptions[0].label.toLowerCase() + ", " +
+      debrisInput.value + " debris, " +
+      (accessInput ? accessInput.value : "typical") + " access"
+    );
   }
 
 
@@ -844,13 +846,47 @@
       return;
     }
 
-    calculateBtn.addEventListener(
-      "click",
-      function (event) {
-        event.preventDefault();
-        calculateGutterEstimate();
+    const quoteButton = document.getElementById("calculatorQuoteButton");
+    const quoteDetails = document.getElementById("calculatorQuoteDetails");
+    const service = document.getElementById("service");
+    const resultBox = document.getElementById("resultBox");
+    let estimate = "";
+
+    function calculate() {
+      estimate = calculateGutterEstimate() || "";
+      quoteButton.hidden = !estimate;
+      if (estimate) {
+        resultBox.scrollIntoView({ behavior: scrollBehaviour(), block: "nearest" });
       }
-    );
+    }
+
+    function clearQuoteDetails() {
+      quoteDetails.disabled = true;
+      quoteDetails.hidden = true;
+    }
+
+    function invalidateEstimate() {
+      estimate = "";
+      quoteButton.hidden = true;
+      resultBox.classList.remove("active");
+      resultBox.style.display = "";
+      clearQuoteDetails();
+    }
+
+    calculateBtn.addEventListener("click", calculate);
+    service.addEventListener("change", clearQuoteDetails);
+    service.form.addEventListener("reset", clearQuoteDetails);
+    quoteButton.addEventListener("click", function () {
+      if (!estimate) return;
+      service.value = "Gutter Cleaning";
+      service.form.elements.namedItem("calculator_estimate").value = estimate;
+      document.getElementById("calculatorEstimate").textContent = "Your estimate: " + estimate + ".";
+      quoteDetails.disabled = false;
+      quoteDetails.hidden = false;
+      const title = document.getElementById("quoteFormTitle");
+      title.focus({ preventScroll: true });
+      title.scrollIntoView({ behavior: scrollBehaviour(), block: "start" });
+    });
 
     const inputs = [
       "linearFeet",
@@ -864,12 +900,13 @@
       .filter(Boolean);
 
     inputs.forEach(function (input) {
+      input.addEventListener(input.tagName === "SELECT" ? "change" : "input", invalidateEstimate);
       input.addEventListener(
         "keydown",
         function (event) {
           if (event.key === "Enter") {
             event.preventDefault();
-            calculateGutterEstimate();
+            calculate();
           }
         }
       );
@@ -3408,6 +3445,7 @@
 
       serviceSelect.value =
         service.quoteValue;
+      serviceSelect.dispatchEvent(new Event("change"));
 
       return true;
     }

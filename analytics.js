@@ -27,6 +27,14 @@
   gtag("js", new Date());
   gtag("config", measurementId, { allow_google_signals: false });
 
+  function leadParameters(details, source) {
+    const params = { form_name: details.name };
+    if (details.name === "quote" && source === "gutter_cleaning_calculator") {
+      params.lead_source = source;
+    }
+    return params;
+  }
+
   // The POST handler stores this only after Formspree accepts the request.
   // Consume it on arrival, when the queued event has time to reach Google.
   try {
@@ -35,7 +43,7 @@
       sessionStorage.removeItem(receiptKey);
       const details = forms.get(receipt.formId);
       if (details && receipt.url === location.href) {
-        gtag("event", "generate_lead", { form_name: details.name });
+        gtag("event", "generate_lead", leadParameters(details, receipt.leadSource));
       }
     }
   } catch {
@@ -67,10 +75,13 @@
     status.classList.remove("error", "success");
     status.textContent = "Sending your request…";
 
+    let leadSource;
     try {
+      const body = new FormData(form);
+      leadSource = body.get("lead_source");
       const response = await fetch(form.action, {
         method: "POST",
-        body: new FormData(form),
+        body,
         headers: { Accept: "application/json" },
         redirect: "error"
       });
@@ -103,14 +114,14 @@
       }
     }
     try {
-      sessionStorage.setItem(receiptKey, JSON.stringify({ formId: form.id, url: destination }));
+      sessionStorage.setItem(receiptKey, JSON.stringify({ formId: form.id, url: destination, leadSource }));
       navigate();
     } catch {
       // Restricted storage: let GA dispatch before navigation, with a deadline
       // so analytics blockers cannot hold up the confirmation page.
       const timer = setTimeout(navigate, 800);
       gtag("event", "generate_lead", {
-        form_name: details.name,
+        ...leadParameters(details, leadSource),
         event_callback() { clearTimeout(timer); navigate(); }
       });
     }

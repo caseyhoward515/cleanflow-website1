@@ -284,6 +284,14 @@ nav ul li a:hover::after, nav ul li a.active::after { width: 100%; }
 
 .result-note { font-size: 14px; color: var(--gray); }
 
+#calculatorQuoteButton[hidden] { display: none; }
+
+#calculatorQuoteDetails { border: 0; padding: 0; margin: 0; }
+
+#calculatorEstimate { font-size: 0.95rem; }
+
+#quoteFormTitle { scroll-margin-top: 7rem; }
+
 .signs-section { background-color: var(--light); padding: 60px 0; }
 
 .signs-container { margin-top: 40px; }
