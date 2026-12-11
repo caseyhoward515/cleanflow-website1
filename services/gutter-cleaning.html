@@ -241,86 +241,6 @@
       <div class="cleaning-calculator-card">
         <h2 id="cleaningCalculatorTitle">Gutter cleaning cost calculator</h2>
         <p id="cleaningEstimateFallback"><a href="tel:9374780689">Call</a> or <a href="sms:9374780689">text 937-478-0689</a> for your free estimate.</p>
-        <form id="cleaningEstimateForm" aria-labelledby="cleaningCalculatorTitle" hidden>
-          <div class="cleaning-fields">
-            <div class="form-group">
-              <label for="homeSize">About how big is your home?</label>
-              <select id="homeSize" required>
-                <option value="" disabled selected>Choose a size</option>
-                <option value="small">Under 1,500 sq. ft.</option>
-                <option value="medium">1,500–2,500 sq. ft.</option>
-                <option value="large">Over 2,500 sq. ft.</option>
-                <option value="unknown">I’m not sure</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label for="cleaningStories">How many stories?</label>
-              <select id="cleaningStories" required>
-                <option value="" disabled selected>Choose stories</option>
-                <option value="1">1 story</option>
-                <option value="2">2 stories</option>
-              </select>
-            </div>
-          </div>
-          <details class="cleaning-options">
-            <summary>Refine my estimate (optional)</summary>
-            <div class="cleaning-fields">
-              <div class="form-group">
-                <label for="cleaningFeet">Gutter length, if known</label>
-                <input type="number" id="cleaningFeet" min="50" max="500" step="any" inputmode="decimal" placeholder="50–500 linear ft.">
-              </div>
-              <div class="form-group">
-                <label for="cleaningDebris">Debris level</label>
-                <select id="cleaningDebris">
-                  <option value="light">Light</option>
-                  <option value="medium" selected>Typical</option>
-                  <option value="heavy">Heavy buildup</option>
-                </select>
-              </div>
-              <div class="form-group">
-                <label for="cleaningAccess">Ladder access</label>
-                <select id="cleaningAccess">
-                  <option value="easy">Easy</option>
-                  <option value="typical" selected>Typical</option>
-                  <option value="difficult">Tight or sloped</option>
-                </select>
-              </div>
-            </div>
-          </details>
-          <button type="submit" class="btn btn-primary">Show my price range</button>
-        </form>
-
-        <div id="cleaningResult" tabindex="-1" role="region" aria-labelledby="cleaningResultTitle" hidden>
-          <h3 id="cleaningResultTitle">Your estimated range</h3>
-          <p id="cleaningPrice"></p>
-          <p id="cleaningBasis"></p>
-          <button type="button" id="showCleaningQuote" class="btn btn-primary" aria-expanded="false" aria-controls="quoteForm">Request my exact quote</button>
-        </div>
-        <form id="quoteForm" action="https://formspree.io/f/xpqqeklz" method="post" aria-labelledby="cleaningQuoteTitle" hidden>
-          <input type="hidden" name="_next" value="https://www.cleanflowohio.com/?submitted=true#formMessage">
-          <input type="hidden" name="_subject" value="New CleanFlow Quote Request">
-          <input type="hidden" name="company" value="CleanFlow of Ohio">
-          <input type="hidden" name="service" value="Gutter Cleaning">
-          <input type="hidden" name="lead_source" value="gutter_cleaning_calculator">
-          <input type="hidden" name="calculator_estimate">
-          <h3 id="cleaningQuoteTitle">Where can we reach you?</h3>
-          <div class="cleaning-fields">
-            <div class="form-group">
-              <label for="cleaningQuoteName">Your name</label>
-              <input type="text" id="cleaningQuoteName" name="name" autocomplete="name" required>
-            </div>
-            <div class="form-group">
-              <label for="cleaningQuotePhone">Phone number</label>
-              <input type="tel" id="cleaningQuotePhone" name="phone" autocomplete="tel" required>
-            </div>
-            <div class="form-group cleaning-address">
-              <label for="cleaningQuoteAddress">Service address (optional)</label>
-              <input type="text" id="cleaningQuoteAddress" name="address" autocomplete="street-address" placeholder="Street address and city">
-            </div>
-          </div>
-          <button type="submit" class="btn btn-primary">Send quote request</button>
-          <div id="formMessage" class="form-message" role="status"></div>
-        </form>
       </div>
     </section>
 
@@ -871,5 +791,6 @@
 
   <script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js" defer></script>
   <script src="../script.js" defer></script>
+  <script src="/cleaning-calculator.js" defer></script>
 </body>
 </html>

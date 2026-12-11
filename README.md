@@ -9,8 +9,8 @@ gutter installation, dryer vent cleaning, and drainage-related exterior services
 ## Project Overview
 
 This repository contains the custom-built static frontend for **CleanFlow of Ohio**.
-The site is semantic HTML, one shared stylesheet, and one shared vanilla-JavaScript
-file. There is no framework, no build step, and no package manifest — the files in
+The site uses semantic HTML, CSS, and vanilla JavaScript.
+There is no framework, no build step, and no package manifest — the files in
 this repository are the files that ship.
 
 That means there are **no local package dependencies to install**, but the site is
@@ -60,6 +60,7 @@ cleanflow-website1/
 ├── services.html
 ├── about.html
 ├── script.js
+├── cleaning-calculator.js
 ├── style.css
 ├── sitemap.xml
 ├── robots.txt
@@ -107,7 +108,7 @@ page only wires up the components it actually contains.
 | --- | --- |
 | Service wheel | A complete six-service static fallback ships in every page. JavaScript enhances that markup and only fills the overlay if a page shipped it empty. Exactly one floating trigger is guaranteed. |
 | Mobile navigation | Toggle button with `aria-expanded` / `aria-controls`, Escape to close, and focus moved into and restored out of the menu. |
-| Cost calculator | Gutter-cleaning estimate range. Inputs: linear feet, stories, debris level, access conditions. Produces a range, never a binding quote. |
+| Cost calculator | The homepage and gutter-cleaning page share the same form and price calculation. Home size and stories give an estimated range. Homeowners can enter gutter length, debris level and access to refine it, then request an exact quote below the result. |
 | CleanFlow Checkup | Guided questionnaire that assembles a summary, preselects the quote form's service, and posts to Formspree as `multipart/form-data` with optional photos. Photos are validated client-side for type, per-file size, and total size before submit. |
 | Review carousel | Auto-advancing with pause control, dot navigation with `aria-current`, and reduced-motion handling. |
 | Accordions | Semantic buttons with `aria-expanded` and `aria-controls`. |
