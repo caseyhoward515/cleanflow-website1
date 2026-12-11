@@ -17,6 +17,7 @@
   const CALCULATOR_MAX_LINEAR_FEET = 500;
   const CALCULATOR_FLOOR_PRICE = 150;
   const CALCULATOR_RANGE_HALF_WIDTH = 20;
+  const ACCESS_PREMIUM = 45;
 
   const CALCULATOR_STORY_BASE = {
     "1": 185,
@@ -71,26 +72,16 @@
     return debrisAdjustments[debrisLevel] || 0;
   }
 
-  function getAccessAdjustment(accessLevel) {
-    const accessAdjustments = {
-      easy: -10,
-      typical: 0,
-      difficult: 45
-    };
-
-    return accessAdjustments[accessLevel] || 0;
-  }
-
   function getEstimateRange(options) {
     const base =
       CALCULATOR_STORY_BASE[options.stories] ||
       CALCULATOR_STORY_BASE["1"];
 
+    const easyAccessCredit = options.access === "easy" ? 10 : 0;
     const centre =
       base +
       getSizeAdjustment(options.linearFeet) +
-      getDebrisAdjustment(options.debris) +
-      getAccessAdjustment(options.access);
+      getDebrisAdjustment(options.debris) - easyAccessCredit;
 
     let low = centre - CALCULATOR_RANGE_HALF_WIDTH;
     let high = centre + CALCULATOR_RANGE_HALF_WIDTH;
@@ -102,10 +93,12 @@
       low = CALCULATOR_FLOOR_PRICE;
     }
 
-    return {
-      low: roundToNearestFive(low),
-      high: roundToNearestFive(high)
-    };
+    // Ground and roof conditions share one allowance for repeated ladder moves.
+    // Apply it to the floor-adjusted range so the stated $45 is consistent.
+    const difficultAccess = options.access === "difficult" || options.roof === "steep";
+    if (difficultAccess) low += ACCESS_PREMIUM;
+    if (difficultAccess || options.roof === "mixed") high += ACCESS_PREMIUM;
+    return { low: roundToNearestFive(low), high: roundToNearestFive(high) };
   }
 
   // Approximate lengths for the cleaning ballpark, using the existing
@@ -117,6 +110,26 @@
     large: [CALCULATOR_TYPICAL_LINEAR_FEET, CALCULATOR_MAX_LINEAR_FEET],
     unknown: [CALCULATOR_MIN_LINEAR_FEET, CALCULATOR_MAX_LINEAR_FEET]
   };
+
+  const roofChoices = [
+    ["gentle", "Mostly gentle slopes"],
+    ["mixed", "Some steep sections"],
+    ["steep", "Mostly steep slopes"],
+    ["unknown", "I’m not sure"]
+  ];
+
+  const roofOptions = roofChoices.map(([value, label]) => {
+    const unknown = value === "unknown";
+    const illustration = unknown ? "" : `
+      <svg aria-hidden="true" focusable="false" viewBox="0 0 100 68">
+        <use href="/assets/cleaning-roof-shapes.svg#${value}"></use>
+      </svg>`;
+    return `
+      <label class="cleaning-roof-choice${unknown ? " cleaning-roof-unknown" : ""}">
+        <input type="radio" name="cleaningRoof" value="${value}"${unknown ? " checked" : ""}>
+        <span class="cleaning-roof-tile">${illustration}<span>${label}</span></span>
+      </label>`;
+  }).join("");
 
   const calculatorForms = `
     <form id="cleaningEstimateForm" aria-labelledby="cleaningCalculatorTitle" hidden>
@@ -140,40 +153,51 @@
           </select>
         </div>
       </div>
-      <details class="cleaning-options">
-        <summary>Refine my estimate (optional)</summary>
-        <div class="cleaning-fields">
-          <div class="form-group">
-            <label for="cleaningFeet">Gutter length, if known</label>
-            <input type="number" id="cleaningFeet" min="50" max="500" step="any" inputmode="decimal" placeholder="50–500 linear ft.">
+      <button type="submit" id="showCleaningRange" class="btn btn-primary">Show my price range</button>
+
+      <div id="cleaningResult" tabindex="-1" role="region" aria-labelledby="cleaningResultTitle" hidden>
+        <h3 id="cleaningResultTitle">Your estimated range</h3>
+        <p id="cleaningPrice" aria-live="polite" aria-atomic="true"></p>
+        <button type="button" id="showCleaningQuote" class="btn btn-primary" aria-expanded="false" aria-controls="cleaningQuoteForm">Request my free on-site estimate</button>
+        <p class="cleaning-reassurance">We’ll confirm the price with you before any work begins.</p>
+
+        <details class="cleaning-options cleaning-roof-details">
+          <summary>Refine my range</summary>
+          <fieldset class="cleaning-roof-fieldset">
+            <legend>From the yard, which picture looks most like the roof above your gutters?</legend>
+            <div class="cleaning-roof-options">${roofOptions}
+            </div>
+            <p class="form-helper">Steeper sections can take longer to clean because we may need to move the ladder more often.</p>
+          </fieldset>
+          <div class="cleaning-fields">
+            <div class="form-group">
+              <label for="cleaningAccess">Is there room to set a ladder along the house?</label>
+              <select id="cleaningAccess">
+                <option value="easy">Plenty of level, open ground</option>
+                <option value="typical">Mostly clear, with a few obstacles</option>
+                <option value="difficult">Tight spaces, sloped ground or large obstacles</option>
+                <option value="unknown" selected>I’m not sure</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="cleaningDebris">Debris level</label>
+              <select id="cleaningDebris">
+                <option value="light">Light</option>
+                <option value="medium" selected>Typical</option>
+                <option value="heavy">Heavy buildup</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="cleaningFeet">Gutter length, if known</label>
+              <input type="number" id="cleaningFeet" min="50" max="500" step="any" inputmode="decimal" placeholder="50–500 linear ft." aria-describedby="cleaningFeetError">
+              <span id="cleaningFeetError" hidden>Enter 50–500 ft, or leave this blank to use your home size.</span>
+            </div>
           </div>
-          <div class="form-group">
-            <label for="cleaningDebris">Debris level</label>
-            <select id="cleaningDebris">
-              <option value="light">Light</option>
-              <option value="medium" selected>Typical</option>
-              <option value="heavy">Heavy buildup</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label for="cleaningAccess">Ladder access</label>
-            <select id="cleaningAccess">
-              <option value="easy">Easy</option>
-              <option value="typical" selected>Typical</option>
-              <option value="difficult">Tight or sloped</option>
-            </select>
-          </div>
-        </div>
-      </details>
-      <button type="submit" class="btn btn-primary">Show my price range</button>
+          <p id="cleaningBasis"></p>
+        </details>
+      </div>
     </form>
 
-    <div id="cleaningResult" tabindex="-1" role="region" aria-labelledby="cleaningResultTitle" hidden>
-      <h3 id="cleaningResultTitle">Your estimated range</h3>
-      <p id="cleaningPrice"></p>
-      <p id="cleaningBasis"></p>
-      <button type="button" id="showCleaningQuote" class="btn btn-primary" aria-expanded="false" aria-controls="cleaningQuoteForm">Request my exact quote</button>
-    </div>
     <form id="cleaningQuoteForm" action="https://formspree.io/f/xpqqeklz" method="post" aria-labelledby="cleaningQuoteTitle" hidden>
       <input type="hidden" name="_next" value="https://www.cleanflowohio.com/?submitted=true#formMessage">
       <input type="hidden" name="_subject" value="New CleanFlow Quote Request">
@@ -196,7 +220,7 @@
           <input type="text" id="cleaningQuoteAddress" name="address" autocomplete="street-address" placeholder="Street address and city">
         </div>
       </div>
-      <button type="submit" class="btn btn-primary">Send quote request</button>
+      <button type="submit" class="btn btn-primary">Send estimate request</button>
       <div id="cleaningQuoteStatus" class="form-message" role="status"></div>
     </form>`;
 
@@ -209,6 +233,7 @@
     const size = document.getElementById("homeSize");
     const stories = document.getElementById("cleaningStories");
     const feet = document.getElementById("cleaningFeet");
+    const feetError = document.getElementById("cleaningFeetError");
     const debris = document.getElementById("cleaningDebris");
     const access = document.getElementById("cleaningAccess");
     const result = document.getElementById("cleaningResult");
@@ -217,46 +242,57 @@
     const showQuote = document.getElementById("showCleaningQuote");
     const quote = document.getElementById("cleaningQuoteForm");
     const estimateField = quote.elements.namedItem("calculator_estimate");
-
-    function invalidate() {
-      size.required = !feet.value;
-      result.hidden = true;
-      quote.hidden = true;
-      estimateField.value = "";
-      showQuote.setAttribute("aria-expanded", "false");
+    // Keep floating shortcuts clear of the result, roof choices and contact form.
+    if (typeof IntersectionObserver === "function") {
+      const observer = new IntersectionObserver(([entry]) => {
+        document.body.classList.toggle("cleaning-calculator-in-view", entry.isIntersecting);
+      }, { rootMargin: "-12% 0px -12% 0px" });
+      observer.observe(form.closest(".cleaning-calculator"));
     }
 
-    form.addEventListener("input", invalidate);
-    form.addEventListener("change", invalidate);
-    // Reveal any invalid optional field before the browser moves focus to it.
-    form.addEventListener("invalid", function (event) {
-      const details = event.target.closest("details");
-      if (details) details.open = true;
-    }, true);
+    function updateRange() {
+      if (result.hidden) return;
+      feetError.hidden = feet.validity.valid;
+      feet.setAttribute("aria-invalid", String(!feet.validity.valid));
+      showQuote.disabled = !size.validity.valid || !stories.validity.valid || !feet.validity.valid;
+      if (showQuote.disabled) {
+        price.textContent = feet.validity.valid ? "Choose a home size and story count" : "Check your gutter length";
+        basis.textContent = "";
+        estimateField.value = "";
+        return;
+      }
 
-    form.addEventListener("submit", function (event) {
-      event.preventDefault();
       const measured = feet.value !== "";
       const [shortRun, longRun] = measured
         ? [feet.valueAsNumber, feet.valueAsNumber]
         : homeSizeFeet[size.value];
-      const conditions = { stories: stories.value, debris: debris.value, access: access.value };
+      const roof = form.elements.namedItem("cleaningRoof").value;
+      const conditions = { stories: stories.value, debris: debris.value, access: access.value, roof };
       const low = getEstimateRange({ ...conditions, linearFeet: shortRun }).low;
       const high = getEstimateRange({ ...conditions, linearFeet: longRun }).high;
       const lengthBasis = measured
-        ? feet.value + " ft of gutter"
-        : shortRun + "–" + longRun + " ft of gutter";
+        ? "Based on " + feet.value + " ft of gutter."
+        : "Assumes " + shortRun + "–" + longRun + " ft of gutter.";
 
       price.textContent = formatMoney(low) + "–" + formatMoney(high);
-      basis.textContent = (measured ? "Based on " : "Assumes ") + lengthBasis +
-        ", " + debris.value + " debris and " + access.value + " access. We confirm your price on site.";
-      const sizeLabel = measured ? "entered length" : size.selectedOptions[0].textContent.trim();
-      estimateField.value = price.textContent + " (" + sizeLabel + ", " +
-        stories.selectedOptions[0].textContent.trim() + "). " + basis.textContent;
+      basis.textContent = lengthBasis;
+      const roofLabel = roofChoices.find(([value]) => value === roof)[1];
+      estimateField.value = price.textContent + ". " + size.selectedOptions[0].label +
+        ", " + stories.selectedOptions[0].label + ". " + lengthBasis +
+        " Roof: " + roofLabel + ". Ladder space: " + access.selectedOptions[0].label +
+        ". Debris: " + debris.selectedOptions[0].label + ".";
+    }
+
+    form.addEventListener("input", updateRange);
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      if (!result.hidden) return;
       result.hidden = false;
+      document.getElementById("showCleaningRange").hidden = true;
+      updateRange();
       result.focus({ preventScroll: true });
       const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
-      result.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "nearest" });
+      result.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
     });
 
     showQuote.addEventListener("click", function () {
@@ -264,8 +300,15 @@
       showQuote.setAttribute("aria-expanded", "true");
       document.getElementById("cleaningQuoteName").focus();
     });
+    quote.addEventListener("submit", function (event) {
+      // Recompute from the current answers before the shared submit handler reads FormData.
+      updateRange();
+      if (estimateField.value) return;
+      event.preventDefault();
+      if (!feet.validity.valid) feet.closest("details").open = true;
+      form.reportValidity();
+    });
 
-    invalidate();
     form.hidden = false;
     fallback.hidden = true;
   }
