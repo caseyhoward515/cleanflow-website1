@@ -896,7 +896,7 @@
     status.innerHTML = `
       <span class="quote-confirmation">
         <img src="/assets/brand/cleanflow-thumbs-up.webp" alt="" width="288" height="288">
-        <span><strong>We got your request.</strong> Casey will follow up by call or text.</span>
+        <span><strong>Thank you for reaching out to CleanFlow of Ohio.</strong> Someone from our team will call or text you to go over the details.</span>
       </span>`;
     status.classList.add("success");
     status.style.display = "block";
