@@ -831,14 +831,6 @@
     const floatingCta =
       document.getElementById("floating-cta");
 
-    const quoteForm = document.getElementById("quoteForm");
-    if (quoteForm && "IntersectionObserver" in window) {
-      const observer = new IntersectionObserver(([entry]) => {
-        document.body.classList.toggle("quote-form-in-view", entry.isIntersecting);
-      });
-      observer.observe(quoteForm);
-    }
-
     function handleScroll() {
       const scrolled =
         window.scrollY > 120;
