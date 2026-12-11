@@ -828,9 +828,6 @@
     const backToTop =
       document.getElementById("back-to-top");
 
-    const floatingCta =
-      document.getElementById("floating-cta");
-
     function handleScroll() {
       const scrolled =
         window.scrollY > 120;
@@ -849,13 +846,6 @@
 
       if (backToTop) {
         backToTop.classList.toggle(
-          "active",
-          scrolled
-        );
-      }
-
-      if (floatingCta) {
-        floatingCta.classList.toggle(
           "active",
           scrolled
         );
@@ -1305,6 +1295,14 @@
 
     if (!checkup || !invite || !startBtn) {
       return;
+    }
+
+    const section = invite.closest(".gc-section");
+    if (section && "IntersectionObserver" in window) {
+      const observer = new IntersectionObserver(([entry]) => {
+        document.body.classList.toggle("checkup-in-view", entry.isIntersecting);
+      }, { rootMargin: "-12% 0px -12% 0px" });
+      observer.observe(section);
     }
 
     const questionPanel =

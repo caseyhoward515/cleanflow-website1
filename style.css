@@ -104,7 +104,7 @@ a:hover { color: var(--accent); }
 
 header { background-color: rgba(255, 255, 255, 0.95); position: fixed; width: 100%; z-index: 1000; top: 0; margin-top: 40px; transition: all 0.3s ease; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1); }
 
-header.sticky, header.scrolled { padding: 10px 0; margin-top: 0; }
+header.sticky, header.scrolled { padding: 10px 0; margin-top: 0; background-color: #fff; }
 
 .header-container { display: flex; justify-content: space-between; align-items: center; padding: 20px 0; transition: all 0.3s ease; }
 
@@ -167,21 +167,23 @@ nav ul li a:hover::after, nav ul li a.active::after { width: 100%; }
 
 @keyframes floatingServiceHugePulse { 0% { box-shadow: 0 16px 36px rgba(30, 60, 114, 0.35), 0 0 0 0 rgba(243, 156, 18, 0.78); transform: translateY(0) scale(1); } 55% { box-shadow: 0 18px 42px rgba(30, 60, 114, 0.38), 0 0 0 24px rgba(243, 156, 18, 0); transform: translateY(-2px) scale(1.045); } 100% { box-shadow: 0 16px 36px rgba(30, 60, 114, 0.35), 0 0 0 0 rgba(243, 156, 18, 0); transform: translateY(0) scale(1); } }
 
-.floating-cta { position: fixed; bottom: 90px; right: 20px; z-index: 998; opacity: 0; visibility: hidden; transition: all 0.3s ease; }
+/* Paint the hero/quote boundary 12px below the form's top without moving its fields. */
+#main-content {
+    --quote-padding: 50px;
+    --quote-card-margin: -100px;
+    --quote-edge: calc(var(--quote-padding) + var(--quote-card-margin) + 12px);
+}
 
-.floating-cta.active { opacity: 1; visibility: visible; }
+#hero { height: 100vh; isolation: isolate; display: flex; align-items: center; text-align: center; color: white; position: relative; padding: 0; margin-top: 40px; }
 
-.floating-cta a { display: flex; align-items: center; justify-content: center; width: 60px; height: 60px; border-radius: 50%; background: var(--accent); color: white; font-size: 24px; box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3); transition: all 0.3s ease; animation: pulse 2s infinite; }
-
-.floating-cta a:hover { background: var(--accent-dark); transform: scale(1.1); color: white; }
-
-.floating-cta .cta-label { position: absolute; right: 70px; background: var(--dark); color: white; padding: 8px 15px; border-radius: 5px; font-size: 14px; font-weight: 600; white-space: nowrap; opacity: 0; visibility: hidden; transition: all 0.3s ease; }
-
-.floating-cta:hover .cta-label { opacity: 1; visibility: visible; }
-
-.floating-cta .cta-label:after { content: ''; position: absolute; right: -8px; top: 50%; transform: translateY(-50%); border-width: 8px 0 8px 8px; border-style: solid; border-color: transparent transparent transparent var(--dark); }
-
-#hero { height: 100vh; background: url('/assets/brand/hero-pattern.svg') no-repeat center center/cover, radial-gradient(circle at 18% 18%, rgba(243, 156, 18, 0.22), transparent 32%), radial-gradient(circle at 84% 12%, rgba(58, 111, 199, 0.38), transparent 34%), linear-gradient(135deg, #1e3c72 0%, #24487f 48%, #2c5aa0 100%); display: flex; align-items: center; text-align: center; color: white; position: relative; padding: 0; margin-top: 40px; }
+#hero::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 calc(0px - var(--quote-edge));
+    z-index: -1;
+    pointer-events: none;
+    background: url('/assets/brand/hero-pattern.svg') no-repeat center center/cover, radial-gradient(circle at 18% 18%, rgba(243, 156, 18, 0.22), transparent 32%), radial-gradient(circle at 84% 12%, rgba(58, 111, 199, 0.38), transparent 34%), linear-gradient(135deg, #1e3c72 0%, #24487f 48%, #2c5aa0 100%);
+}
 
 .hero-content { max-width: 800px; margin: 0 auto; }
 
@@ -196,11 +198,21 @@ nav ul li a:hover::after, nav ul li a.active::after { width: 100%; }
 @keyframes bounce { 0%, 20%, 50%, 80%, 100% { transform: translateY(0); } 40% { transform: translateY(-20px); } 60% { transform: translateY(-10px); } }
 
 .lead-form-section {
-    padding: 50px 0;
+    position: relative;
+    isolation: isolate;
+    padding: var(--quote-padding) 0;
+}
+
+.lead-form-section::before {
+    content: "";
+    position: absolute;
+    inset: var(--quote-edge) 0 0;
+    z-index: -1;
+    pointer-events: none;
     background: linear-gradient(124deg, #d8e8f3 0%, #b5cfe4 57%, #97b9d1 100%);
 }
 
-.lead-form { background: #fff; box-shadow: 0 5px 25px rgba(0, 0, 0, 0.08); padding: 30px; border-radius: 10px; margin-top: -100px; position: relative; z-index: 2; }
+.lead-form { background: #fff; box-shadow: 0 5px 25px rgba(0, 0, 0, 0.08); padding: 30px; border-radius: 10px; margin-top: var(--quote-card-margin); position: relative; z-index: 2; }
 
 .lead-form h2, .lead-form h3 { color: var(--primary); margin-bottom: 20px; text-align: center; font-size: 1.6rem; padding-bottom: 0; }
 
@@ -475,7 +487,7 @@ nav ul li a:hover::after, nav ul li a.active::after { width: 100%; }
 .cleaning-calculator .btn { min-height: 44px; font-family: inherit; text-transform: none; letter-spacing: 0; }
 .cleaning-calculator #showCleaningRange { margin-top: 12px; }
 @media (max-width: 767.98px) {
-    .cleaning-calculator-in-view :is(.floating-service-trigger, .floating-cta, .back-to-top) {
+    .cleaning-calculator-in-view :is(.floating-service-trigger, .back-to-top) {
         display: none;
     }
 }
@@ -960,9 +972,7 @@ h2 {
     grid-template-columns: 1fr 1fr;
 }
 
-.lead-form {
-    margin-top: -50px;
-}
+#main-content { --quote-card-margin: -50px; }
 
 .premium-service-card,
 .premium-service-card.card-from-right {
@@ -1109,9 +1119,7 @@ header.scrolled .header-container {
     align-items: center;
 }
 
-.lead-form {
-    margin-top: -30px;
-}
+#main-content { --quote-card-margin: -30px; }
 
 .topbar {
     padding: 10px 0;
@@ -1135,21 +1143,6 @@ header.scrolled .header-container {
 
 .floating-service-trigger i {
     font-size: 17px;
-}
-
-.floating-cta {
-    bottom: 80px;
-    right: 15px;
-}
-
-.floating-cta a {
-    width: 55px;
-    height: 55px;
-    font-size: 22px;
-}
-
-.floating-cta .cta-label {
-    display: none;
 }
 
 .services-hero-wow {
@@ -1198,9 +1191,10 @@ h2 {
     font-size: 1.8rem;
 }
 
+#main-content { --quote-card-margin: 0px; }
+
 .lead-form {
     padding: 20px 15px;
-    margin-top: 0;
 }
 
 .logo {
@@ -1530,6 +1524,10 @@ h2 {
 
 .gc-shell { position: relative; z-index: 1; }
 
+.gc-section { scroll-margin-top: 5rem; }
+.checkup-in-view #header { background-color: white; }
+.checkup-in-view :is(.floating-service-trigger, .back-to-top) { display: none; }
+
 .gc-invite { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(330px, 0.92fr); gap: 28px; align-items: stretch; background: #ffffff; border: 1px solid rgba(30, 60, 114, 0.08); border-radius: 30px; padding: 34px; box-shadow: 0 22px 60px rgba(30, 60, 114, 0.12); }
 
 .gc-invite.is-hidden { display: none; }
@@ -1792,6 +1790,39 @@ h2 {
 }
 }
 
+/* Fit both invitation panels side by side on unfolded phones and small tablets. */
+@media (min-width: 650px) and (max-width: 991.98px) {
+    .gc-section { padding: clamp(30px, 9vh, 65px) 0; }
+    .gc-section > .container {
+        max-width: 760px;
+        padding-inline: clamp(22px, 5vw, 38px);
+    }
+    .gc-invite {
+        grid-template-columns: minmax(0, .99fr) minmax(0, 1.01fr);
+        padding: 23px;
+        gap: 22px;
+    }
+    .gc-invite-copy h2 { font-size: 1.8rem; line-height: 1.2; }
+    .gc-invite-copy p { font-size: 1rem; line-height: 1.55; }
+    .gc-kicker { font-size: .74rem; }
+    .gc-invite-card {
+        padding: 12px;
+        gap: 9px;
+        align-content: center;
+        border-radius: 18px;
+    }
+    .gc-mini-step {
+        grid-template-columns: 28px minmax(0, 1fr);
+        padding: 10px;
+        gap: 9px;
+        border-radius: 12px;
+    }
+    .gc-mini-step span { width: 28px; height: 31px; border-radius: 8px; font-size: 15px; }
+    .gc-mini-step p { font-size: .875rem; line-height: 1.45; text-wrap: pretty; }
+    .gc-mini-step strong { font-size: .9375rem; }
+    .gc-start-btn { padding-inline: 8px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
 
 .gc-tool {
@@ -1974,7 +2005,6 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible, summary:focus-v
 
     .btn-pulse,
     .floating-service-trigger,
-    .floating-cta a,
     .hero-main-cta,
     .hero-call-cta,
     .scroll-down,
