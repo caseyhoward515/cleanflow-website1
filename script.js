@@ -532,8 +532,15 @@
               "[data-service-menu-trigger]"
             );
 
-      if (target) {
+      if (target && target.getClientRects().length) {
         target.focus();
+      } else {
+        // Rotation or unfolding can replace the shortcut with header navigation.
+        const toggle = document.getElementById("menu-toggle");
+        const headerTarget = toggle && toggle.getClientRects().length
+          ? toggle
+          : document.getElementById("services-link");
+        if (headerTarget) headerTarget.focus();
       }
     }
 
@@ -873,6 +880,21 @@
         }
       );
     }
+  }
+
+  function hideServicesDuringQuotes() {
+    const forms = document.querySelectorAll("#quoteForm, #giQuoteForm, #cleaningQuoteForm");
+    if (!forms.length || !("IntersectionObserver" in window)) return;
+
+    const visibleForms = new Set();
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) visibleForms.add(entry.target);
+        else visibleForms.delete(entry.target);
+      }
+      document.body.classList.toggle("quote-form-in-view", visibleForms.size > 0);
+    });
+    forms.forEach(form => observer.observe(form));
   }
 
   function initQuoteFormStatus() {
@@ -3569,6 +3591,7 @@
       initSeasonTabs();
       initSmoothScrolling();
       initScrollEffects();
+      hideServicesDuringQuotes();
       initQuoteFormStatus();
       initActiveNavLinks();
       initReviewCarousel();
