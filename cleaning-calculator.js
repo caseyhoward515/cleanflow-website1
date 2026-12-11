@@ -194,6 +194,12 @@
             </div>
           </div>
           <p id="cleaningBasis"></p>
+          <button type="button" id="updateCleaningRange" class="btn" aria-controls="refinedResult">Show my updated range</button>
+          <div id="refinedResult" tabindex="-1" role="region" aria-labelledby="refinedResultHeading" aria-describedby="refinedPrice" hidden>
+            <h3 id="refinedResultHeading">Your updated range</h3>
+            <p id="refinedPrice"></p>
+            <button type="button" id="refinedVisit" class="btn btn-primary" aria-expanded="false" aria-controls="cleaningQuoteForm">Request my free on-site estimate</button>
+          </div>
         </details>
       </div>
     </form>
@@ -239,6 +245,10 @@
     const result = document.getElementById("cleaningResult");
     const price = document.getElementById("cleaningPrice");
     const basis = document.getElementById("cleaningBasis");
+    const updateButton = document.getElementById("updateCleaningRange");
+    const refinedResult = document.getElementById("refinedResult");
+    const refinedPrice = document.getElementById("refinedPrice");
+    const refinedVisit = document.getElementById("refinedVisit");
     const showQuote = document.getElementById("showCleaningQuote");
     const quote = document.getElementById("cleaningQuoteForm");
     const estimateField = quote.elements.namedItem("calculator_estimate");
@@ -283,10 +293,32 @@
         ". Debris: " + debris.selectedOptions[0].label + ".";
     }
 
-    form.addEventListener("input", updateRange);
+    function refreshAnswers() {
+      refinedResult.hidden = true;
+      updateButton.hidden = false;
+      basis.hidden = false;
+      updateRange();
+    }
+
+    function showRefinedRange() {
+      if (!form.reportValidity()) return;
+      updateRange();
+      refinedPrice.textContent = price.textContent;
+      updateButton.hidden = true;
+      basis.hidden = true;
+      refinedResult.hidden = false;
+      refinedResult.focus({ preventScroll: true });
+      refinedResult.scrollIntoView({ block: "nearest", behavior: "instant" });
+    }
+
+    form.addEventListener("input", refreshAnswers);
+    updateButton.addEventListener("click", showRefinedRange);
     form.addEventListener("submit", function (event) {
       event.preventDefault();
-      if (!result.hidden) return;
+      if (!result.hidden) {
+        if (feet.closest("details").open) showRefinedRange();
+        return;
+      }
       result.hidden = false;
       document.getElementById("showCleaningRange").hidden = true;
       updateRange();
@@ -295,11 +327,14 @@
       result.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
     });
 
-    showQuote.addEventListener("click", function () {
+    function openQuote() {
       quote.hidden = false;
       showQuote.setAttribute("aria-expanded", "true");
+      refinedVisit.setAttribute("aria-expanded", "true");
       document.getElementById("cleaningQuoteName").focus();
-    });
+    }
+    showQuote.addEventListener("click", openQuote);
+    refinedVisit.addEventListener("click", openQuote);
     quote.addEventListener("submit", function (event) {
       // Recompute from the current answers before the shared submit handler reads FormData.
       updateRange();
