@@ -1530,6 +1530,10 @@ h2 {
 
 .gc-shell { position: relative; z-index: 1; }
 
+.gc-section { scroll-margin-top: 5rem; }
+.checkup-in-view #header { background-color: white; }
+.checkup-in-view :is(.floating-service-trigger, .floating-cta, .back-to-top) { display: none; }
+
 .gc-invite { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(330px, 0.92fr); gap: 28px; align-items: stretch; background: #ffffff; border: 1px solid rgba(30, 60, 114, 0.08); border-radius: 30px; padding: 34px; box-shadow: 0 22px 60px rgba(30, 60, 114, 0.12); }
 
 .gc-invite.is-hidden { display: none; }
@@ -1790,6 +1794,39 @@ h2 {
 .gc-result-actions .btn {
     width: 100%;
 }
+}
+
+/* Fit both invitation panels side by side on unfolded phones and small tablets. */
+@media (min-width: 650px) and (max-width: 991.98px) {
+    .gc-section { padding: clamp(30px, 9vh, 65px) 0; }
+    .gc-section > .container {
+        max-width: 760px;
+        padding-inline: clamp(22px, 5vw, 38px);
+    }
+    .gc-invite {
+        grid-template-columns: minmax(0, .99fr) minmax(0, 1.01fr);
+        padding: 23px;
+        gap: 22px;
+    }
+    .gc-invite-copy h2 { font-size: 1.8rem; line-height: 1.2; }
+    .gc-invite-copy p { font-size: 1rem; line-height: 1.55; }
+    .gc-kicker { font-size: .74rem; }
+    .gc-invite-card {
+        padding: 12px;
+        gap: 9px;
+        align-content: center;
+        border-radius: 18px;
+    }
+    .gc-mini-step {
+        grid-template-columns: 28px minmax(0, 1fr);
+        padding: 10px;
+        gap: 9px;
+        border-radius: 12px;
+    }
+    .gc-mini-step span { width: 28px; height: 31px; border-radius: 8px; font-size: 15px; }
+    .gc-mini-step p { font-size: .875rem; line-height: 1.45; text-wrap: pretty; }
+    .gc-mini-step strong { font-size: .9375rem; }
+    .gc-start-btn { padding-inline: 8px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
