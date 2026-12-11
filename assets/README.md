@@ -21,6 +21,8 @@ name and icon, and never imply a job result.
 | Path | Type | Size | Ownership / licence | Used by |
 | --- | --- | --- | --- | --- |
 | `assets/brand/cleanflow-mascot.png` | PNG, 820x365, RGBA | ~275 KB | **Owner-approved CleanFlow of Ohio artwork**, supplied by the owner. This is the company's official mascot and logo lockup. Cropped to its content box and downscaled from the 1536x1024 original; artwork itself is unaltered. | Default social-preview source |
+| `assets/brand/cleanflow-thumbs-up-header.webp` | WebP, 96x96, RGBA | 4.5 KB | Head, Ohio cap and raised thumb cropped from the owner's supplied thumbs-up logo. | Site header beside the wordmark |
+| `assets/brand/cleanflow-thumbs-up.webp` | WebP, 288x288, RGBA | 25 KB | Full character isolated from the same owner-supplied artwork with a transparent background. | Successful quote confirmations |
 | `assets/brand/cleanflow-favicon-master.png` | PNG, 512x512 | ~237 KB | **Exact deterministic crop of owner-approved CleanFlow artwork** from `assets/og-image-v2.png`; no logo or mascot redraw. Master source for the site's favicon family. | Favicon source master; not referenced directly by page markup |
 | `assets/brand/favicon-96x96.png` | PNG, 96x96 | ~16 KB | Downscaled from the exact approved favicon master with no redraw. | Explicit 96x96 browser and search favicon on every public page |
 | `favicon.ico` | ICO, 48x48, 32x32, 16x16 | ~15 KB | Multi-resolution favicon generated from the exact approved favicon master with no redraw. | Root fallback favicon on every public page |

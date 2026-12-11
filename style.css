@@ -114,6 +114,27 @@ header.sticky .header-container, header.scrolled .header-container { padding: 10
 
 .logo span { color: var(--accent); }
 
+.logo .header-mascot {
+    width: clamp(32px, 4vw, 38px);
+    height: auto;
+    flex: none;
+    margin-right: 6px;
+}
+
+.header-container .logo,
+.header-container .phone-btn { white-space: nowrap; }
+
+@media screen and (max-width: 359.98px) {
+    header > .container { padding-inline: 12px; }
+}
+
+@media screen and (min-width: 768px) and (max-width: 991.98px) {
+    header > .container { max-width: 960px; }
+    .header-container .logo { font-size: 20px; }
+    body:not(.resource-page) .header-container nav ul { gap: 16px; }
+    body:not(.resource-page) .header-container .phone-btn { padding-inline: 14px; }
+}
+
 nav ul { display: flex; gap: 30px; list-style: none; }
 
 nav ul li { position: relative; }
@@ -209,6 +230,20 @@ nav ul li a:hover::after, nav ul li a.active::after { width: 100%; }
 .form-message.success { background-color: #d4edda; color: #155724; }
 
 .form-message.error { background-color: #f8d7da; color: #721c24; }
+
+/* Keep the provider's confirmed-quote return visible below the sticky header. */
+#formMessage, #giFormMessage { scroll-margin-top: 7rem; }
+.quote-confirmation {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    text-align: left;
+    line-height: 1.45;
+}
+.quote-confirmation img { flex: none; width: 72px; height: 72px; }
+.quote-confirmation strong { display: block; }
+.form-message.success + .quote-followup { display: none; }
 
 .about-content { display: flex; align-items: center; gap: 50px; }
 

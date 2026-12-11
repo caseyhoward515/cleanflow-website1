@@ -196,6 +196,7 @@
     <div class="container">
         <div class="header-container">
             <a class="logo" href="/" aria-label="CleanFlow of Ohio">
+                <img class="header-mascot" src="/assets/brand/cleanflow-thumbs-up-header.webp" width="96" height="96" alt="">
                 CleanFlow<span>&nbsp;of Ohio</span>
             </a>
 
@@ -360,7 +361,7 @@
                 <input
                     type="hidden"
                     name="_next"
-                    value="https://www.cleanflowohio.com/?submitted=true"
+                    value="https://www.cleanflowohio.com/?submitted=true#formMessage"
                 >
 
                 <input
@@ -459,9 +460,10 @@
                     </button>
                 </div>
 
-                <div id="formMessage" class="form-message"></div>
+                <div id="formMessage" class="form-message" role="status"></div>
 
                 <p
+                    class="quote-followup"
                     style="
                         text-align: center;
                         color: var(--gray);
