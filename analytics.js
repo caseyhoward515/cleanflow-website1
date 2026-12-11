@@ -4,6 +4,7 @@
   const receiptKey = "cleanflow.confirmedLead";
   const forms = new Map([
     ["quoteForm", { name: "quote", message: "formMessage" }],
+    ["cleaningQuoteForm", { name: "quote", message: "cleaningQuoteStatus" }],
     ["checkupForm", { name: "checkup", message: "gcSubmitStatus" }],
     ["giQuoteForm", { name: "gutter_installation", message: "giFormMessage" }]
   ]);

@@ -305,26 +305,6 @@ nav ul li a:hover::after, nav ul li a.active::after { width: 100%; }
 
 .calculator-card { background-color: white; border-radius: 10px; padding: 30px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05); margin-bottom: 40px; }
 
-.calculator-form { margin-top: 20px; }
-
-.calculator-form .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; }
-
-.result-box { background-color: var(--light); border-radius: 10px; padding: 20px; margin-top: 20px; text-align: center; border: 1px solid #ddd; display: none; }
-
-.result-box.active { display: block; animation: fadeIn 0.5s ease; }
-
-.result-title { font-size: 18px; font-weight: 600; color: var(--primary-dark); margin-bottom: 10px; }
-
-.result-price { font-size: 28px; font-weight: 700; color: var(--accent); margin: 10px 0; }
-
-.result-note { font-size: 14px; color: var(--gray); }
-
-#calculatorQuoteButton[hidden] { display: none; }
-
-#calculatorQuoteDetails { border: 0; padding: 0; margin: 0; }
-
-#calculatorEstimate { font-size: 0.95rem; }
-
 #quoteFormTitle { scroll-margin-top: 7rem; }
 
 .cleaning-calculator {
@@ -367,7 +347,7 @@ nav ul li a:hover::after, nav ul li a.active::after { width: 100%; }
 .cleaning-options[open] .cleaning-fields { margin: 2px 0 16px; }
 .cleaning-calculator .btn { min-height: 44px; font-family: inherit; text-transform: none; letter-spacing: 0; }
 .cleaning-calculator [hidden] { display: none; }
-.cleaning-calculator :is(#cleaningResult, #quoteForm) {
+.cleaning-calculator :is(#cleaningResult, #cleaningQuoteForm) {
     border-top: 1px solid #d7e1eb;
     margin-top: 20px;
     padding-top: 18px;
@@ -377,7 +357,7 @@ nav ul li a:hover::after, nav ul li a.active::after { width: 100%; }
 .cleaning-calculator #cleaningPrice { color: var(--primary-dark); font-size: 1.85rem; font-weight: 700; line-height: 1.2; margin-bottom: 6px; }
 .cleaning-calculator #cleaningBasis { font-size: 0.95rem; line-height: 1.5; }
 .cleaning-calculator .cleaning-address { grid-column: 1 / -1; }
-.cleaning-calculator #quoteForm .btn { margin-top: 16px; }
+.cleaning-calculator #cleaningQuoteForm .btn { margin-top: 16px; }
 .cleaning-calculator #cleaningEstimateFallback { margin-bottom: 0; }
 .cleaning-calculator #cleaningEstimateFallback a { text-decoration: underline; }
 @media (max-width: 540px) {
@@ -1823,7 +1803,6 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible, summary:focus-v
     .hero-call-cta,
     .scroll-down,
     .gc-tool,
-    .result-box.active,
     .season-content {
         animation: none !important;
     }

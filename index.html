@@ -427,12 +427,6 @@
                     </select>
                 </div>
 
-                <fieldset id="calculatorQuoteDetails" disabled hidden>
-                    <input type="hidden" name="lead_source" value="gutter_cleaning_calculator">
-                    <input type="hidden" name="calculator_estimate">
-                    <p id="calculatorEstimate"></p>
-                </fieldset>
-
                 <div class="form-group">
                     <label for="quoteNotes">
                         Anything we should know?
@@ -1448,119 +1442,11 @@
         </div>
     </section>
 
-    <section id="calculator" class="section-pad">
-        <div class="container">
-            <div class="section-header text-center" data-aos="fade-up">
-                <h2 style="margin-left: auto; margin-right: auto;">
-                    Gutter Cleaning Cost Calculator
-                </h2>
-
-                <p>Get a quick estimate for your gutter cleaning service</p>
-            </div>
-
-            <div class="calculator-card" data-aos="fade-up">
-                <div class="calculator-form">
-                    <div class="grid">
-                        <div class="form-group">
-                            <label for="linearFeet">
-                                Linear Feet of Gutters
-                            </label>
-
-                            <input
-                                type="number"
-                                id="linearFeet"
-                                placeholder="Enter linear feet (approximately house perimeter)"
-                                min="50"
-                                max="500"
-                            >
-                        </div>
-
-                        <div class="form-group">
-                            <label for="stories">
-                                Number of Stories
-                            </label>
-
-                            <select id="stories">
-                                <option value="1">1 Story</option>
-                                <option value="2">2 Stories</option>
-                            </select>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="debris">
-                                Debris Level
-                            </label>
-
-                            <select id="debris">
-                                <option value="light">
-                                    Light (Few trees nearby)
-                                </option>
-
-                                <option value="medium" selected>
-                                    Medium (Some trees nearby)
-                                </option>
-
-                                <option value="heavy">
-                                    Heavy (Many trees, pine needles, etc.)
-                                </option>
-                            </select>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="access">
-                                Access &amp; Working Conditions
-                            </label>
-
-                            <select id="access">
-                                <option value="easy">
-                                    Easy (Simple layout, level ground all around)
-                                </option>
-
-                                <option value="typical" selected>
-                                    Typical (Normal ladder access)
-                                </option>
-
-                                <option value="difficult">
-                                    Difficult (Steep ground, obstructions, tight access)
-                                </option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div class="text-center mt-2">
-                        <button
-                            type="button"
-                            class="btn btn-primary"
-                            id="calculateBtn"
-                        >
-                            Calculate Estimate
-                        </button>
-                    </div>
-
-                    <div class="result-box" id="resultBox">
-                        <div class="result-title">
-                            Estimated Range
-                        </div>
-
-                        <div class="result-price" id="estimatedPrice">
-                            Select your home details to see an estimated range
-                        </div>
-
-                        <p class="result-note">
-                            This is an estimate, not a binding quote. Gutter cleaning
-                            starts at $150, and final pricing depends on onsite
-                            conditions including home size, height, gutter length,
-                            access, debris level, system condition, and safety. For an
-                            exact price, call or text
-                            <a href="tel:9374780689">937-478-0689</a>.
-                        </p>
-                        <button type="button" class="btn btn-primary" id="calculatorQuoteButton" hidden>
-                            Request my exact quote
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </div>
+    <section id="calculator" class="cleaning-calculator" aria-labelledby="cleaningCalculatorTitle">
+      <div class="cleaning-calculator-card">
+        <h2 id="cleaningCalculatorTitle">Gutter cleaning cost calculator</h2>
+        <p id="cleaningEstimateFallback"><a href="tel:9374780689">Call</a> or <a href="sms:9374780689">text 937-478-0689</a> for your free estimate.</p>
+      </div>
     </section>
 
     <section id="signs" class="signs-section">
@@ -2324,5 +2210,6 @@
 ></script>
 
 <script src="script.js" defer></script>
+<script src="/cleaning-calculator.js" defer></script>
 </body>
 </html>
