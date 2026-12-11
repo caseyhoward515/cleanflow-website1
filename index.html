@@ -395,9 +395,9 @@
                             <input type="tel" id="phone" name="phone" autocomplete="tel" required>
                         </div>
                         <div class="form-group">
-                            <label for="service">Service <span class="quote-optional">(optional)</span></label>
+                            <label for="service">Service</label>
                             <div class="quote-select">
-                                <select id="service" name="service">
+                                <select id="service" name="service" required>
                                     <option value="">Choose a service</option>
                                     <option value="Gutter Cleaning">Gutter Cleaning</option>
                                     <option value="Gutter Repairs">Gutter Repairs</option>
@@ -421,7 +421,7 @@
                         </summary>
                         <div class="quote-extras">
                             <div class="form-group">
-                                <label for="quoteAddress">Service address</label>
+                                <label for="quoteAddress">Service address <span class="quote-optional">(optional)</span></label>
                                 <input type="text" id="quoteAddress" name="address" autocomplete="street-address"
                                        placeholder="Street address and city">
                             </div>
