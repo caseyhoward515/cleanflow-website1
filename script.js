@@ -897,6 +897,44 @@
     forms.forEach(form => observer.observe(form));
   }
 
+  function initServicesIntro() {
+    const trigger = document.querySelector(".floating-service-trigger");
+    if (!trigger || !("IntersectionObserver" in window)) return;
+
+    const visitKey = "cleanflow.servicesIntroSeen";
+    const observer = new IntersectionObserver(([entry]) => {
+      // Let the quote and Checkup observers settle before claiming the first appearance.
+      if (entry.isIntersecting) requestAnimationFrame(playOnce);
+    });
+
+    function playOnce() {
+      if (document.hidden || !trigger.getClientRects().length) return;
+
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", playOnce);
+      try {
+        if (sessionStorage.getItem(visitKey)) return;
+        sessionStorage.setItem(visitKey, "1");
+      } catch {
+        // If the visit cannot be remembered, keep the shortcut still.
+        return;
+      }
+      if (prefersReducedMotion()) return;
+
+      const finish = () => {
+        trigger.classList.remove("services-intro");
+        window.removeEventListener("pagehide", finish);
+      };
+      window.addEventListener("pagehide", finish, { once: true });
+      trigger.addEventListener("animationend", finish, { once: true });
+      trigger.addEventListener("animationcancel", finish, { once: true });
+      trigger.classList.add("services-intro");
+    }
+
+    document.addEventListener("visibilitychange", playOnce);
+    observer.observe(trigger);
+  }
+
   function initQuoteFormStatus() {
     if (location.hostname.endsWith(".vercel.app") ||
         new URLSearchParams(location.search).get("submitted") !== "true") return;
@@ -3596,6 +3634,7 @@
       initActiveNavLinks();
       initReviewCarousel();
       initCleanFlowCheckup();
+      initServicesIntro();
     }
   );
 })();
