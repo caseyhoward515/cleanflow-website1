@@ -1,84 +1,66 @@
-// Resolve the preference in the head so the first paint uses the selected theme.
+// Apply a returning visitor's choice in the head, before the first paint.
 (function () {
   "use strict";
 
   const storageKey = "cleanflow.appearance";
-  const systemDark = window.matchMedia("(prefers-color-scheme: dark)");
-  const controls = [];
-  let preference = "device";
   let storage;
+  let theme = "light";
 
-  function readPreference() {
-    try {
-      const saved = storage.getItem(storageKey);
-      preference = saved === "light" || saved === "dark" ? saved : "device";
-    } catch {
-      // Storage can be unavailable in private or restricted browsing.
-      storage = null;
-    }
-  }
-
-  function applyPreference() {
-    const theme = preference === "device" ? (systemDark.matches ? "dark" : "light") : preference;
+  function applyTheme(value) {
+    theme = value === "dark" ? "dark" : "light";
     document.documentElement.dataset.theme = theme;
     document.documentElement.style.colorScheme = theme;
-    for (const select of controls) select.value = preference;
-  }
-
-  try {
-    storage = window.localStorage;
-  } catch {
-    storage = null;
-  }
-  if (storage) readPreference();
-  applyPreference();
-
-  function changePreference(event) {
-    preference = event.currentTarget.value;
-    applyPreference();
-    if (!storage) return;
-    try {
-      if (preference === "device") storage.removeItem(storageKey);
-      else storage.setItem(storageKey, preference);
-    } catch {
-      storage = null;
+    for (const radio of document.querySelectorAll('cleanflow-appearance input[type="radio"]')) {
+      radio.checked = radio.value === theme;
     }
   }
 
-  document.addEventListener("DOMContentLoaded", () => {
-    for (const mount of document.querySelectorAll(".appearance-control")) {
-      const isNav = mount.classList.contains("appearance-control--nav");
-      const select = document.createElement("select");
-      select.id = isNav ? "appearance-nav" : "appearance-footer";
-      select.setAttribute("data-appearance-select", "");
-      for (const name of ["Device", "Light", "Dark"]) {
-        select.add(new Option(name, name.toLowerCase()));
+  function readSavedTheme() {
+    try {
+      storage = window.localStorage;
+      applyTheme(storage.getItem(storageKey));
+    } catch {
+      storage = null;
+      applyTheme(theme);
+    }
+  }
+
+  readSavedTheme();
+
+  // Render as soon as the parser reaches the strip so its contents never jump.
+  customElements.define("cleanflow-appearance", class extends HTMLElement {
+    connectedCallback() {
+      if (this.childElementCount) return;
+      for (const name of ["Light", "Dark"]) {
+        const label = document.createElement("label");
+        const radio = document.createElement("input");
+        radio.type = "radio";
+        radio.name = "cleanflow-appearance";
+        radio.value = name.toLowerCase();
+        radio.checked = radio.value === theme;
+        radio.addEventListener("change", () => {
+          applyTheme(radio.value);
+          try {
+            storage?.setItem(storageKey, theme);
+          } catch {
+            storage = null;
+          }
+        });
+        const text = document.createElement("span");
+        text.textContent = name;
+        label.append(radio, text);
+        this.append(label);
       }
-      const label = document.createElement("label");
-      label.htmlFor = select.id;
-      label.textContent = "Appearance";
-      select.value = preference;
-      select.addEventListener("change", changePreference);
-      controls.push(select);
-      mount.append(label, select);
-      mount.hidden = false;
+      this.hidden = false;
     }
   });
 
-  if (systemDark.addEventListener) systemDark.addEventListener("change", applyPreference);
-  else systemDark.addListener(applyPreference);
-
-  function refreshPreference() {
-    if (storage) readPreference();
-    applyPreference();
-  }
-
   window.addEventListener("storage", event => {
-    if (event.storageArea === storage && (event.key === null || event.key === storageKey)) {
-      refreshPreference();
+    if (storage && event.storageArea === storage && (event.key === null || event.key === storageKey)) {
+      readSavedTheme();
     }
   });
   window.addEventListener("pageshow", event => {
-    if (event.persisted) refreshPreference();
+    if (event.persisted && storage) readSavedTheme();
   });
 })();
