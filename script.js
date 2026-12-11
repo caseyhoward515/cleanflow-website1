@@ -910,37 +910,79 @@
     const trigger = document.querySelector(".floating-service-trigger");
     if (!trigger || !("IntersectionObserver" in window)) return;
 
-    const visitKey = "cleanflow.servicesIntroSeen";
-    const observer = new IntersectionObserver(([entry]) => {
-      // Let the quote and Checkup observers settle before claiming the first appearance.
-      if (entry.isIntersecting) requestAnimationFrame(playOnce);
-    });
+    // The earlier soft halo used its own marker. It does not count as this pulse.
+    const visitKey = "cleanflow.servicesPulseSeen.v2";
+    let storage;
+    try {
+      storage = window.sessionStorage;
+      if (storage.getItem(visitKey) === "seen") return;
+      storage.setItem(visitKey, "pending");
+    } catch {
+      // With storage blocked, offer the cue on an entry page, and skip return navigation.
+      storage = null;
+      const navigation = performance.getEntriesByType("navigation")[0];
+      if (navigation?.type !== "navigate" || document.referrer.startsWith(location.origin + "/")) return;
+    }
 
-    function playOnce() {
-      if (document.hidden || !trigger.getClientRects().length) return;
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const observer = new IntersectionObserver(schedule);
+    const watching = new AbortController();
+    const listen = { signal: watching.signal };
+    let timer;
 
+    function visibleForPulse() {
+      return !document.hidden && !motion.matches && trigger.getClientRects().length > 0;
+    }
+
+    function schedule() {
+      clearTimeout(timer);
+      if (visibleForPulse()) timer = setTimeout(start, 450);
+    }
+
+    function stopWatching() {
+      clearTimeout(timer);
       observer.disconnect();
-      document.removeEventListener("visibilitychange", playOnce);
-      try {
-        if (sessionStorage.getItem(visitKey)) return;
-        sessionStorage.setItem(visitKey, "1");
-      } catch {
-        // If the visit cannot be remembered, keep the shortcut still.
-        return;
-      }
-      if (prefersReducedMotion()) return;
+      watching.abort();
+    }
 
-      const finish = () => {
-        trigger.classList.remove("services-intro");
-        window.removeEventListener("pagehide", finish);
-      };
-      window.addEventListener("pagehide", finish, { once: true });
-      trigger.addEventListener("animationend", finish, { once: true });
-      trigger.addEventListener("animationcancel", finish, { once: true });
+    function start() {
+      if (!visibleForPulse()) return;
+      try {
+        if (storage?.getItem(visitKey) === "seen") {
+          stopWatching();
+          return;
+        }
+      } catch {
+        storage = null;
+      }
       trigger.classList.add("services-intro");
     }
 
-    document.addEventListener("visibilitychange", playOnce);
+    function finish(event) {
+      if (event.type === "pagehide" || event.target === trigger) {
+        trigger.classList.remove("services-intro");
+      }
+    }
+
+    trigger.addEventListener("animationstart", event => {
+      if (event.target !== trigger || event.animationName !== "services-intro-pulse") return;
+      if (!visibleForPulse()) {
+        finish(event);
+        return;
+      }
+      try {
+        storage?.setItem(visitKey, "seen");
+      } catch {
+        // This page still plays it once if storage becomes unavailable mid-visit.
+      }
+      stopWatching();
+    }, listen);
+
+    trigger.addEventListener("animationend", finish);
+    trigger.addEventListener("animationcancel", finish);
+    window.addEventListener("pagehide", finish);
+    document.addEventListener("visibilitychange", schedule, listen);
+    motion.addEventListener("change", schedule, listen);
     observer.observe(trigger);
   }
 
