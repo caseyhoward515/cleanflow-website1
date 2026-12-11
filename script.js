@@ -108,6 +108,83 @@
     };
   }
 
+  // Approximate lengths for the service-page ballpark, using the existing
+  // pricing tiers. The bands overlap because floor area cannot determine
+  // gutter length. Check these assumptions against measured jobs before launch.
+  const homeSizeFeet = {
+    small: [CALCULATOR_MIN_LINEAR_FEET, CALCULATOR_TYPICAL_LINEAR_FEET],
+    medium: [120, 250],
+    large: [CALCULATOR_TYPICAL_LINEAR_FEET, CALCULATOR_MAX_LINEAR_FEET],
+    unknown: [CALCULATOR_MIN_LINEAR_FEET, CALCULATOR_MAX_LINEAR_FEET]
+  };
+
+  function initCleaningEstimate() {
+    const form = document.getElementById("cleaningEstimateForm");
+    if (!form) return;
+
+    const size = document.getElementById("homeSize");
+    const stories = document.getElementById("cleaningStories");
+    const feet = document.getElementById("cleaningFeet");
+    const debris = document.getElementById("cleaningDebris");
+    const access = document.getElementById("cleaningAccess");
+    const result = document.getElementById("cleaningResult");
+    const price = document.getElementById("cleaningPrice");
+    const basis = document.getElementById("cleaningBasis");
+    const showQuote = document.getElementById("showCleaningQuote");
+    const quote = document.getElementById("quoteForm");
+    const estimateField = quote.elements.namedItem("calculator_estimate");
+
+    function invalidate() {
+      size.required = !feet.value;
+      result.hidden = true;
+      quote.hidden = true;
+      estimateField.value = "";
+      showQuote.setAttribute("aria-expanded", "false");
+    }
+
+    form.addEventListener("input", invalidate);
+    form.addEventListener("change", invalidate);
+    // Reveal any invalid optional field before the browser moves focus to it.
+    form.addEventListener("invalid", function (event) {
+      const details = event.target.closest("details");
+      if (details) details.open = true;
+    }, true);
+
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      const measured = feet.value !== "";
+      const [shortRun, longRun] = measured
+        ? [feet.valueAsNumber, feet.valueAsNumber]
+        : homeSizeFeet[size.value];
+      const conditions = { stories: stories.value, debris: debris.value, access: access.value };
+      const low = getEstimateRange({ ...conditions, linearFeet: shortRun }).low;
+      const high = getEstimateRange({ ...conditions, linearFeet: longRun }).high;
+      const lengthBasis = measured
+        ? feet.value + " ft of gutter"
+        : shortRun + "–" + longRun + " ft of gutter";
+
+      price.textContent = formatMoney(low) + "–" + formatMoney(high);
+      basis.textContent = (measured ? "Based on " : "Assumes ") + lengthBasis +
+        ", " + debris.value + " debris and " + access.value + " access. We confirm your price on site.";
+      const sizeLabel = measured ? "entered length" : size.selectedOptions[0].textContent.trim();
+      estimateField.value = price.textContent + " (" + sizeLabel + ", " +
+        stories.selectedOptions[0].textContent.trim() + "). " + basis.textContent;
+      result.hidden = false;
+      result.focus({ preventScroll: true });
+      result.scrollIntoView({ behavior: scrollBehaviour(), block: "nearest" });
+    });
+
+    showQuote.addEventListener("click", function () {
+      quote.hidden = false;
+      showQuote.setAttribute("aria-expanded", "true");
+      document.getElementById("cleaningQuoteName").focus();
+    });
+
+    invalidate();
+    form.hidden = false;
+    document.getElementById("cleaningEstimateFallback").hidden = true;
+  }
+
   function showCalculatorMessage(resultBox, estimatedPrice, message) {
     estimatedPrice.textContent = message;
 
@@ -3854,6 +3931,7 @@
       initMobileMenu();
       initRadialMenu();
       initCalculator();
+      initCleaningEstimate();
       initSeasonTabs();
       initSmoothScrolling();
       initScrollEffects();
