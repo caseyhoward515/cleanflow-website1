@@ -167,20 +167,6 @@ nav ul li a:hover::after, nav ul li a.active::after { width: 100%; }
 
 @keyframes floatingServiceHugePulse { 0% { box-shadow: 0 16px 36px rgba(30, 60, 114, 0.35), 0 0 0 0 rgba(243, 156, 18, 0.78); transform: translateY(0) scale(1); } 55% { box-shadow: 0 18px 42px rgba(30, 60, 114, 0.38), 0 0 0 24px rgba(243, 156, 18, 0); transform: translateY(-2px) scale(1.045); } 100% { box-shadow: 0 16px 36px rgba(30, 60, 114, 0.35), 0 0 0 0 rgba(243, 156, 18, 0); transform: translateY(0) scale(1); } }
 
-.floating-cta { position: fixed; bottom: 90px; right: 20px; z-index: 998; opacity: 0; visibility: hidden; transition: all 0.3s ease; }
-
-.floating-cta.active { opacity: 1; visibility: visible; }
-
-.floating-cta a { display: flex; align-items: center; justify-content: center; width: 60px; height: 60px; border-radius: 50%; background: var(--accent); color: white; font-size: 24px; box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3); transition: all 0.3s ease; animation: pulse 2s infinite; }
-
-.floating-cta a:hover { background: var(--accent-dark); transform: scale(1.1); color: white; }
-
-.floating-cta .cta-label { position: absolute; right: 70px; background: var(--dark); color: white; padding: 8px 15px; border-radius: 5px; font-size: 14px; font-weight: 600; white-space: nowrap; opacity: 0; visibility: hidden; transition: all 0.3s ease; }
-
-.floating-cta:hover .cta-label { opacity: 1; visibility: visible; }
-
-.floating-cta .cta-label:after { content: ''; position: absolute; right: -8px; top: 50%; transform: translateY(-50%); border-width: 8px 0 8px 8px; border-style: solid; border-color: transparent transparent transparent var(--dark); }
-
 /* Paint the hero/quote boundary 12px below the form's top without moving its fields. */
 #main-content {
     --quote-padding: 50px;
@@ -501,7 +487,7 @@ nav ul li a:hover::after, nav ul li a.active::after { width: 100%; }
 .cleaning-calculator .btn { min-height: 44px; font-family: inherit; text-transform: none; letter-spacing: 0; }
 .cleaning-calculator #showCleaningRange { margin-top: 12px; }
 @media (max-width: 767.98px) {
-    .cleaning-calculator-in-view :is(.floating-service-trigger, .floating-cta, .back-to-top) {
+    .cleaning-calculator-in-view :is(.floating-service-trigger, .back-to-top) {
         display: none;
     }
 }
@@ -1159,21 +1145,6 @@ header.scrolled .header-container {
     font-size: 17px;
 }
 
-.floating-cta {
-    bottom: 80px;
-    right: 15px;
-}
-
-.floating-cta a {
-    width: 55px;
-    height: 55px;
-    font-size: 22px;
-}
-
-.floating-cta .cta-label {
-    display: none;
-}
-
 .services-hero-wow {
     padding: 95px 0 70px;
 }
@@ -1555,7 +1526,7 @@ h2 {
 
 .gc-section { scroll-margin-top: 5rem; }
 .checkup-in-view #header { background-color: white; }
-.checkup-in-view :is(.floating-service-trigger, .floating-cta, .back-to-top) { display: none; }
+.checkup-in-view :is(.floating-service-trigger, .back-to-top) { display: none; }
 
 .gc-invite { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(330px, 0.92fr); gap: 28px; align-items: stretch; background: #ffffff; border: 1px solid rgba(30, 60, 114, 0.08); border-radius: 30px; padding: 34px; box-shadow: 0 22px 60px rgba(30, 60, 114, 0.12); }
 
@@ -2034,7 +2005,6 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible, summary:focus-v
 
     .btn-pulse,
     .floating-service-trigger,
-    .floating-cta a,
     .hero-main-cta,
     .hero-call-cta,
     .scroll-down,

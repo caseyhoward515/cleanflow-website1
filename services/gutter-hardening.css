@@ -28,11 +28,6 @@
 /* Keep the navy headline from breaking into a four-line rag in a narrow column. */
 .gutter-install-page .gi-quote-copy h2 { font-size: clamp(1.8rem, 2.8vw, 2.5rem); line-height: 1.16; }
 
-/* This page already repeats Call in the hero, every inline CTA, the form helper
-   and the mobile dock. The floating phone bubble is redundant clutter next to
-   the Services pill and back-to-top control. */
-.gutter-install-page .floating-cta { display: none !important; }
-
 /* The shared header is rgba(255,255,255,.95); content scrolling under it ghosts
    through and turns the trust strip into a smear. Opaque on this page. */
 .gutter-install-page header { background-color: #fff; }

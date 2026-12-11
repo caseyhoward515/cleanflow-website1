@@ -828,9 +828,6 @@
     const backToTop =
       document.getElementById("back-to-top");
 
-    const floatingCta =
-      document.getElementById("floating-cta");
-
     function handleScroll() {
       const scrolled =
         window.scrollY > 120;
@@ -849,13 +846,6 @@
 
       if (backToTop) {
         backToTop.classList.toggle(
-          "active",
-          scrolled
-        );
-      }
-
-      if (floatingCta) {
-        floatingCta.classList.toggle(
           "active",
           scrolled
         );
