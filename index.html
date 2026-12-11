@@ -354,7 +354,7 @@
             <form
                 id="quoteForm"
                 class="lead-form"
-                data-aos="fade-up"
+                aria-labelledby="quoteFormTitle"
                 action="https://formspree.io/f/xpqqeklz"
                 method="POST"
             >
@@ -376,105 +376,75 @@
                     value="CleanFlow of Ohio"
                 >
 
-                <h2 id="quoteFormTitle" tabindex="-1">Request Your Free Quote</h2>
-
-                <div class="form-group">
-                    <input
-                        type="text"
-                        id="name"
-                        name="name"
-                        placeholder="Your Name"
-                        required
-                    >
+                <div class="quote-cap">
+                    <h2 id="quoteFormTitle" tabindex="-1">Request Your Free Quote</h2>
                 </div>
 
-                <div class="form-group">
-                    <input
-                        type="tel"
-                        id="phone"
-                        name="phone"
-                        placeholder="Your Phone Number"
-                        required
-                    >
-                </div>
-
-                <div class="form-group">
-                    <label for="quoteAddress">
-                        Service address
-                        <span class="form-optional">Optional</span>
-                    </label>
-                    <input
-                        type="text"
-                        id="quoteAddress"
-                        name="address"
-                        autocomplete="street-address"
-                        placeholder="Street address and city"
-                    >
-                </div>
-
-                <div class="form-group">
-                    <select id="service" name="service">
-                        <option value="" disabled selected>Choose a service</option>
-                        <option value="Gutter Cleaning">Gutter Cleaning</option>
-                        <option value="Gutter Repairs">Gutter Repairs</option>
-                        <option value="Gutter Guards">Gutter Guards</option>
-                        <option value="Gutter Installation">Gutter Installation</option>
-                        <option value="Dryer Vent Cleaning">Dryer Vent Cleaning</option>
-                        <option value="Underground Drainage / Downspout Extensions">
-                            Underground Drainage / Downspout Extensions
-                        </option>
-                        <option value="Multiple Services">Not Sure / Multiple Services</option>
-                    </select>
-                </div>
-
-                <div class="form-group">
-                    <label for="quoteNotes">
-                        Anything we should know?
-                        <span class="form-optional">Optional</span>
-                    </label>
-
-                    <textarea
-                        id="quoteNotes"
-                        name="notes"
-                        rows="3"
-                        placeholder="Tell us what you&rsquo;re seeing, where it is, or what you&rsquo;d like help with."
-                        aria-describedby="quotePhotoHelp"
-                    ></textarea>
-
-                    <p class="form-helper" id="quotePhotoHelp">
-                        If photos would help, use the
-                        <a href="#gutter-checkup">CleanFlow Checkup</a> below or text photos to us at
-                        <a href="sms:9374780689">937-478-0689</a>.
+                <div class="quote-body">
+                    <p class="quote-intro">
+                        Someone from our team will call or text to arrange your free, no-obligation estimate.
                     </p>
-                </div>
 
-                <div class="form-submit">
-                    <button type="submit" class="btn btn-primary btn-pulse">
-                        Send Request
+                    <div class="quote-fields">
+                        <div class="form-group">
+                            <label for="name">Your name</label>
+                            <input type="text" id="name" name="name" autocomplete="name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="phone">Phone number</label>
+                            <input type="tel" id="phone" name="phone" autocomplete="tel" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="service">Service <span class="quote-optional">(optional)</span></label>
+                            <div class="quote-select">
+                                <select id="service" name="service">
+                                    <option value="">Choose a service</option>
+                                    <option value="Gutter Cleaning">Gutter Cleaning</option>
+                                    <option value="Gutter Repairs">Gutter Repairs</option>
+                                    <option value="Gutter Guards">Gutter Guards</option>
+                                    <option value="Gutter Installation">Gutter Installation</option>
+                                    <option value="Dryer Vent Cleaning">Dryer Vent Cleaning</option>
+                                    <option value="Underground Drainage / Downspout Extensions">
+                                        Underground Drainage / Downspout Extensions
+                                    </option>
+                                    <option value="Multiple Services">Not Sure / Multiple Services</option>
+                                </select>
+                                <i class="fas fa-chevron-down" aria-hidden="true"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <details>
+                        <summary>
+                            <span>Add details <span class="quote-optional">(optional)</span></span>
+                            <span class="quote-toggle" aria-hidden="true"></span>
+                        </summary>
+                        <div class="quote-extras">
+                            <div class="form-group">
+                                <label for="quoteAddress">Service address</label>
+                                <input type="text" id="quoteAddress" name="address" autocomplete="street-address"
+                                       placeholder="Street address and city">
+                            </div>
+                            <div class="form-group">
+                                <label for="quoteNotes">Anything we should know?</label>
+                                <textarea id="quoteNotes" name="notes" rows="2" aria-describedby="quotePhotoHelp"
+                                          placeholder="Tell us what you’re seeing or what you’d like help with."></textarea>
+                            </div>
+                            <p class="form-helper" id="quotePhotoHelp">
+                                Have photos? Use the <a href="#gutter-checkup">CleanFlow Checkup</a> or
+                                <a href="sms:9374780689">text them to 937-478-0689</a>.
+                            </p>
+                        </div>
+                    </details>
+
+                    <button type="submit" class="quote-submit">
+                        Request my free estimate <i class="fas fa-arrow-right" aria-hidden="true"></i>
                     </button>
+                    <div id="formMessage" class="form-message" role="status"></div>
+                    <noscript>
+                        <p class="form-helper">For fastest response, call or text 937-478-0689.</p>
+                    </noscript>
                 </div>
-
-                <div id="formMessage" class="form-message" role="status"></div>
-
-                <p
-                    class="quote-followup"
-                    style="
-                        text-align: center;
-                        color: var(--gray);
-                        font-size: 0.95rem;
-                        margin-top: 12px;
-                        margin-bottom: 0;
-                    "
-                >
-                    After you submit, we'll follow up by call or text to confirm details and provide
-                    the next available estimate window.
-                </p>
-
-                <noscript>
-                    <p style="color: var(--accent); font-weight: 600; text-align: center;">
-                        For fastest response, call or text 937-478-0689
-                    </p>
-                </noscript>
             </form>
         </div>
     </section>
