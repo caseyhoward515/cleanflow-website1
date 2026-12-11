@@ -1,0 +1,648 @@
+/* The control follows the same compact-header breakpoints as its page. */
+.appearance-control {
+    align-items: center;
+    justify-content: center;
+    gap: .75rem;
+    font-size: .875rem;
+    line-height: 1.3;
+}
+.appearance-control[hidden] { display: none !important; }
+.appearance-control--nav { display: none; }
+.appearance-control--footer { display: flex; margin-top: 1rem; }
+.appearance-control label { font-weight: 600; color: #36506b; }
+.appearance-control select {
+    font: inherit;
+    min-height: 44px;
+    padding: .5rem .7rem;
+    border: 1px solid #8698a9;
+    border-radius: .5rem;
+    color: #172f48;
+    background-color: #fff;
+    cursor: pointer;
+}
+.appearance-control select:focus-visible { outline: 3px solid #2973ad; outline-offset: 3px; }
+@media screen and (max-width: 767.98px) {
+    .appearance-control--nav { display: flex; }
+    .appearance-control--footer:not(.appearance-control--standalone) { display: none; }
+    #nav-menu { overflow-y: auto; justify-content: safe center; }
+}
+@media screen and (min-width: 768px) and (max-width: 991.98px) {
+    .resource-page .appearance-control--nav { display: flex; }
+    .resource-page .appearance-control--footer { display: none; }
+    .resource-page #nav-menu { overflow-y: auto; justify-content: safe center; }
+}
+@media print {
+    :root[data-theme] { color-scheme: light !important; }
+    .appearance-control { display: none; }
+}
+
+/* Use role-specific colors: the same brand blue is both a light-theme
+   heading color and a button background, which need different dark values. */
+@media screen {
+    :root[data-theme="light"] { color-scheme: light; }
+    :root[data-theme="dark"] {
+        color-scheme: dark;
+        --cf-bg: #0e1c2e;
+        --cf-panel: #182c43;
+        --cf-raised: #203950;
+        --cf-text: #f1f6fc;
+        --cf-muted: #bdcbdb;
+        --cf-link: #94c8ff;
+        --cf-gold: #ffbd4d;
+        --cf-border: #405b74;
+        --cf-input: #102338;
+        --cf-field-border: #6986a1;
+        --cf-ink: #10243a;
+        background-color: var(--cf-bg);
+    }
+    :root[data-theme="dark"] body { color: var(--cf-text); background-color: var(--cf-bg); }
+    :root[data-theme="dark"] :where(h1, h2, h3, h4, h5, h6) { color: var(--cf-text); }
+    :root[data-theme="dark"] a { color: var(--cf-link); }
+    :root[data-theme="dark"] a:hover { color: var(--cf-gold); }
+    :root[data-theme="dark"] :where(a, button, input, select, textarea, summary):focus-visible {
+        outline-color: var(--cf-gold);
+    }
+    :root[data-theme="dark"] .alt-bg { background: var(--cf-panel); }
+    :root[data-theme="dark"] .appearance-control label { color: var(--cf-muted); }
+    :root[data-theme="dark"] .appearance-control select {
+        color: var(--cf-text);
+        background-color: var(--cf-input);
+        border-color: var(--cf-field-border);
+    }
+    :root[data-theme="dark"] .appearance-control select:focus-visible { outline-color: var(--cf-gold); }
+    :root[data-theme="dark"] .topbar { background: #0b1829; }
+    :root[data-theme="dark"] .topbar a { color: var(--cf-gold); }
+    :root[data-theme="dark"] #header {
+        background: #14263a;
+        box-shadow: 0 1px 0 var(--cf-border), 0 4px 16px rgb(0 0 0 / 18%);
+    }
+    :root[data-theme="dark"] :is(.logo, .footer-logo) { color: var(--cf-text); }
+    :root[data-theme="dark"] :is(.logo, .footer-logo) span { color: var(--cf-gold); }
+    :root[data-theme="dark"] #nav-menu { background-color: #14263a; }
+    :root[data-theme="dark"] #nav-menu a { color: var(--cf-text); }
+    :root[data-theme="dark"] #nav-menu :is(a.active, a:hover),
+    :root[data-theme="dark"] .phone-btn i { color: var(--cf-gold); }
+    :root[data-theme="dark"] :is(.menu-toggle, .close-menu) { color: var(--cf-text); }
+    :root[data-theme="dark"] .phone-btn { color: #ffe2ae; background-color: #224a75; }
+    :root[data-theme="dark"] .phone-btn:hover { background-color: #2d5f91; }
+    :root[data-theme="dark"] :is(.btn-primary, .back-to-top, .floating-service-trigger, .skip-link) {
+        color: #fff;
+    }
+    :root[data-theme="dark"] .btn-accent { background-color: var(--cf-gold); color: var(--cf-ink); }
+    :root[data-theme="dark"] .btn-accent:hover { background-color: #ffd078; color: var(--cf-ink); }
+    :root[data-theme="dark"] #hero::before {
+        background: url('/assets/brand/hero-pattern.svg') no-repeat center / cover,
+            radial-gradient(ellipse at 20% 10%, rgb(49 105 154 / 35%), transparent 62%),
+            linear-gradient(125deg, #122840, #193853 58%, #21476b);
+    }
+    :root[data-theme="dark"] :is(.hero-drainage-link, .trust-bar .trust-link) { color: var(--cf-text); }
+    :root[data-theme="dark"] .hero-drainage-arrow { color: var(--cf-ink); background: var(--cf-gold); }
+    :root[data-theme="dark"] .trust-bar--light {
+        background: var(--cf-panel);
+        border-color: var(--cf-border);
+    }
+    :root[data-theme="dark"] .trust-bar--light :is(.trust-link, .trust-item) { color: var(--cf-text); }
+    :root[data-theme="dark"] .trust-bar--light .trust-sep { background: var(--cf-border); }
+    :root[data-theme="dark"] .radial-overlay {
+        background: radial-gradient(ellipse at center, #203b56, rgb(9 22 37 / 97%) 64%);
+    }
+    :root[data-theme="dark"] .radial-item {
+        background: var(--cf-raised);
+        border-color: var(--cf-field-border);
+        color: var(--cf-text);
+    }
+    :root[data-theme="dark"] .radial-item i { color: var(--cf-link); }
+    :root[data-theme="dark"] .radial-item:hover { border-color: var(--cf-gold); }
+    :root[data-theme="dark"] .radial-close { background: var(--cf-gold); color: var(--cf-ink); }
+    :root[data-theme="dark"] footer { background-color: #0b1829; color: var(--cf-muted); }
+    :root[data-theme="dark"] .footer-top { border-color: var(--cf-border); }
+    :root[data-theme="dark"] footer :is(h3, h4) { color: var(--cf-text); }
+    :root[data-theme="dark"] footer :is(.footer-links a, .footer-about p, .footer-bottom) { color: var(--cf-muted); }
+    :root[data-theme="dark"] footer :is(.footer-contact-item i, .footer-links a:hover) { color: var(--cf-gold); }
+    :root[data-theme="dark"] .footer-contact-item a { color: var(--cf-link); }
+
+    /* Service, proof, and seasonal content. Keep the field photographs and
+       their existing caption overlays in their original colors. */
+    :root[data-theme="dark"] :is(.reviews-section, .calendar-section, .faq-section) {
+        background-color: var(--cf-bg);
+    }
+    :root[data-theme="dark"] :is(.signs-section, .benefits-section) {
+        background-color: #132439;
+    }
+    :root[data-theme="dark"] :is(.service-card-showcase-section, .home-field-photo-section) {
+        background: radial-gradient(ellipse at 5% 5%, #1b344d, transparent 58%), var(--cf-bg);
+        border-color: var(--cf-border);
+    }
+    :root[data-theme="dark"] :is(.step, .service-card, .premium-service-card, .service-detail-content,
+        .benefit-card, .sign-card, .season-card, .review-card, .badge-item, .site-photo-figure,
+        .proof-note, .accordion-item, .contact-info-card, .calculator-card) {
+        background: var(--cf-panel);
+        border-color: var(--cf-border);
+        box-shadow: inset 0 0 0 1px rgb(126 157 184 / 24%), 0 8px 25px rgb(4 12 22 / 22%);
+        color: var(--cf-text);
+    }
+    :root[data-theme="dark"] .premium-service-card:hover { border-color: var(--cf-field-border); }
+    :root[data-theme="dark"] .drainage-feature-panel {
+        background: radial-gradient(ellipse at top right, #254059, transparent 65%), var(--cf-panel);
+    }
+    :root[data-theme="dark"] :is(.service-content h3, .benefit-title, .sign-card h3, .badge-title,
+        .home-field-photo-copy h2, .premium-service-body h3, .contact-info-card h3,
+        .review-card blockquote, .review-card figcaption, .premium-service-body li) {
+        color: var(--cf-text);
+    }
+    :root[data-theme="dark"] :is(.section-header p, .service-content p, .service-desc,
+        .premium-service-body p, .review-meta, .home-field-photo-copy p, .contact-info-card p) {
+        color: var(--cf-muted);
+    }
+    :root[data-theme="dark"] :is(.premium-service-label, .service-eyebrow, .site-photo-kicker,
+        .home-field-photo-note i, .price-highlight, .review-stars, .trust-stars, .sign-card i,
+        .season-icon, .checkmark-list li::before, .dryer-special-note strong) {
+        color: var(--cf-gold);
+    }
+    :root[data-theme="dark"] :is(.badge-icon, .service-btn, .rc-google-link a, .contact-info-card a) {
+        color: var(--cf-link);
+    }
+    :root[data-theme="dark"] :is(.service-btn, .rc-google-link a, .contact-info-card a):hover {
+        color: var(--cf-gold);
+    }
+    :root[data-theme="dark"] .home-field-photo-note {
+        color: var(--cf-text) !important;
+        background-color: var(--cf-panel);
+        border-left-color: var(--cf-gold);
+    }
+    :root[data-theme="dark"] #drainage-overview .drainage-symptoms li,
+    :root[data-theme="dark"] .pricing-note {
+        background: var(--cf-raised);
+        color: var(--cf-text);
+    }
+    :root[data-theme="dark"] #drainage-overview .drainage-symptoms li { border-color: var(--cf-border); }
+    :root[data-theme="dark"] .benefit-card:hover .benefit-icon { color: var(--cf-ink); }
+    :root[data-theme="dark"] .benefit-card:hover .benefit-icon[style] { color: white; }
+    :root[data-theme="dark"] .proof-card { background: linear-gradient(130deg, #213f60, #19334d); }
+    :root[data-theme="dark"] .special-offer {
+        background: linear-gradient(120deg, #423525, #2d3031 52%, #20354c);
+        box-shadow: inset 0 0 0 1px #695237, 0 10px 30px rgb(3 12 21 / 23%);
+    }
+    :root[data-theme="dark"] .warning-box {
+        background: #302b24;
+        border-color: #9b7945;
+    }
+    :root[data-theme="dark"] .warning-box::before { color: var(--cf-gold); }
+    :root[data-theme="dark"] .warning-content { color: var(--cf-text); }
+    :root[data-theme="dark"] :is(.rc-btn, .season-tab, .accordion-header, .accordion-content) {
+        color: var(--cf-text);
+        background-color: var(--cf-panel);
+        border-color: var(--cf-field-border);
+    }
+    :root[data-theme="dark"] :is(.rc-btn:hover, .rc-btn:focus-visible, .season-tab:hover, .accordion-header:hover) {
+        color: var(--cf-text);
+        background-color: var(--cf-raised);
+    }
+    :root[data-theme="dark"] :is(.accordion-header.active, .season-tab.active) {
+        background-color: #31567c;
+        color: white;
+    }
+    :root[data-theme="dark"] .accordion-header i { color: var(--cf-link); }
+    :root[data-theme="dark"] .rc-dot::before { background: #7690a7; }
+    :root[data-theme="dark"] .rc-dot.active::before { background: var(--cf-gold); }
+    :root[data-theme="dark"] .hero-main-cta {
+        background: linear-gradient(125deg, #ffd078, #f6a432);
+        color: var(--cf-ink);
+    }
+    :root[data-theme="dark"] .hero-main-cta i { color: inherit; }
+    :root[data-theme="dark"] .hero-call-cta { color: var(--cf-text); background-color: #23435f; }
+
+    /* Older marketing pages use inline brand colors. Rebind those colors only
+       on the explicitly colored elements, preserving the brand background tokens. */
+    :root[data-theme="dark"] :where(main.page) section:is([style*="background: #fff"], [style*="background:#fff"]) {
+        background: var(--cf-bg) !important;
+    }
+    :root[data-theme="dark"] :where(main.page) section[style*="var(--light)"] {
+        --light: #132439;
+    }
+    :root[data-theme="dark"] :where(main.page) div[style*="var(--light)"] {
+        --light: var(--cf-raised);
+        border-color: var(--cf-border) !important;
+    }
+    :root[data-theme="dark"] :where(main.page) section[style*="background:var(--primary-dark)"] {
+        background: #17324a !important;
+    }
+    :root[data-theme="dark"] :where(main.page) :is(h2, h3, strong, span, i, p)[style*="var(--primary-dark)"] {
+        --primary-dark: var(--cf-text);
+    }
+    :root[data-theme="dark"] :where(main.page) :is(a, i, span)[style*="var(--primary)"] {
+        --primary: var(--cf-link);
+    }
+    :root[data-theme="dark"] :where(main.page) :is(p, i)[style*="var(--gray)"] { --gray: var(--cf-muted); }
+    :root[data-theme="dark"] :where(main.page) p[style*="var(--dark)"] { --dark: var(--cf-text); }
+    :root[data-theme="dark"] .warning-box[style*="#f0f4f8"] {
+        background: var(--cf-raised) !important;
+        border-color: var(--cf-field-border) !important;
+    }
+    :root[data-theme="dark"] .warning-box[style*="#fdf2f2"] {
+        background: #36282c !important;
+        border-color: #b76d71 !important;
+    }
+    :root[data-theme="dark"] :is(.warning-box, .sign-card) [style*="#e74c3c"] {
+        color: #ffa49d !important;
+    }
+    :root[data-theme="dark"] :is(.dryer-special-note, .calculator-card div[style*="#fff3cd"]) {
+        background: #343029 !important;
+        color: var(--cf-text);
+    }
+    :root[data-theme="dark"] :is(#dryer-hero, .calculator-card) div[style*="background: var(--accent)"] {
+        background: var(--cf-gold) !important;
+        color: var(--cf-ink) !important;
+    }
+
+    /* Learning center and homeowner guides. */
+    :root[data-theme="dark"] .resource-page {
+      background: var(--cf-bg);
+    }
+    :root[data-theme="dark"] :is(.resource-main, .resource-toc h2, .resource-article h2,
+      .resource-article h3, .resource-service-router-symptom, .resource-hub-intro h2,
+      .resource-card-body h2) {
+      color: var(--cf-text);
+    }
+    :root[data-theme="dark"] :is(.resource-toc, .resource-article, .resource-card,
+      .resource-service-router-list li) {
+      background: var(--cf-panel);
+      border-color: var(--cf-border);
+    }
+    :root[data-theme="dark"] :is(.resource-ground-check, .resource-service-router,
+      .resource-author, .resource-do-not, .resource-path span) {
+      background: var(--cf-raised);
+      border-color: var(--cf-border);
+      color: var(--cf-text);
+    }
+    :root[data-theme="dark"] :is(.resource-answer, .resource-note) {
+      background: #342c22;
+      border-color: #9e7941;
+    }
+    :root[data-theme="dark"] :is(.resource-answer strong, .resource-note strong, .resource-card-meta) {
+      color: var(--cf-gold);
+    }
+    :root[data-theme="dark"] :is(.resource-article p, .resource-article li, .resource-diagnostic td) {
+      color: var(--cf-text);
+    }
+    :root[data-theme="dark"] :is(.resource-toc li, .resource-figure figcaption,
+      .resource-service-router .resource-service-router-service, .resource-card-body p,
+      .resource-service-router > p) {
+      color: var(--cf-muted);
+    }
+    :root[data-theme="dark"] :is(.resource-toc a, .resource-article a:not(.btn)) {
+      color: var(--cf-link);
+    }
+    :root[data-theme="dark"] :is(.resource-toc a, .resource-article a:not(.btn)):is(:hover, :focus-visible) {
+      color: var(--cf-gold);
+    }
+    :root[data-theme="dark"] :is(.resource-diagnostic-wrap, .resource-diagnostic td,
+      .resource-faq, .resource-faq-item) {
+      border-color: var(--cf-border);
+    }
+    :root[data-theme="dark"] .resource-diagnostic th {
+      background: var(--cf-raised);
+      color: var(--cf-text);
+    }
+    :root[data-theme="dark"] .resource-figure img {
+      background: var(--cf-raised);
+    }
+
+    /* Installation tools, estimate form and service-specific proof sections. */
+    :root[data-theme="dark"] .gutter-install-page section[style*="background:#fff"] {
+      background-color: var(--cf-bg) !important;
+    }
+    :root[data-theme="dark"] .gutter-install-page section[style*="background:var(--light)"] {
+      background-color: var(--cf-panel) !important;
+    }
+    :root[data-theme="dark"] .gutter-install-page section[style*="background:var(--light)"] p[style] {
+      color: var(--cf-muted) !important;
+    }
+    :root[data-theme="dark"] .gutter-install-page .gi-quote-zone {
+      background: linear-gradient(180deg, var(--cf-bg), var(--cf-panel));
+    }
+    :root[data-theme="dark"] .gutter-install-page .gi-reviews-section {
+      background: var(--cf-bg);
+    }
+    :root[data-theme="dark"] .gutter-install-page :is(.gi-quote-card, .gi-quote-form, .gi-tools-shell,
+      .gi-premium-card, .gi-roof-card, .gi-no-card, .gi-process-card, .gi-feature-panel,
+      .gi-warranty-box, .gi-inline-cta, .gi-review-card, .gi-local-proof, .gi-mobile-dock) {
+      background: var(--cf-panel);
+      color: var(--cf-text);
+      border-color: var(--cf-border);
+    }
+    /* Keep quieter field badges and inline links legible on the installation palette. */
+    :root[data-theme="dark"] .gutter-install-page .gi-quote-form .form-optional {
+      background: var(--cf-raised);
+      color: var(--cf-muted);
+      border-color: var(--cf-border);
+    }
+    :root[data-theme="dark"] .gutter-install-page .gi-drainage-link {
+      color: #ffe3b4;
+    }
+    :root[data-theme="dark"] .gutter-install-page .gi-local-proof-sep {
+      background: var(--cf-border);
+    }
+    :root[data-theme="dark"] .gutter-install-page :is(.gi-local-proof-item, .gi-quote-form h3,
+      .gi-quote-form label, .gi-form-group label, .gi-inline-cta-copy strong, .gi-review-trust,
+      .gi-review-meta strong, .gi-review-card blockquote, .gi-quote-review blockquote,
+      .gi-tool-result h4, .gi-result-convert span) {
+      color: var(--cf-text);
+    }
+    :root[data-theme="dark"] .gutter-install-page :is(.gi-quote-form-lead, .gi-quote-helper,
+      .gi-section-intro p, .gi-tool-lead, .gi-disclaimer, .gi-inline-cta-copy span,
+      .gi-review-meta span, .gi-quote-review figcaption, .gi-premium-card p, .gi-roof-card p,
+      .gi-no-card p, .gi-process-card p) {
+      color: var(--cf-muted);
+    }
+    :root[data-theme="dark"] .gutter-install-page .gi-quote-review {
+      background: var(--cf-panel);
+      border-color: var(--cf-border);
+      border-left-color: var(--cf-gold);
+    }
+    :root[data-theme="dark"] .gutter-install-page :is(.gi-card-icon, .gi-warranty-icon,
+      .gi-area-pills span, .gi-fact-line span, .gi-review-btn, .gi-process-number) {
+      background: var(--cf-raised);
+      border-color: var(--cf-border);
+      color: var(--cf-link);
+    }
+    :root[data-theme="dark"] .gutter-install-page .gi-no-card {
+      border-top-color: var(--cf-gold);
+    }
+    :root[data-theme="dark"] .gutter-install-page .gi-no-card .gi-card-icon {
+      background: #342c22;
+      color: var(--cf-gold);
+    }
+    :root[data-theme="dark"] .gutter-install-page :is(.gi-quote-form, .gi-form-group) :is(input, select, textarea) {
+      background-color: var(--cf-input);
+      border-color: var(--cf-field-border);
+      color: var(--cf-text);
+    }
+    :root[data-theme="dark"] .gutter-install-page :is(.gi-quote-form, .gi-form-group) ::placeholder {
+      color: var(--cf-muted);
+    }
+    :root[data-theme="dark"] .gutter-install-page :is(.gi-quote-form, .gi-form-group) :is(input, select, textarea):focus {
+      border-color: var(--cf-link);
+    }
+    :root[data-theme="dark"] .gutter-install-page .gi-tool-tabs {
+      background: var(--cf-input);
+      border-color: var(--cf-border);
+    }
+    :root[data-theme="dark"] .gutter-install-page .gi-tool-tab {
+      color: var(--cf-muted);
+    }
+    :root[data-theme="dark"] .gutter-install-page :is(.gi-review-btn, .gi-tool-tab):is(:hover, :focus-visible),
+    :root[data-theme="dark"] .gutter-install-page .gi-tool-tab.active {
+      background: var(--cf-raised);
+      color: var(--cf-text);
+    }
+    :root[data-theme="dark"] .gutter-install-page .gi-tool-tab.active {
+      box-shadow: inset 0 -3px var(--cf-gold);
+    }
+    :root[data-theme="dark"] .gutter-install-page :is(.gi-tool-result, .gi-feature-panel--accent) {
+      background: linear-gradient(145deg, var(--cf-raised), var(--cf-panel));
+      border-color: var(--cf-border);
+    }
+    :root[data-theme="dark"] .gutter-install-page .gi-budget-number {
+      color: var(--cf-gold);
+    }
+    :root[data-theme="dark"] .gutter-install-page .gi-result-convert {
+      border-color: var(--cf-border);
+    }
+    :root[data-theme="dark"] .gutter-install-page .gi-budget-error {
+      color: #ffad9d;
+    }
+    :root[data-theme="dark"] .gutter-install-page .gi-form-message.success {
+      background: #17392f;
+      border-color: #476f61;
+      color: #bbefd4;
+    }
+    :root[data-theme="dark"] .gutter-install-page :is(.gi-quote-helper, .gi-review-links, .gi-related-links) a {
+      color: var(--cf-link);
+    }
+    :root[data-theme="dark"] .gutter-install-page .gi-mobile-call {
+      background: var(--cf-raised);
+      color: var(--cf-text);
+    }
+    :root[data-theme="dark"] .gutter-install-page .gi-mobile-estimate {
+      background: var(--cf-gold);
+      color: var(--cf-ink);
+    }
+
+    /* Standalone privacy notice. */
+    :root[data-theme="dark"] .privacy-page {
+      color: var(--cf-text);
+      background: var(--cf-bg);
+    }
+    :root[data-theme="dark"] .privacy-page :is(h1, h2) {
+      color: var(--cf-text);
+    }
+    :root[data-theme="dark"] .privacy-page a {
+      color: var(--cf-link);
+    }
+    :root[data-theme="dark"] .privacy-page .date {
+      color: var(--cf-muted);
+    }
+
+    /* Keep quote and estimate surfaces distinct from their surrounding bands. */
+    :root[data-theme="dark"] #quote::before {
+        background: linear-gradient(124deg, #172e46, #1a354e 58%, #24425c);
+    }
+
+    :root[data-theme="dark"] :is(#quoteForm, #calculator, #gutter-checkup) {
+        --gray: var(--cf-muted);
+        color: var(--cf-text);
+    }
+
+    :root[data-theme="dark"] #quoteForm,
+    :root[data-theme="dark"] #calculator .cleaning-calculator-card,
+    :root[data-theme="dark"] #gutter-checkup :is(.gc-invite, .gc-tool) {
+        background: var(--cf-panel);
+        border-color: var(--cf-border);
+        box-shadow: inset 0 0 0 1px rgba(190, 218, 245, .08), 0 12px 32px rgba(3, 13, 24, .24);
+    }
+
+    :root[data-theme="dark"] :is(#quoteForm, #calculator, #gutter-checkup) :is(h2, h3, legend, label),
+    :root[data-theme="dark"] #calculator :is(#cleaningPrice, #refinedPrice, #cleaningResultTitle),
+    :root[data-theme="dark"] #gutter-checkup :is(.gc-progress-top, .gc-option-title) {
+        color: var(--cf-text);
+    }
+
+    :root[data-theme="dark"] :is(#quoteForm, #calculator, #gutter-checkup) :is(.form-group, .gc-form-group) :is(input, select, textarea) {
+        color: var(--cf-text);
+        background-color: var(--cf-input);
+        border-color: var(--cf-field-border);
+    }
+
+    :root[data-theme="dark"] :is(#quoteForm, #calculator, #gutter-checkup) :is(input, textarea)::placeholder {
+        color: var(--cf-muted);
+        opacity: 1;
+    }
+
+    :root[data-theme="dark"] :is(#quoteForm, #calculator, #gutter-checkup) :is(input, select, textarea):focus {
+        border-color: var(--cf-link);
+    }
+
+    :root[data-theme="dark"] :is(#quoteForm, #calculator, #gutter-checkup) :is(input, select, textarea, button, a, summary):focus-visible,
+    :root[data-theme="dark"] #calculator #refinedResult:focus-visible,
+    :root[data-theme="dark"] #calculator .cleaning-roof-choice input:focus-visible + .cleaning-roof-tile {
+        outline: 3px solid var(--cf-gold);
+        outline-offset: 2px;
+    }
+
+    :root[data-theme="dark"] #quoteForm .form-optional,
+    :root[data-theme="dark"] #gutter-checkup .gc-kicker {
+        background: var(--cf-raised);
+        border-color: var(--cf-border);
+        color: var(--cf-muted);
+    }
+
+    :root[data-theme="dark"] :is(#quoteForm .form-helper, #calculator #cleaningEstimateFallback) a {
+        color: var(--cf-link);
+    }
+
+    :root[data-theme="dark"] :is(#quoteForm .form-helper, #calculator #cleaningEstimateFallback) a:hover {
+        color: var(--cf-gold);
+    }
+
+    :root[data-theme="dark"] #quoteForm .form-submit button,
+    :root[data-theme="dark"] #calculator :is(#showCleaningRange, #showCleaningQuote, #refinedVisit, #cleaningQuoteForm button[type="submit"]),
+    :root[data-theme="dark"] #gutter-checkup .btn-accent {
+        background: var(--cf-gold);
+        color: var(--cf-ink);
+    }
+
+    :root[data-theme="dark"] #quoteForm .form-submit button:hover,
+    :root[data-theme="dark"] #calculator :is(#showCleaningRange, #showCleaningQuote, #refinedVisit, #cleaningQuoteForm button[type="submit"]):hover,
+    :root[data-theme="dark"] #gutter-checkup .btn-accent:hover {
+        background: #ffd07a;
+        color: var(--cf-ink);
+    }
+
+    :root[data-theme="dark"] #calculator {
+        --calculator-ink: var(--cf-text);
+        --calculator-navy: var(--cf-text);
+    }
+
+    :root[data-theme="dark"] #calculator:not(.cleaning-calculator-home) {
+        background: var(--cf-bg);
+    }
+
+    :root[data-theme="dark"] #calculator :is(#cleaningResult, #cleaningQuoteForm) {
+        border-color: var(--cf-border);
+    }
+
+    :root[data-theme="dark"] #calculator :is(.cleaning-reassurance, #cleaningBasis) {
+        color: var(--cf-muted);
+    }
+
+    :root[data-theme="dark"] #calculator :is(.cleaning-roof-details > summary, #updateCleaningRange),
+    :root[data-theme="dark"] #gutter-checkup :is(.gc-secondary-btn, .gc-result-actions .btn-primary) {
+        background: var(--cf-raised);
+        border-color: var(--cf-field-border);
+        color: var(--cf-text);
+    }
+
+    :root[data-theme="dark"] #calculator :is(.cleaning-roof-details > summary, #updateCleaningRange):hover,
+    :root[data-theme="dark"] #gutter-checkup :is(.gc-secondary-btn:not(:disabled), .gc-result-actions .btn-primary):hover {
+        background: #2c4c67;
+        border-color: var(--cf-link);
+        color: var(--cf-text);
+    }
+
+    :root[data-theme="dark"] #calculator .cleaning-roof-tile,
+    :root[data-theme="dark"] #gutter-checkup .gc-option {
+        background: var(--cf-input);
+        border-color: var(--cf-field-border);
+        color: var(--cf-text);
+    }
+
+    :root[data-theme="dark"] #calculator .cleaning-roof-choice input {
+        accent-color: var(--cf-gold);
+    }
+
+    :root[data-theme="dark"] #calculator .cleaning-roof-choice input:checked + .cleaning-roof-tile,
+    :root[data-theme="dark"] #gutter-checkup .gc-option.active {
+        background: #263a46;
+        border-color: var(--cf-gold);
+        box-shadow: inset 0 0 0 1px var(--cf-gold);
+    }
+
+    :root[data-theme="dark"] #calculator #refinedResult:not([hidden]) {
+        background: var(--cf-raised);
+        color: var(--cf-text);
+        border-inline-start-color: var(--cf-gold);
+    }
+
+    :root[data-theme="dark"] #calculator #cleaningFeetError {
+        color: #ffbabc;
+    }
+
+    :root[data-theme="dark"] #calculator #cleaningFeet[aria-invalid="true"] {
+        border-color: #ffbabc;
+    }
+
+    /* The Checkup carries the original warm and cool edge lighting into the darker palette. */
+    :root[data-theme="dark"] #gutter-checkup {
+        background:
+            radial-gradient(ellipse at 7% 10%, rgba(197, 145, 67, .12), transparent 39%),
+            radial-gradient(ellipse at 92% 10%, rgba(80, 138, 195, .17), transparent 44%),
+            var(--cf-bg);
+    }
+
+    :root[data-theme="dark"] #gutter-checkup::before { border-color: rgba(142, 190, 232, .10); }
+    :root[data-theme="dark"] #gutter-checkup::after { background: rgba(197, 145, 67, .045); }
+
+    :root[data-theme="dark"] #gutter-checkup .gc-value-line { --primary-dark: var(--cf-text); }
+    :root[data-theme="dark"] #gutter-checkup :is(.gc-invite-card, .gc-result-panel) {
+        background: linear-gradient(135deg, #192e49, #254766);
+        color: var(--cf-text);
+    }
+
+    :root[data-theme="dark"] #gutter-checkup :is(.gc-mini-step span, .gc-kicker i, .gc-result-icon, .gc-result-service) {
+        color: var(--cf-gold);
+    }
+
+    :root[data-theme="dark"] #gutter-checkup :is(.gc-question-panel, .gc-progress-wrap) { background: var(--cf-panel); }
+    :root[data-theme="dark"] #gutter-checkup .gc-progress { background: var(--cf-border); }
+    :root[data-theme="dark"] #gutter-checkup .gc-progress-fill { background: var(--cf-gold); }
+    :root[data-theme="dark"] #gutter-checkup .gc-secondary-btn:disabled { opacity: .6; }
+    :root[data-theme="dark"] #gutter-checkup .gc-option:hover { border-color: var(--cf-gold); }
+    :root[data-theme="dark"] #gutter-checkup .gc-option-icon { background: var(--cf-raised); color: var(--cf-link); }
+    :root[data-theme="dark"] #gutter-checkup .gc-option.active .gc-option-icon { background: var(--cf-gold); color: var(--cf-ink); }
+
+    :root[data-theme="dark"] #gutter-checkup .gc-upload-box {
+        background: var(--cf-panel);
+        border-color: var(--cf-field-border);
+    }
+
+    :root[data-theme="dark"] #gutter-checkup input::file-selector-button {
+        background: var(--cf-raised);
+        color: var(--cf-text);
+        border: 1px solid var(--cf-field-border);
+    }
+
+    :root[data-theme="dark"] :is(#quoteForm, #calculator, #gutter-checkup) :is(.form-message, .gc-submit-status).success {
+        background: #163c34;
+        color: #b5efd0;
+    }
+
+    :root[data-theme="dark"] :is(#quoteForm, #calculator, #gutter-checkup) :is(.form-message, .gc-submit-status).error,
+    :root[data-theme="dark"] #gutter-checkup #gcUploadError {
+        background: #482b37;
+        color: #ffd0d4;
+    }
+
+    :root[data-theme="dark"] #gutter-checkup .gc-submit-status.submitting {
+        background: #403626;
+        color: #ffe1a5;
+    }
+
+    @media (max-width: 767.98px) {
+        :root[data-theme="dark"] #gutter-checkup #gcReset {
+            background: transparent;
+            border-color: transparent;
+            color: var(--cf-link);
+        }
+    }
+}
