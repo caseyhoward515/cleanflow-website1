@@ -297,17 +297,6 @@
     });
   }
 
-  function showSubmissionStatus() {
-    const params = new URLSearchParams(window.location.search);
-    if (params.get("submitted") !== "true") return;
-    const message = document.getElementById("giFormMessage");
-    if (!message) return;
-    window.requestAnimationFrame(function () {
-      message.textContent = "Thank you. Your seamless gutter estimate request was sent. We will follow up by call or text as soon as possible.";
-      message.classList.add("success");
-    });
-  }
-
   /* The sitewide Services pill and back-to-top control are fixed page furniture.
      While the estimate form is on screen they can land on top of its submit
      button, so they step aside for that section only and return straight after.
@@ -344,7 +333,6 @@
     initReviews();
     initBottomClearance();
     updateLeadFields();
-    showSubmissionStatus();
     refreshAOS();
   }
 

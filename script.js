@@ -1246,25 +1246,23 @@
   }
 
   function initQuoteFormStatus() {
-    const formMessage =
-      document.getElementById("formMessage");
+    if (location.hostname.endsWith(".vercel.app") ||
+        new URLSearchParams(location.search).get("submitted") !== "true") return;
 
-    if (!formMessage) {
-      return;
-    }
+    // Cleaning requests return to the home quote form. Installation has its own return page.
+    const status = document.querySelector("#quote #formMessage, #giFormMessage");
+    if (!status) return;
 
-    const params =
-      new URLSearchParams(
-        window.location.search
-      );
-
-    if (params.get("submitted") === "true") {
-      formMessage.textContent =
-        "Thank you. Your quote request was sent successfully. We will follow up as soon as possible.";
-
-      formMessage.classList.add("success");
-      formMessage.style.display = "block";
-    }
+    status.innerHTML = `
+      <span class="quote-confirmation">
+        <img src="/assets/brand/cleanflow-thumbs-up.webp" alt="" width="288" height="288">
+        <span><strong>We got your request.</strong> Casey will follow up by call or text.</span>
+      </span>`;
+    status.classList.add("success");
+    status.style.display = "block";
+    status.tabIndex = -1;
+    status.focus({ preventScroll: true });
+    status.scrollIntoView({ behavior: "instant", block: "center" });
   }
 
   /**
