@@ -360,15 +360,18 @@
       );
     }
 
-    let lastFocusedBeforeMenu = null;
+    let layoutWidth = window.innerWidth;
+
+    function hasCompactMenu() {
+      return menuToggle.getClientRects().length > 0;
+    }
 
     function isMenuOpen() {
       return navMenu.classList.contains("active");
     }
 
     function openMenu() {
-      lastFocusedBeforeMenu = document.activeElement;
-
+      navMenu.inert = false;
       navMenu.classList.add("active");
       document.body.classList.add("menu-open");
 
@@ -384,7 +387,8 @@
 
     function closeMobileMenu(restoreFocus) {
       const wasOpen = isMenuOpen();
-
+      const compact = hasCompactMenu();
+      navMenu.inert = compact;
       navMenu.classList.remove("active");
       document.body.classList.remove("menu-open");
 
@@ -394,14 +398,28 @@
         return;
       }
 
-      const target =
-        lastFocusedBeforeMenu &&
-        document.contains(lastFocusedBeforeMenu)
-          ? lastFocusedBeforeMenu
-          : menuToggle;
-
-      target.focus();
+      const target = compact ? menuToggle : navMenu.querySelector("a.active, a[aria-current='page']") || navMenu.querySelector("a");
+      if (target) target.focus({ preventScroll: true });
     }
+
+    function syncHeaderLayout() {
+      const compact = hasCompactMenu();
+      // Both Fold widths can use the drawer. A width change dismisses it;
+      // a height change from browser chrome or the keyboard leaves it open.
+      if (isMenuOpen() && (!compact || layoutWidth !== window.innerWidth)) {
+        closeMobileMenu();
+      } else if (!isMenuOpen()) {
+        if (compact && navMenu.contains(document.activeElement)) {
+          menuToggle.focus({ preventScroll: true });
+        }
+        navMenu.inert = compact;
+      }
+      layoutWidth = window.innerWidth;
+    }
+
+    syncHeaderLayout();
+    window.addEventListener("resize", syncHeaderLayout);
+    window.addEventListener("pageshow", syncHeaderLayout);
 
     menuToggle.addEventListener(
       "click",
@@ -476,30 +494,16 @@
         event.preventDefault();
       }
 
-      lastFocusedBeforeWheel = document.activeElement;
+      lastFocusedBeforeWheel = event && event.currentTarget || document.activeElement;
+      if (window.closeMobileMenu) window.closeMobileMenu(false);
 
+      radialOverlay.inert = false;
       radialOverlay.classList.add("active");
       radialOverlay.removeAttribute("aria-hidden");
 
       document.body.classList.add(
         "radial-menu-open"
       );
-
-      const navMenu =
-        document.getElementById("nav-menu");
-
-      if (navMenu) {
-        navMenu.classList.remove("active");
-      }
-
-      const navToggle =
-        document.getElementById("menu-toggle");
-
-      if (navToggle) {
-        navToggle.setAttribute("aria-expanded", "false");
-      }
-
-      document.body.classList.remove("menu-open");
 
       const firstFocusable =
         radialClose ||
@@ -513,6 +517,7 @@
     function closeRadialMenu(restoreFocus) {
       const wasOpen = isRadialOpen();
 
+      radialOverlay.inert = true;
       radialOverlay.classList.remove("active");
       radialOverlay.setAttribute("aria-hidden", "true");
 
@@ -544,6 +549,7 @@
       }
     }
 
+    radialOverlay.inert = true;
     radialOverlay.setAttribute("aria-hidden", "true");
 
     const FOCUSABLE_SELECTOR =
@@ -555,8 +561,8 @@
       );
     }
 
-    // Keep Tab inside the dialog while it is open.
-    radialOverlay.addEventListener(
+    // Catch Tab even if browser UI or a script has moved focus outside the dialog.
+    document.addEventListener(
       "keydown",
       function (event) {
         if (event.key !== "Tab" || !isRadialOpen()) {
@@ -572,7 +578,10 @@
         const first = items[0];
         const last = items[items.length - 1];
 
-        if (event.shiftKey && document.activeElement === first) {
+        if (!radialOverlay.contains(document.activeElement)) {
+          event.preventDefault();
+          (event.shiftKey ? last : first).focus();
+        } else if (event.shiftKey && document.activeElement === first) {
           event.preventDefault();
           last.focus();
         } else if (
@@ -901,37 +910,79 @@
     const trigger = document.querySelector(".floating-service-trigger");
     if (!trigger || !("IntersectionObserver" in window)) return;
 
-    const visitKey = "cleanflow.servicesIntroSeen";
-    const observer = new IntersectionObserver(([entry]) => {
-      // Let the quote and Checkup observers settle before claiming the first appearance.
-      if (entry.isIntersecting) requestAnimationFrame(playOnce);
-    });
+    // The earlier soft halo used its own marker. It does not count as this pulse.
+    const visitKey = "cleanflow.servicesPulseSeen.v2";
+    let storage;
+    try {
+      storage = window.sessionStorage;
+      if (storage.getItem(visitKey) === "seen") return;
+      storage.setItem(visitKey, "pending");
+    } catch {
+      // With storage blocked, offer the cue on an entry page, and skip return navigation.
+      storage = null;
+      const navigation = performance.getEntriesByType("navigation")[0];
+      if (navigation?.type !== "navigate" || document.referrer.startsWith(location.origin + "/")) return;
+    }
 
-    function playOnce() {
-      if (document.hidden || !trigger.getClientRects().length) return;
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const observer = new IntersectionObserver(schedule);
+    const watching = new AbortController();
+    const listen = { signal: watching.signal };
+    let timer;
 
+    function visibleForPulse() {
+      return !document.hidden && !motion.matches && trigger.getClientRects().length > 0;
+    }
+
+    function schedule() {
+      clearTimeout(timer);
+      if (visibleForPulse()) timer = setTimeout(start, 450);
+    }
+
+    function stopWatching() {
+      clearTimeout(timer);
       observer.disconnect();
-      document.removeEventListener("visibilitychange", playOnce);
-      try {
-        if (sessionStorage.getItem(visitKey)) return;
-        sessionStorage.setItem(visitKey, "1");
-      } catch {
-        // If the visit cannot be remembered, keep the shortcut still.
-        return;
-      }
-      if (prefersReducedMotion()) return;
+      watching.abort();
+    }
 
-      const finish = () => {
-        trigger.classList.remove("services-intro");
-        window.removeEventListener("pagehide", finish);
-      };
-      window.addEventListener("pagehide", finish, { once: true });
-      trigger.addEventListener("animationend", finish, { once: true });
-      trigger.addEventListener("animationcancel", finish, { once: true });
+    function start() {
+      if (!visibleForPulse()) return;
+      try {
+        if (storage?.getItem(visitKey) === "seen") {
+          stopWatching();
+          return;
+        }
+      } catch {
+        storage = null;
+      }
       trigger.classList.add("services-intro");
     }
 
-    document.addEventListener("visibilitychange", playOnce);
+    function finish(event) {
+      if (event.type === "pagehide" || event.target === trigger) {
+        trigger.classList.remove("services-intro");
+      }
+    }
+
+    trigger.addEventListener("animationstart", event => {
+      if (event.target !== trigger || event.animationName !== "services-intro-pulse") return;
+      if (!visibleForPulse()) {
+        finish(event);
+        return;
+      }
+      try {
+        storage?.setItem(visitKey, "seen");
+      } catch {
+        // This page still plays it once if storage becomes unavailable mid-visit.
+      }
+      stopWatching();
+    }, listen);
+
+    trigger.addEventListener("animationend", finish);
+    trigger.addEventListener("animationcancel", finish);
+    window.addEventListener("pagehide", finish);
+    document.addEventListener("visibilitychange", schedule, listen);
+    motion.addEventListener("change", schedule, listen);
     observer.observe(trigger);
   }
 
