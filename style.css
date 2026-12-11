@@ -159,13 +159,48 @@ nav ul li a:hover::after, nav ul li a.active::after { width: 100%; }
 
 .phone-btn i { font-size: 18px; color: var(--accent); }
 
-.floating-service-trigger { position: fixed; left: 20px; bottom: 20px; z-index: 998; display: inline-flex; align-items: center; gap: 10px; border: 2px solid rgba(243, 156, 18, 0.85); border-radius: 999px; background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: white; padding: 15px 22px; font-family: inherit; font-size: 14px; font-weight: 900; letter-spacing: 0.7px; text-transform: uppercase; cursor: pointer; box-shadow: 0 16px 36px rgba(30, 60, 114, 0.35), 0 0 0 0 rgba(243, 156, 18, 0.75); transition: transform 0.3s ease, background 0.3s ease; animation: floatingServiceHugePulse 1.75s infinite; will-change: transform, box-shadow; }
+.floating-service-trigger {
+    position: fixed;
+    left: 20px;
+    bottom: 20px;
+    z-index: 998;
+    display: none;
+    align-items: center;
+    gap: 10px;
+    border: 2px solid rgba(243, 156, 18, 0.85);
+    border-radius: 999px;
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: white;
+    padding: 15px 22px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 900;
+    letter-spacing: 0.7px;
+    text-transform: uppercase;
+    cursor: pointer;
+    --services-shadow: 0 4px 12px rgba(30, 60, 114, 0.22);
+    box-shadow: var(--services-shadow);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .floating-service-trigger.services-intro {
+        animation: services-intro-halo 1.4s ease-out 2;
+    }
+}
+
+@keyframes services-intro-halo {
+    0% { box-shadow: var(--services-shadow), 0 0 0 0 rgba(243, 156, 18, 0); }
+    30% { box-shadow: var(--services-shadow), 0 0 0 2px rgba(243, 156, 18, 0.28); }
+    100% { box-shadow: var(--services-shadow), 0 0 0 8px rgba(243, 156, 18, 0); }
+}
 
 .floating-service-trigger i { color: var(--accent); font-size: 19px; }
 
-.floating-service-trigger:hover { transform: translateY(-5px) scale(1.06); background: linear-gradient(135deg, var(--primary-light), var(--primary)); }
+.floating-service-trigger:hover { background: var(--primary-dark); color: white; }
 
-@keyframes floatingServiceHugePulse { 0% { box-shadow: 0 16px 36px rgba(30, 60, 114, 0.35), 0 0 0 0 rgba(243, 156, 18, 0.78); transform: translateY(0) scale(1); } 55% { box-shadow: 0 18px 42px rgba(30, 60, 114, 0.38), 0 0 0 24px rgba(243, 156, 18, 0); transform: translateY(-2px) scale(1.045); } 100% { box-shadow: 0 16px 36px rgba(30, 60, 114, 0.35), 0 0 0 0 rgba(243, 156, 18, 0); transform: translateY(0) scale(1); } }
+body.menu-open .floating-service-trigger,
+body.gi-form-in-view .floating-service-trigger,
+body.quote-form-in-view .floating-service-trigger { display: none; }
 
 /* Paint the hero/quote boundary 12px below the form's top without moving its fields. */
 #main-content {
@@ -1135,6 +1170,7 @@ header.scrolled .header-container {
 }
 
 .floating-service-trigger {
+    display: inline-flex;
     left: 15px;
     bottom: 18px;
     padding: 14px 17px;
@@ -2004,7 +2040,6 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible, summary:focus-v
 @media (prefers-reduced-motion: reduce) {
 
     .btn-pulse,
-    .floating-service-trigger,
     .hero-main-cta,
     .hero-call-cta,
     .scroll-down,

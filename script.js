@@ -532,8 +532,15 @@
               "[data-service-menu-trigger]"
             );
 
-      if (target) {
+      if (target && target.getClientRects().length) {
         target.focus();
+      } else {
+        // Rotation or unfolding can replace the shortcut with header navigation.
+        const toggle = document.getElementById("menu-toggle");
+        const headerTarget = toggle && toggle.getClientRects().length
+          ? toggle
+          : document.getElementById("services-link");
+        if (headerTarget) headerTarget.focus();
       }
     }
 
@@ -873,6 +880,59 @@
         }
       );
     }
+  }
+
+  function hideServicesDuringQuotes() {
+    const forms = document.querySelectorAll("#quoteForm, #giQuoteForm, #cleaningQuoteForm");
+    if (!forms.length || !("IntersectionObserver" in window)) return;
+
+    const visibleForms = new Set();
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) visibleForms.add(entry.target);
+        else visibleForms.delete(entry.target);
+      }
+      document.body.classList.toggle("quote-form-in-view", visibleForms.size > 0);
+    });
+    forms.forEach(form => observer.observe(form));
+  }
+
+  function initServicesIntro() {
+    const trigger = document.querySelector(".floating-service-trigger");
+    if (!trigger || !("IntersectionObserver" in window)) return;
+
+    const visitKey = "cleanflow.servicesIntroSeen";
+    const observer = new IntersectionObserver(([entry]) => {
+      // Let the quote and Checkup observers settle before claiming the first appearance.
+      if (entry.isIntersecting) requestAnimationFrame(playOnce);
+    });
+
+    function playOnce() {
+      if (document.hidden || !trigger.getClientRects().length) return;
+
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", playOnce);
+      try {
+        if (sessionStorage.getItem(visitKey)) return;
+        sessionStorage.setItem(visitKey, "1");
+      } catch {
+        // If the visit cannot be remembered, keep the shortcut still.
+        return;
+      }
+      if (prefersReducedMotion()) return;
+
+      const finish = () => {
+        trigger.classList.remove("services-intro");
+        window.removeEventListener("pagehide", finish);
+      };
+      window.addEventListener("pagehide", finish, { once: true });
+      trigger.addEventListener("animationend", finish, { once: true });
+      trigger.addEventListener("animationcancel", finish, { once: true });
+      trigger.classList.add("services-intro");
+    }
+
+    document.addEventListener("visibilitychange", playOnce);
+    observer.observe(trigger);
   }
 
   function initQuoteFormStatus() {
@@ -3569,10 +3629,12 @@
       initSeasonTabs();
       initSmoothScrolling();
       initScrollEffects();
+      hideServicesDuringQuotes();
       initQuoteFormStatus();
       initActiveNavLinks();
       initReviewCarousel();
       initCleanFlowCheckup();
+      initServicesIntro();
     }
   );
 })();

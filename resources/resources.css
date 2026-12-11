@@ -687,6 +687,8 @@
     right: 0;
   }
 
+  .resource-page .floating-service-trigger { display: inline-flex; }
+
   .resource-page .menu-toggle {
     display: block;
     padding: 10px;
