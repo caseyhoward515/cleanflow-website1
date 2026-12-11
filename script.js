@@ -360,15 +360,18 @@
       );
     }
 
-    let lastFocusedBeforeMenu = null;
+    let layoutWidth = window.innerWidth;
+
+    function hasCompactMenu() {
+      return menuToggle.getClientRects().length > 0;
+    }
 
     function isMenuOpen() {
       return navMenu.classList.contains("active");
     }
 
     function openMenu() {
-      lastFocusedBeforeMenu = document.activeElement;
-
+      navMenu.inert = false;
       navMenu.classList.add("active");
       document.body.classList.add("menu-open");
 
@@ -384,7 +387,8 @@
 
     function closeMobileMenu(restoreFocus) {
       const wasOpen = isMenuOpen();
-
+      const compact = hasCompactMenu();
+      navMenu.inert = compact;
       navMenu.classList.remove("active");
       document.body.classList.remove("menu-open");
 
@@ -394,14 +398,28 @@
         return;
       }
 
-      const target =
-        lastFocusedBeforeMenu &&
-        document.contains(lastFocusedBeforeMenu)
-          ? lastFocusedBeforeMenu
-          : menuToggle;
-
-      target.focus();
+      const target = compact ? menuToggle : navMenu.querySelector("a.active, a[aria-current='page']") || navMenu.querySelector("a");
+      if (target) target.focus({ preventScroll: true });
     }
+
+    function syncHeaderLayout() {
+      const compact = hasCompactMenu();
+      // Both Fold widths can use the drawer. A width change dismisses it;
+      // a height change from browser chrome or the keyboard leaves it open.
+      if (isMenuOpen() && (!compact || layoutWidth !== window.innerWidth)) {
+        closeMobileMenu();
+      } else if (!isMenuOpen()) {
+        if (compact && navMenu.contains(document.activeElement)) {
+          menuToggle.focus({ preventScroll: true });
+        }
+        navMenu.inert = compact;
+      }
+      layoutWidth = window.innerWidth;
+    }
+
+    syncHeaderLayout();
+    window.addEventListener("resize", syncHeaderLayout);
+    window.addEventListener("pageshow", syncHeaderLayout);
 
     menuToggle.addEventListener(
       "click",
@@ -476,30 +494,16 @@
         event.preventDefault();
       }
 
-      lastFocusedBeforeWheel = document.activeElement;
+      lastFocusedBeforeWheel = event && event.currentTarget || document.activeElement;
+      if (window.closeMobileMenu) window.closeMobileMenu(false);
 
+      radialOverlay.inert = false;
       radialOverlay.classList.add("active");
       radialOverlay.removeAttribute("aria-hidden");
 
       document.body.classList.add(
         "radial-menu-open"
       );
-
-      const navMenu =
-        document.getElementById("nav-menu");
-
-      if (navMenu) {
-        navMenu.classList.remove("active");
-      }
-
-      const navToggle =
-        document.getElementById("menu-toggle");
-
-      if (navToggle) {
-        navToggle.setAttribute("aria-expanded", "false");
-      }
-
-      document.body.classList.remove("menu-open");
 
       const firstFocusable =
         radialClose ||
@@ -513,6 +517,7 @@
     function closeRadialMenu(restoreFocus) {
       const wasOpen = isRadialOpen();
 
+      radialOverlay.inert = true;
       radialOverlay.classList.remove("active");
       radialOverlay.setAttribute("aria-hidden", "true");
 
@@ -544,6 +549,7 @@
       }
     }
 
+    radialOverlay.inert = true;
     radialOverlay.setAttribute("aria-hidden", "true");
 
     const FOCUSABLE_SELECTOR =
@@ -555,8 +561,8 @@
       );
     }
 
-    // Keep Tab inside the dialog while it is open.
-    radialOverlay.addEventListener(
+    // Catch Tab even if browser UI or a script has moved focus outside the dialog.
+    document.addEventListener(
       "keydown",
       function (event) {
         if (event.key !== "Tab" || !isRadialOpen()) {
@@ -572,7 +578,10 @@
         const first = items[0];
         const last = items[items.length - 1];
 
-        if (event.shiftKey && document.activeElement === first) {
+        if (!radialOverlay.contains(document.activeElement)) {
+          event.preventDefault();
+          (event.shiftKey ? last : first).focus();
+        } else if (event.shiftKey && document.activeElement === first) {
           event.preventDefault();
           last.focus();
         } else if (
