@@ -108,7 +108,7 @@ page only wires up the components it actually contains.
 | --- | --- |
 | Service wheel | A complete six-service static fallback ships in every page. JavaScript enhances that markup and only fills the overlay if a page shipped it empty. Exactly one floating trigger is guaranteed. |
 | Mobile navigation | Toggle button with `aria-expanded` / `aria-controls`, Escape to close, and focus moved into and restored out of the menu. |
-| Cost calculator | The homepage and gutter-cleaning page share the same form and price calculation. Home size and stories give an estimated range. Homeowners can enter gutter length, debris level and access to refine it, then request an exact quote below the result. |
+| Cost calculator | The homepage and gutter-cleaning page share one calculator. Home size and stories give a price range and the option to request a free on-site estimate. Optional refinements cover roof shape, room for a ladder, gutter length and debris. Some steep sections add $45 to the high end. A mostly steep roof or difficult ground adds $45 to both ends, once even when both apply. |
 | CleanFlow Checkup | Guided questionnaire that assembles a summary, preselects the quote form's service, and posts to Formspree as `multipart/form-data` with optional photos. Photos are validated client-side for type, per-file size, and total size before submit. |
 | Review carousel | Auto-advancing with pause control, dot navigation with `aria-current`, and reduced-motion handling. |
 | Accordions | Semantic buttons with `aria-expanded` and `aria-controls`. |

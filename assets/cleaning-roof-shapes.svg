@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <!-- Identical walls and eaves let homeowners compare the roof shapes. -->
+    <g id="walls" stroke="#284867" stroke-width="2" stroke-linejoin="round">
+      <path fill="#fff" d="M14 42h72v19H14z"/>
+      <path fill="#dce9f2" d="M24 48h12v8H24z M64 48h12v8H64z"/>
+      <path fill="#aec9db" d="M45 48h10v13H45z"/>
+    </g>
+  </defs>
+  <symbol id="gentle" viewBox="0 0 100 68">
+    <use href="#walls"/>
+    <path fill="#9fc0d5" stroke="#284867" stroke-width="2.6" stroke-linejoin="round"
+          d="M7 43 50 32 93 43z"/>
+  </symbol>
+  <symbol id="mixed" viewBox="0 0 100 68">
+    <use href="#walls"/>
+    <g stroke="#284867" stroke-width="2.6" stroke-linejoin="round">
+      <path fill="#9fc0d5" d="M7 43 50 32 93 43z"/>
+      <path fill="#c2d9e6" d="M46 43 67 18 88 43z"/>
+    </g>
+  </symbol>
+  <symbol id="steep" viewBox="0 0 100 68">
+    <use href="#walls"/>
+    <path fill="#9fc0d5" stroke="#284867" stroke-width="2.6" stroke-linejoin="round"
+          d="M7 43 50 7 93 43z"/>
+  </symbol>
+</svg>
