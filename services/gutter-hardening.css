@@ -57,17 +57,3 @@
   .gutter-install-page .back-to-top { bottom: 80px; }
   .gutter-install-page footer { padding-bottom: 104px; }
 }
-
-/* Mid-page, the pill and the arrow could still land on the estimate form's
-   submit button. They step aside while the form is on screen and return
-   immediately after — present everywhere else, never covering the CTA. */
-.gutter-install-page .floating-service-trigger,
-.gutter-install-page .back-to-top { transition: opacity .25s ease, transform .25s ease, visibility .25s ease; }
-.gutter-install-page.gi-form-in-view .floating-service-trigger,
-.gutter-install-page.gi-form-in-view .back-to-top {
-  opacity: 0; visibility: hidden; pointer-events: none; transform: translateY(10px);
-}
-@media (prefers-reduced-motion: reduce) {
-  .gutter-install-page .floating-service-trigger,
-  .gutter-install-page .back-to-top { transition: none; }
-}

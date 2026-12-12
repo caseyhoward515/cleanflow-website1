@@ -267,72 +267,53 @@
     );
   }
 
-  const AOS_ATTRIBUTES = [
-    "data-aos",
-    "data-aos-delay",
-    "data-aos-duration",
-    "data-aos-easing",
-    "data-aos-offset",
-    "data-aos-anchor",
-    "data-aos-anchor-placement",
-    "data-aos-once",
-    "data-aos-mirror"
-  ];
-
-  const AOS_CLASSES = ["aos-init", "aos-animate"];
-
-  function revealAOSElements() {
-    const selector = AOS_ATTRIBUTES.map(function (attribute) {
-      return "[" + attribute + "]";
-    })
-      .concat(
-        AOS_CLASSES.map(function (className) {
-          return "." + className;
-        })
-      )
-      .join(",");
-
-    document
-      .querySelectorAll(selector)
-      .forEach(function (element) {
-        AOS_ATTRIBUTES.forEach(function (attribute) {
-          element.removeAttribute(attribute);
-        });
-
-        AOS_CLASSES.forEach(function (className) {
-          element.classList.remove(className);
-        });
+  // Supporting sections can fade once. The base HTML is always visible, even
+  // before this script loads or when an observer cannot run.
+  function initSectionReveals() {
+    if (prefersReducedMotion() || !("IntersectionObserver" in window)) return;
+    const sections = new IntersectionObserver(entries => {
+      for (const { target, isIntersecting } of entries) {
+        if (!isIntersecting) continue;
+        sections.unobserve(target);
+        target.classList.add("section-revealed");
+      }
+    });
+    document.querySelectorAll(".home-field-photo-grid, .benefits-grid, .signs-grid, .process, .gi-feature-panel")
+      .forEach(section => {
+        if (section.getBoundingClientRect().top >= window.innerHeight) sections.observe(section);
       });
   }
 
-  function initAOS() {
-    if (prefersReducedMotion()) {
-      revealAOSElements();
-
-      return;
+  // Keep clicks and assistive technology out of the page behind an open menu.
+  // Leave elements that were already inert alone.
+  function isolateMenu(menu) {
+    const hidden = [];
+    for (let node = menu; node !== document.body; node = node.parentElement) {
+      for (const sibling of node.parentElement.children) {
+        if (sibling !== node && !sibling.inert && sibling.matches(":not(script, style, link)")) {
+          hidden.push(sibling);
+          sibling.inert = true;
+        }
+      }
     }
+    return () => hidden.forEach(element => { element.inert = false; });
+  }
 
-    if (
-      !window.AOS ||
-      typeof window.AOS.init !== "function"
-    ) {
-      revealAOSElements();
-
-      return;
-    }
-
-    try {
-      window.AOS.init({
-        duration: 800,
-        once: true,
-        offset: 80
-      });
-    } catch (error) {
-      revealAOSElements();
+  function trapMenuTab(event, menu) {
+    if (event.key !== "Tab") return;
+    const items = Array.from(menu.querySelectorAll("a[href], button:not(:disabled)"))
+      .filter(item => item.getClientRects().length);
+    const first = items[0], last = items[items.length - 1];
+    if (!first) return;
+    if (!menu.contains(document.activeElement) ||
+        document.activeElement === (event.shiftKey ? first : last)) {
+      event.preventDefault();
+      (event.shiftKey ? last : first).focus();
     }
   }
 
   function initMobileMenu() {
+    let restorePage;
     const menuToggle =
       document.getElementById("menu-toggle");
 
@@ -371,6 +352,7 @@
     }
 
     function openMenu() {
+      restorePage = isolateMenu(navMenu);
       navMenu.inert = false;
       navMenu.classList.add("active");
       document.body.classList.add("menu-open");
@@ -388,6 +370,8 @@
     function closeMobileMenu(restoreFocus) {
       const wasOpen = isMenuOpen();
       const compact = hasCompactMenu();
+      restorePage?.();
+      restorePage = null;
       navMenu.inert = compact;
       navMenu.classList.remove("active");
       document.body.classList.remove("menu-open");
@@ -455,12 +439,9 @@
     document.addEventListener(
       "keydown",
       function (event) {
-        if (
-          event.key === "Escape" &&
-          isMenuOpen()
-        ) {
-          closeMobileMenu();
-        }
+        if (!isMenuOpen()) return;
+        if (event.key === "Escape") closeMobileMenu();
+        else trapMenuTab(event, navMenu);
       }
     );
 
@@ -484,6 +465,7 @@
       );
 
     let lastFocusedBeforeWheel = null;
+    let restorePage;
 
     function isRadialOpen() {
       return radialOverlay.classList.contains("active");
@@ -494,9 +476,11 @@
         event.preventDefault();
       }
 
+      if (isRadialOpen()) return;
       lastFocusedBeforeWheel = event && event.currentTarget || document.activeElement;
       if (window.closeMobileMenu) window.closeMobileMenu(false);
 
+      restorePage = isolateMenu(radialOverlay);
       radialOverlay.inert = false;
       radialOverlay.classList.add("active");
       radialOverlay.removeAttribute("aria-hidden");
@@ -517,8 +501,10 @@
     function closeRadialMenu(restoreFocus) {
       const wasOpen = isRadialOpen();
 
+      restorePage?.();
+      restorePage = null;
       radialOverlay.inert = true;
-      radialOverlay.classList.remove("active");
+      radialOverlay.classList.remove("active", "resized");
       radialOverlay.setAttribute("aria-hidden", "true");
 
       document.body.classList.remove(
@@ -537,62 +523,20 @@
               "[data-service-menu-trigger]"
             );
 
-      if (target && target.getClientRects().length) {
-        target.focus();
+      if (target && target.getClientRects().length && getComputedStyle(target).visibility === "visible") {
+        target.focus({ preventScroll: true });
       } else {
         // Rotation or unfolding can replace the shortcut with header navigation.
         const toggle = document.getElementById("menu-toggle");
         const headerTarget = toggle && toggle.getClientRects().length
           ? toggle
           : document.getElementById("services-link");
-        if (headerTarget) headerTarget.focus();
+        if (headerTarget) headerTarget.focus({ preventScroll: true });
       }
     }
 
     radialOverlay.inert = true;
     radialOverlay.setAttribute("aria-hidden", "true");
-
-    const FOCUSABLE_SELECTOR =
-      'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
-
-    function focusableItems() {
-      return Array.prototype.slice.call(
-        radialOverlay.querySelectorAll(FOCUSABLE_SELECTOR)
-      );
-    }
-
-    // Catch Tab even if browser UI or a script has moved focus outside the dialog.
-    document.addEventListener(
-      "keydown",
-      function (event) {
-        if (event.key !== "Tab" || !isRadialOpen()) {
-          return;
-        }
-
-        const items = focusableItems();
-
-        if (!items.length) {
-          return;
-        }
-
-        const first = items[0];
-        const last = items[items.length - 1];
-
-        if (!radialOverlay.contains(document.activeElement)) {
-          event.preventDefault();
-          (event.shiftKey ? last : first).focus();
-        } else if (event.shiftKey && document.activeElement === first) {
-          event.preventDefault();
-          last.focus();
-        } else if (
-          !event.shiftKey &&
-          document.activeElement === last
-        ) {
-          event.preventDefault();
-          first.focus();
-        }
-      }
-    );
 
     triggers.forEach(function (trigger) {
       trigger.addEventListener(
@@ -633,14 +577,16 @@
     document.addEventListener(
       "keydown",
       function (event) {
-        if (
-          event.key === "Escape" &&
-          isRadialOpen()
-        ) {
-          closeRadialMenu();
-        }
+        if (!isRadialOpen()) return;
+        if (event.key === "Escape") closeRadialMenu();
+        else trapMenuTab(event, radialOverlay);
       }
     );
+
+    // Avoid replaying the staggered entrance while switching layouts.
+    window.addEventListener("resize", () => {
+      if (isRadialOpen()) radialOverlay.classList.add("resized");
+    });
 
     window.openRadialMenu = openRadialMenu;
     window.closeRadialMenu = closeRadialMenu;
@@ -787,59 +733,70 @@
   }
 
   function initSmoothScrolling() {
-    document
-      .querySelectorAll('a[href^="#"]')
-      .forEach(function (link) {
-        link.addEventListener(
-          "click",
-          function (event) {
-            const href =
-              link.getAttribute("href");
+    function visit(target, behavior) {
+      // Focus the destination, never the first input. This puts Tab in the
+      // right section without summoning a phone keyboard before a tap.
+      const heading = target.id === "gutter-quote"
+        ? target.querySelector("#giQuoteForm h3")
+        : target.querySelector("h1, h2, h3");
+      const focus = target.id === "main-content" ? target : heading || target;
+      if (!focus.hasAttribute("tabindex")) focus.tabIndex = -1;
+      focus.focus({ preventScroll: true });
+      const anchor = target.id === "gutter-quote" ? focus : target;
+      anchor.scrollIntoView({ behavior, block: "start" });
+      if (target.classList.contains("service-detail-section")) {
+        target.classList.add("section-highlight");
+        window.setTimeout(() => target.classList.remove("section-highlight"), 1200);
+      }
+    }
 
-            if (!href || href === "#") {
-              return;
-            }
+    // Delegate so links inserted by the installation planner work too.
+    document.addEventListener("click", event => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey ||
+          event.ctrlKey || event.shiftKey || event.altKey) return;
+      const link = event.target.closest('a[href^="#"]');
+      if (!link || !link.hash) return;
+      const target = document.getElementById(link.hash.slice(1));
+      if (!target) return;
+      event.preventDefault();
+      visit(target, scrollBehaviour());
+    });
 
-            const target =
-              document.querySelector(href);
+    function landOnSection() {
+      const target = document.getElementById(location.hash.slice(1));
+      if (!target?.matches("main, main section")) return;
+      if (target.id === "gutter-checkup" &&
+          new URLSearchParams(location.search).get("checkup") === "submitted") return;
+      visit(target, "instant");
+    }
 
-            if (!target) {
-              return;
-            }
-
-            event.preventDefault();
-
-            target.scrollIntoView({
-              behavior: scrollBehaviour(),
-              block: "start"
-            });
-
-            if (
-              target.classList.contains(
-                "service-detail-section"
-              )
-            ) {
-              target.classList.add(
-                "section-highlight"
-              );
-
-              window.setTimeout(
-                function () {
-                  target.classList.remove(
-                    "section-highlight"
-                  );
-                },
-                1200
-              );
-            }
-          }
-        );
-      });
+    if (location.hash && performance.getEntriesByType("navigation")[0]?.type !== "back_forward") {
+      // Let the browser place its fragment first and settle web fonts. Never
+      // pull focus back if a visitor has already started filling in the form.
+      window.addEventListener("load", async () => {
+        await document.fonts.ready;
+        if (document.activeElement === document.body) landOnSection();
+      }, { once: true });
+    }
+    window.addEventListener("hashchange", landOnSection);
   }
 
   function initScrollEffects() {
-    const header =
-      document.getElementById("header");
+    const header = document.getElementById("header");
+    const strip = document.querySelector(".topbar");
+    function measureHeader() {
+      const style = document.documentElement.style;
+      if (strip) style.setProperty("--topbar-height", strip.offsetHeight + "px");
+      if (header) style.setProperty("--header-height", header.offsetHeight + "px");
+    }
+    measureHeader();
+    if ("ResizeObserver" in window) {
+      const observer = new ResizeObserver(measureHeader);
+      if (strip) observer.observe(strip);
+      if (header) observer.observe(header);
+    } else {
+      window.addEventListener("resize", measureHeader);
+    }
 
     const backToTop =
       document.getElementById("back-to-top");
@@ -849,15 +806,9 @@
         window.scrollY > 120;
 
       if (header) {
-        header.classList.toggle(
-          "scrolled",
-          window.scrollY > 40
-        );
-
-        header.classList.toggle(
-          "sticky",
-          window.scrollY > 40
-        );
+        const pinned = window.scrollY >= (strip?.offsetHeight || 0);
+        header.classList.toggle("scrolled", pinned);
+        header.classList.toggle("sticky", pinned);
       }
 
       if (backToTop) {
@@ -891,19 +842,63 @@
     }
   }
 
-  function hideServicesDuringQuotes() {
-    const forms = document.querySelectorAll("#quoteForm, #giQuoteForm, #cleaningQuoteForm");
-    if (!forms.length || !("IntersectionObserver" in window)) return;
+  // A fixed shortcut must never take a tap intended for a form, review or CTA.
+  // Visibility keeps its footprint measurable without leaving a tab or touch target.
+  function initShortcutClearance() {
+    const trigger = document.querySelector(".floating-service-trigger");
+    const controls = document.querySelectorAll(".floating-service-trigger, .back-to-top, .gi-mobile-dock");
+    if (!controls.length) return;
+    const zones = document.querySelectorAll("#quoteForm, #gutter-quote, #calculator, #gutter-checkup, #gutter-planner");
+    const actions = document.querySelectorAll("main a, main button, main summary, footer a, .trust-bar, .hero-content, .services-hero-content, #dryer-hero");
+    const nearby = new Set();
+    let frame;
 
-    const visibleForms = new Set();
-    const observer = new IntersectionObserver(entries => {
-      for (const entry of entries) {
-        if (entry.isIntersecting) visibleForms.add(entry.target);
-        else visibleForms.delete(entry.target);
-      }
-      document.body.classList.toggle("quote-form-in-view", visibleForms.size > 0);
-    });
-    forms.forEach(form => observer.observe(form));
+    function schedule() {
+      if (!frame) frame = requestAnimationFrame(update);
+    }
+
+    // Only read the geometry of nearby links as the page scrolls.
+    if ("IntersectionObserver" in window) {
+      const observer = new IntersectionObserver(entries => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) nearby.add(entry.target);
+          else nearby.delete(entry.target);
+        }
+        schedule();
+      }, { rootMargin: "150px 0px" });
+      actions.forEach(action => observer.observe(action));
+    } else {
+      actions.forEach(action => nearby.add(action));
+    }
+
+    function update() {
+      frame = 0;
+      const inForm = Array.from(zones).some(zone => {
+        const rect = zone.getBoundingClientRect();
+        return rect.height && rect.top < innerHeight && rect.bottom > 0;
+      });
+      const targets = inForm ? [] : Array.from(nearby, el => el.getBoundingClientRect());
+      const blocked = Array.from(controls, el => {
+        const box = el.getBoundingClientRect();
+        return inForm || (box.width > 0 && targets.some(r =>
+          r.width && r.height && r.bottom > box.top - 8 && r.top < box.bottom + 8 &&
+          r.right > box.left - 8 && r.left < box.right + 8
+        ));
+      });
+      controls.forEach((el, i) => {
+        const changed = el.classList.contains("shortcut-obstructed") !== blocked[i];
+        if (!changed) return;
+        el.classList.toggle("shortcut-obstructed", blocked[i]);
+        if (el === trigger) el.dispatchEvent(new Event("clearancechange"));
+      });
+    }
+
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    window.addEventListener("pageshow", schedule);
+    if ("ResizeObserver" in window) new ResizeObserver(schedule).observe(document.body);
+    document.body.classList.add("shortcuts-ready");
+    update();
   }
 
   function initServicesIntro() {
@@ -931,7 +926,8 @@
     let timer;
 
     function visibleForPulse() {
-      return !document.hidden && !motion.matches && trigger.getClientRects().length > 0;
+      return !document.hidden && !motion.matches && trigger.getClientRects().length > 0 &&
+        getComputedStyle(trigger).visibility === "visible";
     }
 
     function schedule() {
@@ -983,6 +979,7 @@
     window.addEventListener("pagehide", finish);
     document.addEventListener("visibilitychange", schedule, listen);
     motion.addEventListener("change", schedule, listen);
+    trigger.addEventListener("clearancechange", schedule, listen);
     observer.observe(trigger);
   }
 
@@ -1108,12 +1105,7 @@
     const AUTO_DELAY = 12000;
     const RESUME_DELAY = 15000;
 
-    const reducedMotion =
-      window
-        .matchMedia(
-          "(prefers-reduced-motion: reduce)"
-        )
-        .matches;
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
     let currentIndex = 0;
     let autoTimer = null;
@@ -1174,7 +1166,7 @@
 
       track.scrollTo({
         left: offset,
-        behavior: reducedMotion
+        behavior: motion.matches
           ? "auto"
           : "smooth"
       });
@@ -1224,7 +1216,9 @@
 
     function startAuto() {
       if (
-        reducedMotion ||
+        motion.matches ||
+        document.hidden ||
+        carousel.contains(document.activeElement) ||
         userPaused ||
         hovered
       ) {
@@ -1343,12 +1337,12 @@
       }
     );
 
-    carousel.addEventListener(
-      "focusin",
-      function () {
-        stopAuto();
-      }
-    );
+    carousel.addEventListener("focusin", stopAuto);
+    carousel.addEventListener("focusout", () => setTimeout(startAuto, 0));
+    motion.addEventListener("change", () => {
+      if (motion.matches) stopAuto();
+      else startAuto();
+    });
 
     track.addEventListener(
       "touchstart",
@@ -3707,13 +3701,13 @@
     "DOMContentLoaded",
     function () {
       ensureSitewideServiceWheel();
-      initAOS();
+      initSectionReveals();
       initMobileMenu();
       initRadialMenu();
       initSeasonTabs();
       initSmoothScrolling();
       initScrollEffects();
-      hideServicesDuringQuotes();
+      initShortcutClearance();
       initQuoteFormStatus();
       initActiveNavLinks();
       initReviewCarousel();

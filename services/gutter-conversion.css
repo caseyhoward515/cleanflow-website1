@@ -502,7 +502,6 @@
   .gutter-install-page .gi-mobile-estimate {
     color: #fff;
     background: linear-gradient(135deg, var(--accent), var(--accent-dark));
-    animation: heroOrangePulse 2.2s infinite;
   }
 }
 
