@@ -1,32 +1,17 @@
-// Keep preview traffic out of the production Analytics property.
+// Preview and production use the same form UI. Only production sends leads and analytics.
 (() => {
-  const measurementId = "G-6H7V6QZYK5";
+  const preview = location.hostname.endsWith(".vercel.app");
+  if (!preview && !["www.cleanflowohio.com", "cleanflowohio.com"].includes(location.hostname)) return;
+
   const receiptKey = "cleanflow.confirmedLead";
   const forms = new Map([
     ["quoteForm", { name: "quote", message: "formMessage" }],
-    ["cleaningQuoteForm", { name: "quote", message: "cleaningQuoteStatus" }],
-    ["checkupForm", { name: "checkup", message: "gcSubmitStatus" }],
-    ["giQuoteForm", { name: "gutter_installation", message: "giFormMessage" }]
+    ["cleaningQuoteForm", { name: "quote", message: "cleaningQuoteStatus", scope: "calculator" }],
+    ["checkupForm", { name: "checkup", message: "gcSubmitStatus", scope: "gutter-checkup" }],
+    ["giQuoteForm", { name: "gutter_installation", message: "giFormMessage", extra: "gutter-planner" }]
   ]);
 
-  if (location.hostname.endsWith(".vercel.app")) {
-    document.addEventListener("submit", (event) => {
-      const details = forms.get(event.target.id);
-      if (!details || event.defaultPrevented) return;
-      event.preventDefault();
-      const status = document.getElementById(details.message);
-      status.setAttribute("role", "status");
-      status.style.display = "block";
-      status.textContent = "Preview only. No estimate request was sent.";
-    });
-    return;
-  }
-  if (!["www.cleanflowohio.com", "cleanflowohio.com"].includes(location.hostname)) return;
-
-  window.dataLayer = window.dataLayer || [];
   function gtag() { window.dataLayer.push(arguments); }
-  gtag("js", new Date());
-  gtag("config", measurementId, { allow_google_signals: false });
 
   function leadParameters(details, source) {
     const params = { form_name: details.name };
@@ -36,95 +21,196 @@
     return params;
   }
 
-  // The POST handler stores this only after Formspree accepts the request.
-  // Consume it on arrival, when the queued event has time to reach Google.
-  try {
-    const receipt = JSON.parse(sessionStorage.getItem(receiptKey));
-    if (receipt) {
-      sessionStorage.removeItem(receiptKey);
-      const details = forms.get(receipt.formId);
-      if (details && receipt.url === location.href) {
-        gtag("event", "generate_lead", leadParameters(details, receipt.leadSource));
-      }
-    }
-  } catch {
-    // Page views and form delivery also work with storage disabled.
+  // A saved link alone cannot confirm a lead. Keep the confirmation on refresh
+  // in this history entry, without storing customer details or tracking twice.
+  let confirmedForm;
+  window.cleanflowHasReceipt = formId => confirmedForm === formId;
+
+  function rememberReceipt(formId, url) {
+    history.replaceState({ ...history.state, cleanflowReceipt: { formId, url } }, "", url);
   }
 
-  const tag = document.createElement("script");
-  tag.async = true;
-  tag.src = "https://www.googletagmanager.com/gtag/js?id=" + measurementId;
-  document.head.appendChild(tag);
+  if (!preview) {
+    const measurementId = "G-6H7V6QZYK5";
+    window.dataLayer = window.dataLayer || [];
+    gtag("js", new Date());
+    gtag("config", measurementId, { allow_google_signals: false });
 
-  // Run after the form's own validation and checkup summary builder.
-  // Without JavaScript the existing native POST remains available.
-  const inFlight = new WeakSet();
-  document.addEventListener("submit", async (event) => {
+    const saved = history.state?.cleanflowReceipt;
+    if (saved?.url === location.href) confirmedForm = saved.formId;
+    try {
+      const receipt = JSON.parse(sessionStorage.getItem(receiptKey));
+      if (receipt) {
+        sessionStorage.removeItem(receiptKey);
+        const details = forms.get(receipt.formId);
+        if (details && receipt.url === location.href) {
+          confirmedForm = receipt.formId;
+          gtag("event", "generate_lead", leadParameters(details, receipt.leadSource));
+          rememberReceipt(confirmedForm, receipt.url);
+        }
+      }
+    } catch {
+      // The send handler also works with storage disabled.
+    }
+    const tag = document.createElement("script");
+    tag.async = true;
+    tag.src = "https://www.googletagmanager.com/gtag/js?id=" + measurementId;
+    document.head.appendChild(tag);
+  }
+
+  function accepted(request, destination, leadSource) {
+    const formId = request.form.id;
+    try {
+      sessionStorage.setItem(receiptKey, JSON.stringify({ formId, url: destination.href, leadSource }));
+    } catch {
+      // Restricted storage: use the current history entry. Give the event
+      // time to dispatch without letting an analytics blocker delay the visit.
+      let navigating = false;
+      const navigate = () => {
+        if (navigating || request !== pending) return;
+        navigating = true;
+        rememberReceipt(formId, destination.href);
+        location.reload();
+      };
+      setTimeout(navigate, 800);
+      gtag("event", "generate_lead", {
+        ...leadParameters(forms.get(formId), leadSource), event_callback: navigate
+      });
+      return;
+    }
+
+    if (location.pathname + location.search === destination.pathname + destination.search) {
+      // A second submission from a thank-you URL must consume its own receipt.
+      history.replaceState(null, "", destination);
+      location.reload();
+    } else {
+      location.replace(destination);
+    }
+  }
+
+  function validate(form) {
+    const name = form.elements.namedItem("name");
+    const phone = form.elements.namedItem("phone");
+    name.value = name.value.trim();
+    phone.value = phone.value.trim();
+    const number = phone.value.replace(/\s*(?:ext\.?|x|#)\s*\d+$/i, "").replace(/[\s().‐-―-]/g, "");
+    name.setCustomValidity(name.value ? "" : "Please enter your name.");
+    phone.setCustomValidity(/^\+?\d{7,15}$/.test(number) ? "" : "Please enter a phone number with an area code.");
+    return form.reportValidity();
+  }
+
+  document.addEventListener("input", ({ target }) => {
+    if (forms.has(target.form?.id) && (target.name === "phone" || target.name === "name")) {
+      target.setCustomValidity("");
+    }
+  });
+
+  function showStatus(status, message, error = false) {
+    status.setAttribute("role", "status");
+    status.classList.remove("success", "submitting");
+    status.classList.toggle("error", error);
+    status.classList.add("active");
+    status.style.display = "block";
+    status.textContent = message;
+  }
+
+  // Preserve each button's footprint and any controls disabled by the form itself.
+  function lock(form, details, status) {
+    const button = form.querySelector('button[type="submit"]');
+    const label = [...button.childNodes];
+    const { width, height } = getComputedStyle(button);
+    button.style.width = width;
+    button.style.height = height;
+    button.setAttribute("aria-busy", "true");
+    button.textContent = "Sending…";
+    const roots = [details.scope ? document.getElementById(details.scope) : form];
+    if (details.extra) roots.push(document.getElementById(details.extra));
+    const controls = roots.filter(Boolean).flatMap(root =>
+      [...root.querySelectorAll("input:enabled, select:enabled, textarea:enabled, button:enabled")]
+    );
+    controls.forEach(control => { control.disabled = true; });
+    showStatus(status, preview ? "Preview only. No request will be sent." : "Sending your request…");
+
+    return () => {
+      controls.forEach(control => { control.disabled = false; });
+      button.replaceChildren(...label);
+      button.removeAttribute("aria-busy");
+      button.style.removeProperty("width");
+      button.style.removeProperty("height");
+    };
+  }
+
+  // Validate before the individual forms build their summaries. Block attempts
+  // from another form while a shared confirmation redirect is pending.
+  let pending;
+  document.addEventListener("submit", event => {
+    if (!forms.has(event.target.id)) return;
+    if (pending || !validate(event.target)) {
+      event.preventDefault();
+      event.stopPropagation();
+      if (pending && pending.form !== event.target) {
+        pending.status.scrollIntoView({ block: "center", behavior: "instant" });
+      }
+    }
+  }, true);
+
+  // Wait until calculator and photo checks have run. Snapshot before disabling
+  // controls because disabled fields are omitted from FormData.
+  document.addEventListener("submit", async event => {
     const form = event.target;
     const details = forms.get(form.id);
     if (!details || event.defaultPrevented) return;
     event.preventDefault();
-    if (inFlight.has(form)) return;
-
-    const button = form.querySelector('button[type="submit"]');
+    if (pending) return;
+    const body = new FormData(form);
+    const next = new URL(body.get("_next"));
+    const destination = new URL(next.pathname + next.search + next.hash, location.origin);
     const status = document.getElementById(details.message);
-    const next = new URL(form.elements.namedItem("_next").value);
-    inFlight.add(form);
-    button.disabled = true;
-    status.setAttribute("role", "status");
-    status.style.display = "block";
-    status.classList.remove("error", "success");
-    status.textContent = "Sending your request…";
-
-    let leadSource;
+    const controller = new AbortController();
+    const restore = lock(form, details, status);
+    const request = { form, status, controller, restore };
+    pending = request;
+    const timeout = setTimeout(() => controller.abort(), body.get("photos")?.size ? 120000 : 45000);
     try {
-      const body = new FormData(form);
-      leadSource = body.get("lead_source");
+      if (preview) {
+        await new Promise(resolve => setTimeout(resolve, 650));
+        if (request !== pending) return;
+        restore();
+        pending = null;
+        showStatus(status, "Preview only. No estimate request was sent.");
+        status.scrollIntoView({ block: "nearest", behavior: "instant" });
+        return;
+      }
       const response = await fetch(form.action, {
-        method: "POST",
-        body,
-        headers: { Accept: "application/json" },
-        redirect: "error"
+        method: "POST", body, signal: controller.signal,
+        headers: { Accept: "application/json" }, redirect: "error"
       });
       const result = await response.json();
       if (!response.ok || !result || result.errors?.length || result.error ||
           !(result.ok === true || (result.ok === undefined && result.next))) {
         throw new Error("Submission was not confirmed");
       }
+      if (request === pending) accepted(request, destination, body.get("lead_source"));
     } catch {
-      inFlight.delete(form);
-      button.disabled = false;
-      status.classList.remove("submitting");
-      status.classList.add("active", "error");
-      status.textContent = "We couldn’t confirm your request. Your entries are still here. You can retry or call or text 937-478-0689.";
-      return;
+      if (request !== pending) return;
+      restore();
+      pending = null;
+      showStatus(status, "We couldn’t confirm your request. Your entries are still here. You can retry or call or text 937-478-0689.", true);
+      status.tabIndex = -1;
+      status.focus({ preventScroll: true });
+      status.scrollIntoView({ block: "center", behavior: "instant" });
+    } finally {
+      clearTimeout(timeout);
     }
+  });
 
-    // Use the current origin so a browser session stays on its original host.
-    const destination = location.origin + next.pathname + next.search + next.hash;
-    let navigating = false;
-    function navigate() {
-      if (navigating) return;
-      navigating = true;
-      if (location.pathname + location.search === next.pathname + next.search) {
-        // A repeat request from a thank-you URL must run the receipt handler again.
-        history.replaceState(history.state, "", destination);
-        location.reload();
-      } else {
-        location.replace(destination);
-      }
-    }
-    try {
-      sessionStorage.setItem(receiptKey, JSON.stringify({ formId: form.id, url: destination, leadSource }));
-      navigate();
-    } catch {
-      // Restricted storage: let GA dispatch before navigation, with a deadline
-      // so analytics blockers cannot hold up the confirmation page.
-      const timer = setTimeout(navigate, 800);
-      gtag("event", "generate_lead", {
-        ...leadParameters(details, leadSource),
-        event_callback() { clearTimeout(timer); navigate(); }
-      });
-    }
+  // Going Back to a page restored from the browser cache must never strand a
+  // locked form or let a late network response trigger a second navigation.
+  window.addEventListener("pagehide", () => {
+    if (!pending) return;
+    pending.controller.abort();
+    pending.restore();
+    pending.status.style.display = "none";
+    pending = null;
   });
 })();

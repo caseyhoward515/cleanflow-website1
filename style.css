@@ -272,6 +272,14 @@ body.quote-form-in-view .floating-service-trigger { display: none; }
 
 .form-helper a:hover { color: var(--accent-dark); }
 
+/* Keep labels in view after autofill, while retaining the original field order. */
+#quoteForm .form-group { margin-bottom: 14px; }
+#quoteForm label { line-height: 1.45; margin-bottom: 5px; }
+main :is(input, select, textarea) {
+    scroll-margin-top: calc(var(--header-height, 82px) + 12px);
+}
+#quoteForm :is(input, select) { background-color: white; min-height: 44px; padding-block: 9px; }
+#quoteForm button[type="submit"] { min-height: 44px; }
 .form-submit { text-align: center; }
 
 .form-message { margin-top: 15px; padding: 10px; border-radius: 5px; display: none; text-align: center; }
@@ -2279,4 +2287,57 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible, summary:focus-v
     #hero {
         padding-top: 129px;
     }
+}
+
+/* Quote and estimate controls */
+
+/* Checkup contact and photo controls */
+#gcUseQuote[hidden] { display: none; }
+#gcCopyStatus:empty, #gcPhotoTotal:empty { display: none; }
+#gcUploadHint { color: white; margin: 0 0 10px; }
+#gcUploadError { color: #721c24; background: #f8d7da; overflow-wrap: anywhere; }
+#checkupPhotos { scroll-margin-top: 9rem; }
+#gcPhotoList > div, .gc-contact-links {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+#gcPhotoList > div { margin-top: 10px; font-size: .88rem; }
+#gcPhotoList span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+#gcPhotoList button { width: auto; min-height: 44px; padding: 8px 12px; }
+.gc-contact-links { flex-wrap: wrap; }
+.gc-contact-links .btn { flex: 1; width: auto; padding-inline: 14px; }
+
+/* Keep the response where the customer tapped, even when the status is below the fold. */
+button.btn[type="submit"][aria-busy="true"] {
+  max-width: 100%;
+  padding: 0;
+  cursor: progress;
+  transition: none;
+  animation: none;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  button.btn[type="submit"][aria-busy="true"]::after {
+    content: "";
+    display: inline-block;
+    width: .85em;
+    height: .85em;
+    margin-left: .6em;
+    vertical-align: -.15em;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: request-spin .75s linear infinite;
+  }
+}
+
+@keyframes request-spin { to { transform: rotate(360deg); } }
+
+form [role="status"].error {
+  background: #fce8e6;
+  color: #751e21;
+  border-radius: .5rem;
+  scroll-margin-block: 8rem 5rem;
 }

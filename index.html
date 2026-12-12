@@ -382,21 +382,23 @@
                 <h2 id="quoteFormTitle" tabindex="-1">Request Your Free Quote</h2>
 
                 <div class="form-group">
+                    <label for="name">Your name</label>
                     <input
                         type="text"
                         id="name"
                         name="name"
-                        placeholder="Your Name"
+                        autocomplete="name"
                         required
                     >
                 </div>
 
                 <div class="form-group">
+                    <label for="phone">Phone number</label>
                     <input
                         type="tel"
                         id="phone"
                         name="phone"
-                        placeholder="Your Phone Number"
+                        autocomplete="tel"
                         required
                     >
                 </div>
@@ -416,7 +418,8 @@
                 </div>
 
                 <div class="form-group">
-                    <select id="service" name="service" aria-label="Service" required>
+                    <label for="service">Service</label>
+                    <select id="service" name="service" required>
                         <option value="" disabled selected>Choose a service</option>
                         <option value="Gutter Cleaning">Gutter Cleaning</option>
                         <option value="Gutter Repairs">Gutter Repairs</option>
@@ -680,7 +683,7 @@
 
                     <div class="gc-question-panel" id="gcQuestionPanel">
                         <div class="gc-question-copy">
-                            <h3 id="gcQuestion">
+                            <h3 id="gcQuestion" tabindex="-1">
                                 What is the main thing you want checked?
                             </h3>
 
@@ -764,7 +767,7 @@
                                     CleanFlow Checkup
                                 </span>
 
-                                <h3>Your CleanFlow Checkup is Ready</h3>
+                                <h3 id="gcResultTitle" tabindex="-1">Your CleanFlow Checkup is Ready</h3>
 
                                 <p id="gcResultSummary">
                                     Based on your answers, the best starting point appears to be
@@ -784,6 +787,10 @@
                                         <li>Helpful photos and notes</li>
                                         <li>Better follow-up conversation</li>
                                     </ul>
+                                    <button class="gc-secondary-btn" type="button" id="gcEditAnswers">
+                                        <i class="fas fa-pen" aria-hidden="true"></i>
+                                        Edit answers
+                                    </button>
                                 </div>
 
                                 <div class="gc-result-block gc-result-block-soft">
@@ -794,6 +801,10 @@
                                         Photos and address are optional, but they can help us better
                                         understand what you’re seeing before we follow up.
                                     </p>
+                                    <button class="gc-secondary-btn" type="button" id="gcUseQuote" hidden>
+                                        Use my quote details
+                                    </button>
+                                    <span id="gcCopyStatus" role="status" tabindex="-1"></span>
                                 </div>
 
                                 <div class="gc-field-grid">
@@ -804,6 +815,7 @@
                                             type="text"
                                             id="checkupName"
                                             name="name"
+                                            autocomplete="name"
                                             placeholder="First name is fine"
                                             required
                                         >
@@ -816,6 +828,7 @@
                                             type="tel"
                                             id="checkupPhone"
                                             name="phone"
+                                            autocomplete="tel"
                                             placeholder="Your phone number"
                                             required
                                         >
@@ -832,6 +845,7 @@
                                         type="text"
                                         id="checkupAddress"
                                         name="address_or_area"
+                                        autocomplete="street-address"
                                         placeholder="Address or general area, if you’d like"
                                     >
                                 </div>
@@ -857,26 +871,30 @@
                                     </label>
 
                                     <div class="gc-upload-box">
+                                        <p id="gcUploadHint">
+                                            Up to 8 photos, 8 MB each and 25 MB total.
+                                        </p>
                                         <input
                                             type="file"
                                             id="checkupPhotos"
                                             name="photos"
                                             accept="image/jpeg,image/png,image/webp,image/gif,image/heic,image/heif,.jpg,.jpeg,.png,.webp,.gif,.heic,.heif"
                                             multiple
-                                            aria-describedby="gcUploadHint gcUploadError"
+                                            aria-describedby="gcUploadHint gcPhotoTotal gcUploadError"
                                         >
 
-                                        <p id="gcUploadHint">
-                                            Photos of overflow, downspouts, pooling water, gutter
-                                            corners, guards, or dryer vents can help us understand
-                                            what you’re seeing. Up to 8 images, 8 MB each.
-                                        </p>
-
+                                        <p id="gcPhotoTotal" role="status"></p>
                                         <p
                                             class="gc-upload-error"
                                             id="gcUploadError"
                                             role="alert"
                                         ></p>
+                                        <div id="gcPhotoList"></div>
+                                        <p>
+                                            Photos of overflow, downspouts, pooling water, gutter
+                                            corners, guards, or dryer vents can help us understand
+                                            what you’re seeing.
+                                        </p>
                                     </div>
                                 </div>
 
@@ -892,13 +910,14 @@
                                         Send My Checkup
                                     </button>
 
-                                    <a
-                                        href="tel:9374780689"
-                                        class="btn btn-primary"
-                                    >
-                                        <i class="fas fa-phone-alt"></i>
-                                        Call or Text
-                                    </a>
+                                    <div class="gc-contact-links">
+                                        <a href="tel:9374780689" class="btn btn-primary">
+                                            <i class="fas fa-phone-alt" aria-hidden="true"></i> Call
+                                        </a>
+                                        <a href="sms:9374780689" class="btn btn-primary">
+                                            <i class="fas fa-comment" aria-hidden="true"></i> Text
+                                        </a>
+                                    </div>
                                 </div>
 
                                 <div
