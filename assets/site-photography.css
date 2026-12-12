@@ -44,7 +44,7 @@
 .site-photo-kicker {
     display: inline-block;
     margin-bottom: 10px;
-    color: var(--accent-dark);
+    color: #904600;
     font-size: 0.82rem;
     font-weight: 800;
     letter-spacing: 0.08em;
@@ -78,7 +78,7 @@
 
 .home-field-photo-note i {
     margin-top: 4px;
-    color: var(--accent-dark);
+    color: #904600;
     font-size: 1.15rem;
     flex: 0 0 auto;
 }

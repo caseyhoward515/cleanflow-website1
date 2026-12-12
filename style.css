@@ -28,7 +28,7 @@ p { line-height: 1.7; margin-bottom: 1rem; font-size: 1.05rem; }
 
 a { text-decoration: none; color: var(--primary); transition: all 0.3s ease; }
 
-a:hover { color: var(--accent); }
+a:hover { color: var(--primary-dark); }
 
 .btn { display: inline-block; padding: 12px 28px; border-radius: 50px; text-transform: uppercase; font-weight: 600; font-size: 14px; transition: all 0.3s ease; cursor: pointer; letter-spacing: 0.5px; box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15); position: relative; overflow: hidden; z-index: 1; border: none; text-align: center; }
 
@@ -137,7 +137,7 @@ nav ul li { position: relative; }
 
 nav ul li a { color: var(--dark); font-weight: 500; font-size: 16px; transition: all 0.3s ease; }
 
-nav ul li a:hover { color: var(--accent); }
+nav ul li a:hover { color: var(--primary-dark); }
 
 nav ul li a.active { color: var(--primary); font-weight: 600; }
 
@@ -274,7 +274,7 @@ body .shortcut-obstructed:is(.floating-service-trigger, .back-to-top, .gi-mobile
 
 .form-helper a { color: var(--primary); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
 
-.form-helper a:hover { color: var(--accent-dark); }
+.form-helper a:hover { color: var(--primary-dark); }
 
 /* Keep labels in view after autofill, while retaining the original field order. */
 #quoteForm .form-group { margin-bottom: 14px; }
@@ -348,7 +348,7 @@ main :is(input, select, textarea) {
 
 .service-btn { display: inline-flex; align-items: center; gap: 10px; color: var(--primary); font-weight: 600; transition: all 0.3s ease; }
 
-.service-btn:hover { color: var(--accent); gap: 15px; }
+.service-btn:hover { color: var(--primary-dark); gap: 15px; }
 
 .warning-box { background: var(--warning); border: 2px solid var(--warning-border); border-radius: 10px; padding: 30px; position: relative; margin: 40px 0; }
 
@@ -757,7 +757,7 @@ footer { background: #f8f9fa; padding: 50px 0 20px; }
 
 .hero-call-cta { background: rgba(255, 255, 255, 0.08); color: white; border-color: rgba(243, 156, 18, 0.85); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.12), 0 16px 34px rgba(0,0,0,0.18), 0 0 0 0 rgba(243, 156, 18, 0.48); backdrop-filter: blur(10px); }
 
-.hero-call-cta:hover { color: white; background: rgba(255, 255, 255, 0.15); border-color: var(--accent); transform: translateY(-5px) scale(1.02); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.18), 0 24px 52px rgba(0,0,0,0.26), 0 0 0 10px rgba(243, 156, 18, 0.12); }
+.hero-call-cta:hover { color: white; background: #204467; border-color: var(--accent); transform: translateY(-5px) scale(1.02); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.18), 0 24px 52px rgba(0,0,0,0.26), 0 0 0 10px rgba(243, 156, 18, 0.12); }
 
 .hero-main-cta i, .hero-call-cta i { color: white; font-size: 17px; }
 
@@ -1500,7 +1500,7 @@ h2 {
 
 .rc-google-link a { color: var(--primary); font-weight: 600; }
 
-.rc-google-link a:hover { color: var(--accent); }
+.rc-google-link a:hover { color: var(--primary-dark); }
 
 .rc-google-link i { font-size: 0.8rem; margin-left: 4px; }
 
