@@ -119,7 +119,8 @@
     const button = form.querySelector('button[type="submit"]');
     const label = [...button.childNodes];
     const { width, height } = getComputedStyle(button);
-    button.style.width = width;
+    // The installation button fills a responsive column, even mid-request.
+    if (form.id !== "giQuoteForm") button.style.width = `min(100%, ${width})`;
     button.style.height = height;
     button.setAttribute("aria-busy", "true");
     button.textContent = "Sending…";

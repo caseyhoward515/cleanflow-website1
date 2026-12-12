@@ -590,6 +590,7 @@
         color: var(--cf-gold);
     }
 
+    :root[data-theme="dark"] #giQuoteForm button[type="submit"],
     :root[data-theme="dark"] #quoteForm .form-submit button,
     :root[data-theme="dark"] #calculator :is(#showCleaningRange, #showCleaningQuote, #refinedVisit, #cleaningQuoteForm button[type="submit"]),
     :root[data-theme="dark"] #gutter-checkup .btn-accent {
@@ -597,6 +598,7 @@
         color: var(--cf-ink);
     }
 
+    :root[data-theme="dark"] #giQuoteForm button[type="submit"]:hover,
     :root[data-theme="dark"] #quoteForm .form-submit button:hover,
     :root[data-theme="dark"] #calculator :is(#showCleaningRange, #showCleaningQuote, #refinedVisit, #cleaningQuoteForm button[type="submit"]):hover,
     :root[data-theme="dark"] #gutter-checkup .btn-accent:hover {
@@ -736,6 +738,7 @@
     }
 
     :root[data-theme="dark"] :is(#quoteForm, #calculator, #gutter-checkup) :is(.form-message, .gc-submit-status).error,
+    :root[data-theme="dark"] #giFormMessage.error,
     :root[data-theme="dark"] #gutter-checkup #gcUploadError {
         background: #482b37;
         color: #ffd0d4;
@@ -753,4 +756,52 @@
             color: var(--cf-link);
         }
     }
+}
+
+/* Form edges, helper copy and the visible face of the native access picker. */
+@media screen {
+    :root[data-theme="dark"] :is(#quoteForm, #calculator) .form-helper {
+        color: var(--cf-muted);
+    }
+    :root[data-theme="dark"] :is(#quoteForm, #gutter-checkup .gc-result-panel) {
+        --cf-field-border: #91a8c1;
+    }
+    :root[data-theme="dark"] #cleaningAccessLabel {
+        background-color: var(--cf-input);
+        color: var(--cf-text);
+        border-color: var(--cf-field-border);
+    }
+    :root[data-theme="dark"] :is(#cleaningAccess:focus-visible + #cleaningAccessLabel, #cleaningQuoteTitle:focus-visible),
+    :root[data-theme="dark"] :is(#giQuoteForm, #gutter-planner) :focus-visible {
+        outline: 3px solid var(--cf-gold);
+        outline-offset: 2px;
+    }
+    :root[data-theme="light"] :is(#quoteForm, #calculator, #giQuoteForm, #gutter-planner)
+        :is(input, select, textarea):not(:focus, [aria-invalid="true"]),
+    :root[data-theme="light"] #cleaningAccessLabel {
+        border-color: #76899d;
+    }
+    :root[data-theme="light"] :is(#quoteForm, #calculator, #gutter-checkup, #giQuoteForm, #gutter-planner) ::placeholder {
+        color: #526171;
+        opacity: 1;
+    }
+    :root[data-theme="light"] :is(#quoteForm, #calculator, #gutter-checkup, #giQuoteForm, #gutter-planner) :focus-visible {
+        outline: 3px solid var(--primary-dark);
+        outline-offset: 2px;
+    }
+    :root[data-theme="light"] .gi-quote-review figcaption { color: #46596e; }
+    :root[data-theme="light"] .gi-quote-review .gi-review-stars,
+    :root[data-theme="light"] .gc-kicker i { color: #904600; }
+    :root[data-theme="light"] .gc-option.active .gc-option-icon { color: #10243a; }
+
+    /* Checkup results sit on blue in both themes. */
+    :root[data-theme="light"] #gutter-checkup .gc-result-panel :focus-visible {
+        outline-color: #ffe1a5;
+    }
+    :root[data-theme="light"] :is(.gc-mini-step span, .gc-result-service, .gc-result-icon),
+    :root[data-theme="light"] .gc-result-panel li::before { color: #ffe1a5; }
+    :root[data-theme="light"] :is(.gc-form-group label span, .gc-upload-box p, .gc-mini-step p) {
+        color: white;
+    }
+    :root[data-theme="light"] #gutter-checkup .gc-secondary-btn:disabled { opacity: .8; }
 }
