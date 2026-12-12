@@ -275,7 +275,17 @@
       for (const { target, isIntersecting } of entries) {
         if (!isIntersecting) continue;
         sections.unobserve(target);
+        if (prefersReducedMotion()) continue;
         target.classList.add("section-revealed");
+        // A later preference change must not replay a completed reveal.
+        function finished(event) {
+          if (event.target !== target || event.animationName !== "reveal-section") return;
+          target.classList.remove("section-revealed");
+          target.removeEventListener("animationend", finished);
+          target.removeEventListener("animationcancel", finished);
+        }
+        target.addEventListener("animationend", finished);
+        target.addEventListener("animationcancel", finished);
       }
     });
     document.querySelectorAll(".home-field-photo-grid, .benefits-grid, .signs-grid, .process, .gi-feature-panel")
@@ -375,6 +385,7 @@
       navMenu.inert = compact;
       navMenu.classList.remove("active");
       document.body.classList.remove("menu-open");
+      if (wasOpen) notifyShortcutClearance();
 
       menuToggle.setAttribute("aria-expanded", "false");
 
@@ -507,9 +518,8 @@
       radialOverlay.classList.remove("active", "resized");
       radialOverlay.setAttribute("aria-hidden", "true");
 
-      document.body.classList.remove(
-        "radial-menu-open"
-      );
+      document.body.classList.remove("radial-menu-open");
+      if (wasOpen) notifyShortcutClearance();
 
       if (!wasOpen || restoreFocus === false) {
         return;
@@ -842,6 +852,10 @@
     }
   }
 
+  function notifyShortcutClearance() {
+    document.querySelector(".floating-service-trigger")?.dispatchEvent(new Event("clearancechange"));
+  }
+
   // A fixed shortcut must never take a tap intended for a form, review or CTA.
   // Visibility keeps its footprint measurable without leaving a tab or touch target.
   function initShortcutClearance() {
@@ -889,7 +903,7 @@
         const changed = el.classList.contains("shortcut-obstructed") !== blocked[i];
         if (!changed) return;
         el.classList.toggle("shortcut-obstructed", blocked[i]);
-        if (el === trigger) el.dispatchEvent(new Event("clearancechange"));
+        if (el === trigger) notifyShortcutClearance();
       });
     }
 
