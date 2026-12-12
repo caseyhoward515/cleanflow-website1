@@ -35,6 +35,7 @@
         const label = document.createElement("label");
         const radio = document.createElement("input");
         radio.type = "radio";
+        radio.autocomplete = "off";
         radio.name = "cleanflow-appearance";
         radio.value = name.toLowerCase();
         radio.checked = radio.value === theme;
@@ -61,6 +62,9 @@
     }
   });
   window.addEventListener("pageshow", event => {
+    // Back/Forward can restore an older radio value after the first paint.
+    // Keep the control in sync with the current preference, even without storage.
     if (event.persisted && storage) readSavedTheme();
+    else applyTheme(theme);
   });
 })();
