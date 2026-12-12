@@ -87,6 +87,11 @@
     :root[data-theme] .topbar-item { font-size: .75rem; gap: .25rem; }
     .appearance-control span { min-inline-size: 2.75rem; }
 }
+/* At enlarged text sizes a full-width second row keeps the email intact. */
+@media screen and (min-width: 391px) and (max-width: 24em) {
+    .topbar .appearance-control { grid-area: 1 / 2; }
+    .topbar-item:nth-child(2) { grid-column: 1 / -1; justify-content: center; }
+}
 @media print {
     :root[data-theme] { color-scheme: light !important; }
     .appearance-control { display: none; }
@@ -96,6 +101,7 @@
    heading color and a button background, which need different dark values. */
 @media screen {
     :root[data-theme="light"] { color-scheme: light; }
+    :root[data-theme="light"] .phone-btn span { color: #ffe2ae; }
     :root[data-theme="dark"] {
         color-scheme: dark;
         --cf-bg: #0e1c2e;
