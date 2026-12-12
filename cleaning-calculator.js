@@ -172,12 +172,15 @@
           <div class="cleaning-fields">
             <div class="form-group">
               <label for="cleaningAccess">Is there room to set a ladder along the house?</label>
-              <select id="cleaningAccess">
-                <option value="easy">Plenty of level, open ground</option>
-                <option value="typical">Mostly clear, with a few obstacles</option>
-                <option value="difficult">Tight spaces, sloped ground or large obstacles</option>
-                <option value="unknown" selected>I’m not sure</option>
-              </select>
+              <div class="cleaning-access-picker">
+                <select id="cleaningAccess">
+                  <option value="easy">Plenty of level, open ground</option>
+                  <option value="typical">Mostly clear, with a few obstacles</option>
+                  <option value="difficult">Tight spaces, sloped ground or large obstacles</option>
+                  <option value="unknown" selected>I’m not sure</option>
+                </select>
+                <span id="cleaningAccessLabel" aria-hidden="true">I’m not sure</span>
+              </div>
             </div>
             <div class="form-group">
               <label for="cleaningDebris">Debris level</label>
@@ -211,7 +214,7 @@
       <input type="hidden" name="service" value="Gutter Cleaning">
       <input type="hidden" name="lead_source" value="gutter_cleaning_calculator">
       <input type="hidden" name="calculator_estimate">
-      <h3 id="cleaningQuoteTitle">Where can we reach you?</h3>
+      <h3 id="cleaningQuoteTitle" tabindex="-1">Where can we reach you?</h3>
       <div class="cleaning-fields">
         <div class="form-group">
           <label for="cleaningQuoteName">Your name</label>
@@ -226,7 +229,8 @@
           <input type="text" id="cleaningQuoteAddress" name="address" autocomplete="street-address" placeholder="Street address and city">
         </div>
       </div>
-      <button type="submit" class="btn btn-primary">Send estimate request</button>
+      <p id="cleaningQuoteRange">Your estimated range <strong id="cleaningQuotePrice"></strong></p>
+      <button type="submit" class="btn btn-primary" aria-describedby="cleaningQuoteRange">Send estimate request</button>
       <div id="cleaningQuoteStatus" class="form-message" role="status"></div>
     </form>`;
 
@@ -242,6 +246,7 @@
     const feetError = document.getElementById("cleaningFeetError");
     const debris = document.getElementById("cleaningDebris");
     const access = document.getElementById("cleaningAccess");
+    const accessLabel = document.getElementById("cleaningAccessLabel");
     const result = document.getElementById("cleaningResult");
     const price = document.getElementById("cleaningPrice");
     const basis = document.getElementById("cleaningBasis");
@@ -252,16 +257,12 @@
     const showQuote = document.getElementById("showCleaningQuote");
     const quote = document.getElementById("cleaningQuoteForm");
     const estimateField = quote.elements.namedItem("calculator_estimate");
-    // Keep floating shortcuts clear of the result, roof choices and contact form.
-    if (typeof IntersectionObserver === "function") {
-      const observer = new IntersectionObserver(([entry]) => {
-        document.body.classList.toggle("cleaning-calculator-in-view", entry.isIntersecting);
-      }, { rootMargin: "-12% 0px -12% 0px" });
-      observer.observe(form.closest(".cleaning-calculator"));
-    }
+    const quotePrice = document.getElementById("cleaningQuotePrice");
+    const quoteTitle = document.getElementById("cleaningQuoteTitle");
 
     function updateRange() {
       if (result.hidden) return;
+      accessLabel.textContent = access.selectedOptions[0].label;
       feetError.hidden = feet.validity.valid;
       feet.setAttribute("aria-invalid", String(!feet.validity.valid));
       showQuote.disabled = !size.validity.valid || !stories.validity.valid || !feet.validity.valid;
@@ -269,6 +270,8 @@
         price.textContent = feet.validity.valid ? "Choose a home size and story count" : "Check your gutter length";
         basis.textContent = "";
         estimateField.value = "";
+        resetRefinement();
+        quotePrice.textContent = price.textContent;
         return;
       }
 
@@ -285,6 +288,8 @@
         : "Assumes " + shortRun + "–" + longRun + " ft of gutter.";
 
       price.textContent = formatMoney(low) + "–" + formatMoney(high);
+      quotePrice.textContent = price.textContent;
+      refinedPrice.textContent = price.textContent;
       basis.textContent = lengthBasis;
       const roofLabel = roofChoices.find(([value]) => value === roof)[1];
       estimateField.value = price.textContent + ". " + size.selectedOptions[0].label +
@@ -293,17 +298,21 @@
         ". Debris: " + debris.selectedOptions[0].label + ".";
     }
 
-    function refreshAnswers() {
+    function resetRefinement() {
       refinedResult.hidden = true;
+      refinedPrice.textContent = "";
       updateButton.hidden = false;
       basis.hidden = false;
+    }
+
+    function refreshAnswers() {
+      resetRefinement();
       updateRange();
     }
 
     function showRefinedRange() {
       if (!form.reportValidity()) return;
       updateRange();
-      refinedPrice.textContent = price.textContent;
       updateButton.hidden = true;
       basis.hidden = true;
       refinedResult.hidden = false;
@@ -312,6 +321,8 @@
     }
 
     form.addEventListener("input", refreshAnswers);
+    form.addEventListener("change", refreshAnswers);
+    window.addEventListener("pageshow", updateRange);
     updateButton.addEventListener("click", showRefinedRange);
     form.addEventListener("submit", function (event) {
       event.preventDefault();
@@ -331,7 +342,15 @@
       quote.hidden = false;
       showQuote.setAttribute("aria-expanded", "true");
       refinedVisit.setAttribute("aria-expanded", "true");
-      document.getElementById("cleaningQuoteName").focus();
+      // Focus the heading so opening the form does not summon a phone keyboard.
+      // Scroll only on an explicit request. On short screens prioritize Name.
+      quoteTitle.focus({ preventScroll: true });
+      const header = document.getElementById("header");
+      const available = window.innerHeight - (header?.offsetHeight || 0) - 40;
+      quote.scrollIntoView({
+        block: quote.offsetHeight <= available ? "nearest" : "start",
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth"
+      });
     }
     showQuote.addEventListener("click", openQuote);
     refinedVisit.addEventListener("click", openQuote);
@@ -340,7 +359,10 @@
       updateRange();
       if (estimateField.value) return;
       event.preventDefault();
-      if (!feet.validity.valid) feet.closest("details").open = true;
+      if (!feet.validity.valid) {
+        feet.closest("details").open = true;
+        feet.scrollIntoView({ block: "center", behavior: "instant" });
+      }
       form.reportValidity();
     });
 
