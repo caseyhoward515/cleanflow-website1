@@ -46,10 +46,6 @@ a:hover { color: var(--accent); }
 
 .btn-lg { padding: 15px 35px; font-size: 16px; }
 
-@keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(243, 156, 18, 0.7); } 70% { box-shadow: 0 0 0 15px rgba(243, 156, 18, 0); } 100% { box-shadow: 0 0 0 0 rgba(243, 156, 18, 0); } }
-
-.btn-pulse { animation: pulse 2s infinite; }
-
 .text-center { text-align: center; }
 
 .text-right { text-align: right; }
@@ -160,6 +156,7 @@ nav ul li a:hover::after, nav ul li a.active::after { width: 100%; }
 .phone-btn i { font-size: 18px; color: var(--accent); }
 
 .floating-service-trigger {
+    transition-property: background-color, box-shadow;
     position: fixed;
     left: 20px;
     bottom: 20px;
@@ -181,7 +178,10 @@ nav ul li a:hover::after, nav ul li a.active::after { width: 100%; }
     box-shadow: 0 4px 12px rgba(30, 60, 114, 0.22);
 }
 
+@keyframes reveal-section { from { opacity: .65; } to { opacity: 1; } }
+
 @media (prefers-reduced-motion: no-preference) {
+    .section-revealed { animation: reveal-section 200ms ease-out; }
     .floating-service-trigger.services-intro {
         animation: services-intro-pulse 1.75s ease 2;
     }
@@ -197,9 +197,15 @@ nav ul li a:hover::after, nav ul li a.active::after { width: 100%; }
 
 .floating-service-trigger:hover { background: var(--primary-dark); color: white; }
 
-body.menu-open .floating-service-trigger,
-body.gi-form-in-view .floating-service-trigger,
-body.quote-form-in-view .floating-service-trigger { display: none; }
+/* The inline Services link remains available if JS fails before initialization. */
+body:not(.shortcuts-ready) .floating-service-trigger { position: static; margin: 1rem; }
+body:is(.menu-open, .radial-menu-open) :is(.floating-service-trigger, .back-to-top, .gi-mobile-dock),
+body .shortcut-obstructed:is(.floating-service-trigger, .back-to-top, .gi-mobile-dock) {
+    visibility: hidden;
+    pointer-events: none;
+    transition: none;
+    animation: none;
+}
 
 /* Paint the hero/quote boundary 12px below the form's top without moving its fields. */
 #main-content {
@@ -227,9 +233,7 @@ body.quote-form-in-view .floating-service-trigger { display: none; }
 
 .hero-btns { display: flex; justify-content: center; gap: 20px; }
 
-.scroll-down { position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%); animation: bounce 2s infinite; color: white; font-size: 30px; cursor: pointer; }
-
-@keyframes bounce { 0%, 20%, 50%, 80%, 100% { transform: translateY(0); } 40% { transform: translateY(-20px); } 60% { transform: translateY(-10px); } }
+.scroll-down { position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%); color: white; font-size: 30px; cursor: pointer; }
 
 .lead-form-section {
     position: relative;
@@ -528,11 +532,6 @@ main :is(input, select, textarea) {
 }
 .cleaning-calculator .btn { min-height: 44px; font-family: inherit; text-transform: none; letter-spacing: 0; }
 .cleaning-calculator #showCleaningRange { margin-top: 12px; }
-@media (max-width: 767.98px) {
-    .cleaning-calculator-in-view :is(.floating-service-trigger, .back-to-top) {
-        display: none;
-    }
-}
 .cleaning-calculator [hidden] { display: none; }
 .cleaning-calculator :is(#cleaningResult, #cleaningQuoteForm) {
     border-top: 1px solid #d7e1eb;
@@ -752,19 +751,15 @@ footer { background: #f8f9fa; padding: 50px 0 20px; }
 
 .hero-main-cta, .hero-call-cta { min-width: 275px; min-height: 66px; border-radius: 18px; display: inline-flex; align-items: center; justify-content: center; gap: 12px; font-size: 15px; font-weight: 900; letter-spacing: 1.2px; text-transform: uppercase; border: 2px solid transparent; position: relative; }
 
-.hero-main-cta { background: linear-gradient(135deg, var(--accent), var(--accent-dark)); color: white; box-shadow: 0 18px 38px rgba(243, 156, 18, 0.38), 0 0 0 0 rgba(243, 156, 18, 0.65); animation: heroOrangePulse 2.2s infinite; }
+.hero-main-cta { background: linear-gradient(135deg, var(--accent), var(--accent-dark)); color: white; box-shadow: 0 18px 38px rgba(243, 156, 18, 0.38), 0 0 0 0 rgba(243, 156, 18, 0.65); }
 
 .hero-main-cta:hover { color: white; transform: translateY(-5px) scale(1.03); box-shadow: 0 26px 58px rgba(243, 156, 18, 0.52), 0 0 0 10px rgba(243, 156, 18, 0.14); }
 
-.hero-call-cta { background: rgba(255, 255, 255, 0.08); color: white; border-color: rgba(243, 156, 18, 0.85); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.12), 0 16px 34px rgba(0,0,0,0.18), 0 0 0 0 rgba(243, 156, 18, 0.48); backdrop-filter: blur(10px); animation: heroOutlinePulse 2.6s infinite; }
+.hero-call-cta { background: rgba(255, 255, 255, 0.08); color: white; border-color: rgba(243, 156, 18, 0.85); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.12), 0 16px 34px rgba(0,0,0,0.18), 0 0 0 0 rgba(243, 156, 18, 0.48); backdrop-filter: blur(10px); }
 
 .hero-call-cta:hover { color: white; background: rgba(255, 255, 255, 0.15); border-color: var(--accent); transform: translateY(-5px) scale(1.02); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.18), 0 24px 52px rgba(0,0,0,0.26), 0 0 0 10px rgba(243, 156, 18, 0.12); }
 
 .hero-main-cta i, .hero-call-cta i { color: white; font-size: 17px; }
-
-@keyframes heroOrangePulse { 0% { box-shadow: 0 18px 38px rgba(243, 156, 18, 0.38), 0 0 0 0 rgba(243, 156, 18, 0.65); } 70% { box-shadow: 0 18px 38px rgba(243, 156, 18, 0.38), 0 0 0 18px rgba(243, 156, 18, 0); } 100% { box-shadow: 0 18px 38px rgba(243, 156, 18, 0.38), 0 0 0 0 rgba(243, 156, 18, 0); } }
-
-@keyframes heroOutlinePulse { 0% { box-shadow: inset 0 0 0 1px rgba(255,255,255,0.12), 0 16px 34px rgba(0,0,0,0.18), 0 0 0 0 rgba(243, 156, 18, 0.48); } 70% { box-shadow: inset 0 0 0 1px rgba(255,255,255,0.12), 0 16px 34px rgba(0,0,0,0.18), 0 0 0 16px rgba(243, 156, 18, 0); } 100% { box-shadow: inset 0 0 0 1px rgba(255,255,255,0.12), 0 16px 34px rgba(0,0,0,0.18), 0 0 0 0 rgba(243, 156, 18, 0); } }
 
 .service-card-showcase-section { position: relative; background: radial-gradient(circle at 0% 10%, rgba(44, 90, 160, 0.08), transparent 28%), radial-gradient(circle at 100% 90%, rgba(243, 156, 18, 0.12), transparent 30%), linear-gradient(180deg, #ffffff 0%, var(--light) 100%); padding: 75px 0 90px; overflow: hidden; }
 
@@ -1568,8 +1563,7 @@ h2 {
 .gc-shell { position: relative; z-index: 1; }
 
 .gc-section { scroll-margin-top: 5rem; }
-.checkup-in-view #header { background-color: white; }
-.checkup-in-view :is(.floating-service-trigger, .back-to-top) { display: none; }
+
 
 .gc-invite { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(330px, 0.92fr); gap: 28px; align-items: stretch; background: #ffffff; border: 1px solid rgba(30, 60, 114, 0.08); border-radius: 30px; padding: 34px; box-shadow: 0 22px 60px rgba(30, 60, 114, 0.12); }
 
@@ -2040,13 +2034,12 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible, summary:focus-v
 /* ============================================================
    REDUCED MOTION
    Honour prefers-reduced-motion across pulsing CTAs, the
-   floating controls, hero CTAs, carousel, checkup, and AOS.
+   floating controls, carousel, checkup and supporting sections.
    Content and usability are preserved; only motion is removed.
    ============================================================ */
 
 @media (prefers-reduced-motion: reduce) {
 
-    .btn-pulse,
     .hero-main-cta,
     .hero-call-cta,
     .scroll-down,
@@ -2072,13 +2065,7 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible, summary:focus-v
         scroll-behavior: auto !important;
     }
 
-    /* Safety net: keep AOS-managed content visible even if the
-       script never runs to strip the attributes. */
-    [data-aos] {
-        opacity: 1 !important;
-        transform: none !important;
-        transition: none !important;
-    }
+
 }
 
 
@@ -2390,4 +2377,100 @@ form [role="status"].error {
   color: #751e21;
   border-radius: .5rem;
   scroll-margin-block: 8rem 5rem;
+}
+
+/* Let the contact strip size itself. Keep the header over the hero, and
+   maintain a stable height on scroll so anchor positions don't shift. */
+#header {
+    position: sticky;
+    top: 0;
+    margin: 0 0 calc(-1 * var(--header-height, 82px));
+    padding: 0;
+    transition: background-color .3s ease, box-shadow .3s ease;
+}
+#header .header-container { padding-block: 20px; transition: none; }
+/* Resize the logo, phone and contact strip immediately at breakpoints. */
+#header a, .topbar a { transition-property: color, background-color, transform, box-shadow; }
+.topbar-item :is(a[href^="tel:"], a[href^="sms:"]) { white-space: nowrap; text-decoration: underline; text-underline-offset: .15em; }
+.topbar-item a[href^="mailto:"] { overflow-wrap: anywhere; }
+.resource-main :is(.resource-hero, .resource-hub-hero) {
+    padding-top: calc(var(--header-height, 82px) + clamp(24px, 4vw, 52px));
+}
+@media (max-width: 767.98px) {
+    #header .header-container { padding-block: 12px; }
+    .topbar-container { row-gap: 4px; }
+    .topbar-item { max-width: 100%; }
+}
+@media (min-width: 768px) and (max-width: 991.98px) {
+    .resource-page #header .header-container { padding-block: 12px; }
+}
+@media (max-width: 339px) {
+    #header .logo { font-size: 16px; }
+    #header .phone-btn { flex: none; }
+}
+
+/* Native deep links still clear the header when scripting is unavailable.
+   The homepage quote card extends above its section on wide screens. */
+main section[id], main article[id], #giQuoteForm h3 {
+    scroll-margin-top: calc(var(--header-height, 82px) + 12px);
+}
+#main-content #quote {
+    scroll-margin-top: calc(var(--header-height, 82px) + 12px - var(--quote-padding) - var(--quote-card-margin));
+}
+
+/* Leave room for Close even if the landscape keyboard shortens the drawer. */
+#header #nav-menu { transition-property: right; }
+#header #nav-menu > li:has(> .close-menu) { display: contents; }
+#header #nav-menu.active {
+    height: 100dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 64px 12px 20px;
+    justify-content: safe center;
+    gap: clamp(12px, 5vh, 30px);
+}
+#header #nav-menu.active li { flex: none; }
+#header .close-menu { top: 10px; right: 12px; width: 44px; height: 44px; }
+.radial-overlay { height: 100dvh; }
+/* Below the wheel's footprint, use two columns with all six services. */
+@media (max-height: 555px), (max-width: 355px) {
+    .radial-overlay { overflow-y: auto; overscroll-behavior: contain; }
+    .radial-menu-center {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        width: min(94%, 560px);
+        height: auto;
+        gap: 10px;
+        margin-block: auto;
+        padding-block: 10px;
+    }
+    .radial-close, .radial-close:hover {
+        position: static;
+        transform: none;
+        width: 44px;
+        height: 44px;
+        grid-column: 1 / -1;
+        justify-self: center;
+    }
+    .radial-overlay .radial-item,
+    .radial-overlay.active .radial-item,
+    .radial-overlay.active .radial-item:hover {
+        position: static;
+        transform: none;
+        transition: none;
+        width: auto;
+        height: auto;
+        min-height: 52px;
+        border-radius: 12px;
+        padding: 8px;
+        gap: 8px;
+        flex-direction: row;
+        font-size: 13px;
+    }
+    .radial-item i { margin: 0; font-size: 18px; }
+    .radial-item span { max-width: none; overflow-wrap: anywhere; }
+}
+.radial-overlay.resized .radial-item { transition: none; }
+@media (prefers-reduced-motion: reduce) {
+    #header #nav-menu, .radial-overlay, .radial-overlay .radial-item { transition: none; }
 }
