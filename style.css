@@ -2291,6 +2291,56 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible, summary:focus-v
 
 /* Quote and estimate controls */
 
+/* Leave the native picker in control, with a wrapping face for long answers. */
+.cleaning-access-picker { position: relative; }
+.cleaning-access-picker #cleaningAccess {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+}
+#cleaningAccessLabel {
+    display: block;
+    min-height: 44px;
+    border: 1px solid #aab8c7;
+    border-radius: 5px;
+    padding: 9px 32px 9px 10px;
+    font-size: 16px;
+    line-height: 1.55;
+    background: white;
+    color: var(--calculator-ink);
+    pointer-events: none;
+}
+#cleaningAccessLabel::after {
+    content: "";
+    position: absolute;
+    top: calc(50% - 5px);
+    right: 13px;
+    width: 7px;
+    height: 7px;
+    transform: rotate(45deg);
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+}
+#cleaningAccess:focus-visible + #cleaningAccessLabel,
+#cleaningQuoteTitle:focus-visible { outline: 2px solid #285c88; outline-offset: 2px; }
+.cleaning-calculator #cleaningQuoteForm {
+    scroll-margin-top: calc(var(--header-height, 82px) + 14px);
+    scroll-margin-bottom: 24px;
+}
+.cleaning-calculator #cleaningQuoteRange {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 2px 12px;
+    margin: 16px 0 0;
+    color: var(--calculator-ink);
+    font-size: .95rem;
+    line-height: 1.4;
+}
+#cleaningQuotePrice { color: var(--calculator-navy); font-size: 1.2rem; }
+
 /* Checkup contact and photo controls */
 #gcUseQuote[hidden] { display: none; }
 #gcCopyStatus:empty, #gcPhotoTotal:empty { display: none; }

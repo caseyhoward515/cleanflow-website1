@@ -27,20 +27,9 @@
     if (budget) budget.value = leadContext.budget;
   }
 
-  function scrollToQuote() {
-    const quote = document.getElementById("gutter-quote");
-    if (!quote) return;
-    quote.scrollIntoView({ behavior: smoothBehavior(), block: "start" });
-    window.setTimeout(function () {
-      const name = document.getElementById("giQuoteName");
-      if (name) name.focus({ preventScroll: true });
-    }, prefersReducedMotion() ? 0 : 500);
-  }
-
   function buildInlineCTA() {
     const wrap = document.createElement("div");
     wrap.className = "gi-inline-cta";
-    wrap.setAttribute("data-aos", "fade-up");
     wrap.innerHTML = `
       <div class="gi-inline-cta-copy">
         <strong>Want us to look at your roofline in person?</strong>
@@ -114,12 +103,42 @@
     activate(tabs.find(function (tab) { return tab.classList.contains("active"); }) || tabs[0], false);
   }
 
+  // Each result belongs only to the answers used to calculate it. A new
+  // estimate is optional: the general quote must still work without one.
+  function bindTool(button, result, type, calculate) {
+    const panel = button.closest(".gi-tool-panel");
+    const inputs = Array.from(panel.querySelectorAll("input, select"));
+    const initial = result.cloneNode(true);
+    let answers = null;
+
+    function checkAnswers() {
+      if (answers && inputs.some((field, i) => field.value !== answers[i])) {
+        answers = null;
+        leadContext[type] = "Not completed";
+        result.classList.remove("active");
+        result.hidden = true;
+        result.replaceChildren(...initial.cloneNode(true).childNodes);
+      }
+      updateLeadFields();
+    }
+
+    panel.addEventListener("input", checkAnswers);
+    panel.addEventListener("change", checkAnswers);
+    // Form restoration and autofill may change values without input events.
+    window.addEventListener("pageshow", checkAnswers);
+    document.getElementById("giQuoteForm")?.addEventListener("submit", checkAnswers);
+    button.addEventListener("click", function () {
+      answers = inputs.map(field => field.value);
+      calculate();
+    });
+  }
+
   function initSystemPlanner() {
     const button = document.getElementById("giPlannerButton");
     const result = document.getElementById("giPlannerResult");
     if (!button || !result) return;
 
-    button.addEventListener("click", function () {
+    bindTool(button, result, "planner", function () {
       const roof = document.getElementById("giRoofComplexity");
       const pitch = document.getElementById("giRoofPitch");
       const valleys = document.getElementById("giValleys");
@@ -171,15 +190,28 @@
     const result = document.getElementById("giBudgetResult");
     if (!button || !result) return;
 
-    button.addEventListener("click", function () {
-      const feetInput = document.getElementById("giLinearFeet");
+    const feetInput = document.getElementById("giLinearFeet");
+    const error = document.getElementById("giBudgetError");
+    if (!feetInput || !error) return;
+    // Keep the message beside the input, even when the keyboard shortens the screen.
+    feetInput.after(error);
+    feetInput.setAttribute("aria-describedby", error.id);
+    function clearError() {
+      feetInput.removeAttribute("aria-invalid");
+      error.textContent = "";
+      error.hidden = true;
+    }
+    clearError();
+    feetInput.addEventListener("input", clearError);
+    feetInput.addEventListener("change", clearError);
+
+    bindTool(button, result, "budget", function () {
       const sizeInput = document.getElementById("giSystemSize");
       const storiesInput = document.getElementById("giStories");
       const complexityInput = document.getElementById("giComplexity");
       const number = result.querySelector(".gi-budget-number");
       const detail = result.querySelector("p");
-      const error = document.getElementById("giBudgetError");
-      if (!feetInput || !sizeInput || !storiesInput || !complexityInput || !number || !detail || !error) return;
+      if (!sizeInput || !storiesInput || !complexityInput || !number || !detail) return;
 
       const feet = Number(feetInput.value);
       if (!Number.isFinite(feet) || feet < 40 || feet > 600) {
@@ -188,13 +220,17 @@
         removeResultCTA(result);
         number.textContent = "";
         detail.textContent = "For very small repairs or unusually large projects, call or text 937-478-0689 for a measured estimate.";
+        feetInput.setAttribute("aria-invalid", "true");
+        error.hidden = false;
         error.textContent = "Enter an approximate gutter length between 40 and 600 linear feet.";
         result.classList.add("active");
         result.hidden = false;
+        feetInput.focus({ preventScroll: true });
+        feetInput.scrollIntoView({ block: "center", behavior: "instant" });
         return;
       }
 
-      error.textContent = "";
+      clearError();
       const basePerFoot = sizeInput.value === "6" ? 11 : 10;
       let centre = feet * basePerFoot;
       if (storiesInput.value === "2") centre += feet * 0.75;
@@ -235,7 +271,8 @@
     let index = 0;
     let timer = null;
     let pointerInside = false;
-    let focusInside = false;
+    const shell = stage.closest(".gi-review-shell");
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
     function show(nextIndex) {
       index = (nextIndex + cards.length) % cards.length;
@@ -254,7 +291,7 @@
 
     function start() {
       stop();
-      if (prefersReducedMotion() || document.hidden || pointerInside || focusInside) return;
+      if (motion.matches || document.hidden || pointerInside || shell.contains(document.activeElement)) return;
       timer = window.setInterval(function () { show(index + 1); }, 11000);
     }
 
@@ -269,10 +306,12 @@
 
     prev.addEventListener("click", function () { show(index - 1); start(); });
     next.addEventListener("click", function () { show(index + 1); start(); });
-    stage.addEventListener("pointerenter", function () { pointerInside = true; stop(); });
-    stage.addEventListener("pointerleave", function () { pointerInside = false; start(); });
-    stage.addEventListener("focusin", function () { focusInside = true; stop(); });
-    stage.addEventListener("focusout", function () { window.setTimeout(function () { focusInside = stage.contains(document.activeElement); start(); }, 0); });
+    // Controls sit outside the slides. Never advance while a control has focus.
+    shell.addEventListener("pointerenter", function () { pointerInside = true; stop(); });
+    shell.addEventListener("pointerleave", function () { pointerInside = false; start(); });
+    shell.addEventListener("focusin", stop);
+    shell.addEventListener("focusout", function () { window.setTimeout(start, 0); });
+    motion.addEventListener("change", start);
     document.addEventListener("visibilitychange", start);
     show(0);
     start();
@@ -287,53 +326,14 @@
     document.body.appendChild(dock);
   }
 
-  function initQuoteNavigation() {
-    document.addEventListener("click", function (event) {
-      if (!(event.target instanceof Element)) return;
-      const trigger = event.target.closest('a[href="#gutter-quote"], .gi-scroll-quote');
-      if (!trigger) return;
-      event.preventDefault();
-      scrollToQuote();
-    });
-  }
-
-  /* The sitewide Services pill and back-to-top control are fixed page furniture.
-     While the estimate form is on screen they can land on top of its submit
-     button, so they step aside for that section only and return straight after.
-     If IntersectionObserver is unavailable the controls simply stay put. */
-  function initBottomClearance() {
-    const quote = document.getElementById("gutter-quote");
-    if (!quote || typeof window.IntersectionObserver !== "function") {
-      return;
-    }
-
-    const observer = new window.IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        document.body.classList.toggle("gi-form-in-view", entry.isIntersecting);
-      });
-    }, { rootMargin: "-12% 0px -12% 0px" });
-
-    observer.observe(quote);
-  }
-
-  function refreshAOS() {
-    window.setTimeout(function () {
-      if (window.AOS && typeof window.AOS.refreshHard === "function") window.AOS.refreshHard();
-      else if (window.AOS && typeof window.AOS.refresh === "function") window.AOS.refresh();
-    }, 50);
-  }
-
   function init() {
     sprinkleCTAs();
     buildMobileDock();
-    initQuoteNavigation();
     initTabs();
     initSystemPlanner();
     initBudgetEstimator();
     initReviews();
-    initBottomClearance();
     updateLeadFields();
-    refreshAOS();
   }
 
   /* Both shared script.js and this page script are deferred. Keep this readyState
