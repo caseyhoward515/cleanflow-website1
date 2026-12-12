@@ -994,6 +994,20 @@
     const status = document.querySelector("#quote #formMessage, #giFormMessage");
     if (!status) return;
 
+    const received = status.id === "giFormMessage"
+      ? window.cleanflowHasReceipt?.("giQuoteForm")
+      : window.cleanflowHasReceipt?.("quoteForm") || window.cleanflowHasReceipt?.("cleaningQuoteForm");
+
+    // A bookmark, copied URL or return without a receipt is not proof of a new lead.
+    if (!received) {
+      status.textContent = "We can’t confirm a previous request from this link. If you already sent one, call or text 937-478-0689 to check. You can also start a new request above.";
+      status.style.display = "block";
+      status.tabIndex = -1;
+      status.focus({ preventScroll: true });
+      status.scrollIntoView({ behavior: "instant", block: "center" });
+      return;
+    }
+
     status.innerHTML = `
       <span class="quote-confirmation">
         <img src="/assets/brand/cleanflow-thumbs-up.webp" alt="" width="288" height="288">
@@ -1406,14 +1420,6 @@
 
     if (!checkup || !invite || !startBtn) {
       return;
-    }
-
-    const section = invite.closest(".gc-section");
-    if (section && "IntersectionObserver" in window) {
-      const observer = new IntersectionObserver(([entry]) => {
-        document.body.classList.toggle("checkup-in-view", entry.isIntersecting);
-      }, { rootMargin: "-12% 0px -12% 0px" });
-      observer.observe(section);
     }
 
     const questionPanel =
@@ -2626,6 +2632,37 @@
 
     const uploadError =
       document.getElementById("gcUploadError");
+    const photoList = document.getElementById("gcPhotoList");
+    const photoTotal = document.getElementById("gcPhotoTotal");
+
+    // Offer a one-time copy only on the quote form's explicit photo path.
+    // Read the current form values at the moment of consent, never from storage.
+    const quote = document.getElementById("quoteForm");
+    const useQuote = document.getElementById("gcUseQuote");
+    const copyStatus = document.getElementById("gcCopyStatus");
+    const quoteFields = [
+      ["name", checkupName], ["phone", checkupPhone],
+      ["address", checkupAddress], ["notes", checkupNotes]
+    ];
+    function canCopy([name, target]) {
+      return !target.value.trim() && quote?.elements.namedItem(name)?.value.trim();
+    }
+    document.querySelector('#quotePhotoHelp a[href="#gutter-checkup"]')?.addEventListener("click", () => {
+      useQuote.hidden = !quoteFields.some(canCopy);
+      copyStatus.textContent = "";
+    });
+    useQuote.addEventListener("click", () => {
+      const blanks = quoteFields.filter(canCopy);
+      for (const [name, target] of blanks) {
+        target.value = quote.elements.namedItem(name).value;
+        target.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+      useQuote.hidden = true;
+      copyStatus.textContent = blanks.length
+        ? "We filled in your blank fields. Please review your details below."
+        : "Your existing details are unchanged.";
+      copyStatus.focus({ preventScroll: true });
+    });
 
     function escapeAttribute(value) {
       return String(value).replace(
@@ -2635,7 +2672,10 @@
     }
 
     function formatMegabytes(bytes) {
-      return Math.round((bytes / (1024 * 1024)) * 10) / 10 + " MB";
+      const mb = bytes / (1024 * 1024);
+      // Never round an over-limit selection down to the advertised maximum.
+      if (mb > 0 && mb < 0.1) return "<0.1 MB";
+      return Math.ceil(mb * 10) / 10 + " MB";
     }
 
     function hasAllowedType(type) {
@@ -2716,7 +2756,7 @@
             file.name +
             '" is ' +
             formatMegabytes(file.size) +
-            ". Please keep each photo under " +
+            ". Each photo must be at most " +
             formatMegabytes(CHECKUP_MAX_FILE_BYTES) +
             "."
           );
@@ -2729,7 +2769,7 @@
         return (
           "Your photos total " +
           formatMegabytes(totalBytes) +
-          ". Please keep the total under " +
+          ". The combined limit is " +
           formatMegabytes(CHECKUP_MAX_TOTAL_BYTES) +
           "."
         );
@@ -2756,16 +2796,50 @@
       uploadError.classList.remove("active");
     }
 
-    function setSubmitStatus(message, state) {
-      if (!submitStatus) {
-        return;
-      }
-
-      submitStatus.textContent = message;
-
-      submitStatus.className = message
-        ? "gc-submit-status active " + state
-        : "gc-submit-status";
+    function updatePhotos() {
+      const files = Array.from(checkupPhotos.files);
+      const total = files.reduce((sum, file) => sum + file.size, 0);
+      photoTotal.textContent = files.length
+        ? files.length + " of " + CHECKUP_MAX_PHOTOS + " photos · " +
+          formatMegabytes(total) + " of " + formatMegabytes(CHECKUP_MAX_TOTAL_BYTES)
+        : "";
+      photoList.replaceChildren();
+      files.forEach((file, index) => {
+        const row = document.createElement("div");
+        const label = document.createElement("span");
+        const remove = document.createElement("button");
+        label.textContent = file.name + " · " + formatMegabytes(file.size);
+        remove.type = "button";
+        remove.className = "gc-secondary-btn";
+        remove.textContent = "Remove";
+        remove.setAttribute("aria-label", "Remove " + file.name);
+        remove.addEventListener("click", () => {
+          if (files.length === 1) {
+            checkupPhotos.value = "";
+          } else {
+            try {
+              const remaining = new DataTransfer();
+              files.forEach((entry, i) => {
+                if (i !== index) remaining.items.add(entry);
+              });
+              checkupPhotos.files = remaining.files;
+            } catch {
+              showUploadError("Please select the photos you want to keep again on this device.");
+              checkupPhotos.focus();
+              return;
+            }
+          }
+          updatePhotos();
+          const buttons = photoList.querySelectorAll("button");
+          (buttons[index] || buttons[index - 1] || checkupPhotos).focus();
+        });
+        row.append(label, remove);
+        photoList.append(row);
+      });
+      const problem = validateCheckupPhotos();
+      if (problem) showUploadError(problem);
+      else clearUploadError();
+      checkupPhotos.setAttribute("aria-invalid", String(!!problem));
     }
 
     function scrollCheckupIntoView(element) {
@@ -3239,39 +3313,18 @@
       return lines.join("\n");
     }
 
+    const serviceSelect = document.getElementById("service");
+    let suggestedService = "";
+    serviceSelect?.addEventListener("change", () => { suggestedService = ""; });
+
     function preselectQuoteService(service) {
-      const serviceSelect =
-        document.getElementById("service");
-
-      if (
-        !serviceSelect ||
-        !service ||
-        !service.quoteValue
-      ) {
-        return false;
-      }
-
-      const matchingOption =
-        Array.from(
-          serviceSelect.options
-        ).find(
-          function (option) {
-            return (
-              option.value ===
-              service.quoteValue
-            );
-          }
-        );
-
-      if (!matchingOption) {
-        return false;
-      }
-
-      serviceSelect.value =
-        service.quoteValue;
+      if (!serviceSelect || serviceSelect.disabled) return;
+      // Only replace an empty selection or our own untouched suggestion.
+      if (serviceSelect.value && serviceSelect.value !== suggestedService) return;
+      if (!Array.from(serviceSelect.options).some(option => option.value === service.quoteValue)) return;
+      serviceSelect.value = service.quoteValue;
       serviceSelect.dispatchEvent(new Event("change"));
-
-      return true;
+      suggestedService = service.quoteValue;
     }
 
     function buildMessage() {
@@ -3478,6 +3531,7 @@
 
       setFinalStepProgress();
 
+      document.getElementById("gcResultTitle").focus({ preventScroll: true });
       scrollCheckupIntoView(checkup);
     }
 
@@ -3559,17 +3613,12 @@
             a job, we’ll do our best to get back with you by the end of the day.
           </p>
 
-          <div class="gc-result-actions">
-            <a
-              href="tel:9374780689"
-              class="btn btn-accent"
-            >
-              <i class="fas fa-phone-alt"></i>
-              Call or Text
-            </a>
-          </div>
+          <div class="gc-result-actions"></div>
         </div>
       `;
+      resultPanel.querySelector(".gc-result-actions").append(
+        checkupForm.querySelector(".gc-contact-links")
+      );
     }
 
     startBtn.addEventListener(
@@ -3606,20 +3655,14 @@
       resetCheckup
     );
 
-    if (checkupPhotos) {
-      checkupPhotos.addEventListener(
-        "change",
-        function () {
-          const problem = validateCheckupPhotos();
+    document.getElementById("gcEditAnswers").addEventListener("click", () => {
+      // Reopen the last question. Back still works and the original form stays mounted.
+      openCheckup();
+      renderQuestion();
+      questionTitle.focus({ preventScroll: true });
+    });
 
-          if (problem) {
-            showUploadError(problem);
-          } else {
-            clearUploadError();
-          }
-        }
-      );
-    }
+    checkupPhotos.addEventListener("change", updatePhotos);
 
     checkupForm.addEventListener(
       "submit",
@@ -3630,12 +3673,7 @@
           event.preventDefault();
 
           showUploadError(problem);
-          setSubmitStatus("", "");
-
-          if (checkupPhotos) {
-            checkupPhotos.focus();
-          }
-
+          checkupPhotos.focus();
           return;
         }
 
@@ -3643,13 +3681,6 @@
 
         hiddenMessage.value =
           buildMessage();
-
-        // Deliberately not a success state. Success is only shown
-        // after the form provider redirects back with ?checkup=submitted.
-        setSubmitStatus(
-          "Sending your checkup. Please keep this page open until it finishes.",
-          "submitting"
-        );
       }
     );
 
@@ -3658,12 +3689,14 @@
         window.location.search
       );
 
-    if (
-      params.get("checkup") ===
-      "submitted"
-    ) {
-      showSubmissionSuccess();
-      return;
+    if (params.get("checkup") === "submitted") {
+      if (window.cleanflowHasReceipt?.("checkupForm")) {
+        showSubmissionSuccess();
+        return;
+      }
+      const prompt = document.createElement("p");
+      prompt.textContent = "You can start a new Checkup here or call us about an earlier request.";
+      startBtn.before(prompt);
     }
 
     renderQuestion();
