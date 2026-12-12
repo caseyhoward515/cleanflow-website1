@@ -1,4 +1,4 @@
-/* A shared preference in the existing contact strip, above the fixed header. */
+/* A shared preference in the existing contact strip, above the sticky header. */
 .appearance-control {
     display: inline-flex;
     flex: 0 0 auto;
@@ -45,45 +45,47 @@
 }
 
 @media screen {
-    :root[data-theme] .topbar { min-height: 40px; padding-block: 0; }
+    /* The strip participates in layout. A wrapped row must push the header
+       down with it, including when a visitor increases the browser font. */
+    :root[data-theme] .topbar,
     :root[data-theme] .topbar-container {
-        min-height: 40px;
-        flex-direction: row;
-        flex-wrap: nowrap;
-        gap: clamp(.5rem, 2vw, 1.5rem);
+        height: auto;
+        min-height: 44px;
+        padding-block: 0;
     }
+    :root[data-theme] .topbar-container {
+        flex-flow: row wrap;
+        align-content: center;
+        justify-content: center;
+        gap: .25rem clamp(.5rem, 2vw, 1.5rem);
+    }
+    .topbar .appearance-control { margin-block: 5px; }
+    .topbar .topbar-item { min-width: 0; }
+    .topbar .topbar-item a { display: inline-flex; align-items: center; min-height: 24px; }
     .privacy-tools { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .75rem; }
 }
-/* Keep the compact drawer scrollable on short screens. */
-@media screen and (min-width: 768px) and (max-width: 991.98px) {
-    .resource-page #nav-menu { overflow-y: auto; justify-content: safe center; }
-}
-@media screen and (max-width: 767.98px) {
-    #nav-menu { overflow-y: auto; justify-content: safe center; }
+@media screen and (max-width: 991.98px) {
     :root[data-theme] .topbar > .container { padding-inline: .75rem; }
-    :root[data-theme] .topbar-container {
-        justify-content: space-between;
-        column-gap: .5rem;
+    :root[data-theme] .topbar-item {
+        gap: .3rem;
+        font-size: .8125rem;
+        line-height: 1.4;
     }
 }
-@media screen and (min-width: 391px) and (max-width: 767.98px) {
+@media screen and (min-width: 391px) and (max-width: 991.98px) {
     :root[data-theme] .topbar-container {
         display: grid;
-        grid-template-columns: auto auto;
-        grid-template-rows: auto auto;
-        align-content: center;
+        grid-template-columns: minmax(0, max-content) auto;
+        justify-content: space-between;
         row-gap: 0;
     }
-    :root[data-theme] .topbar-item {
-        grid-column: 1;
-        font-size: .75rem;
-        line-height: 1.45;
-    }
-    :root[data-theme] .topbar .appearance-control { grid-area: 1 / 2 / span 2; }
+    .topbar-item { grid-column: 1; }
+    .topbar .appearance-control { grid-area: 1 / 2 / span 2; }
 }
-@media screen and (max-width: 359.98px) {
+@media screen and (max-width: 480px) {
     :root[data-theme] .topbar > .container { padding-inline: .5rem; }
-    :root[data-theme] .topbar-item { gap: .25rem; }
+    :root[data-theme] .topbar-item { font-size: .75rem; gap: .25rem; }
+    .appearance-control span { min-inline-size: 2.75rem; }
 }
 @media print {
     :root[data-theme] { color-scheme: light !important; }
@@ -112,7 +114,7 @@
     :root[data-theme="dark"] body { color: var(--cf-text); background-color: var(--cf-bg); }
     :root[data-theme="dark"] :where(h1, h2, h3, h4, h5, h6) { color: var(--cf-text); }
     :root[data-theme="dark"] a { color: var(--cf-link); }
-    :root[data-theme="dark"] a:hover { color: var(--cf-gold); }
+    :root[data-theme="dark"] a:where(:hover) { color: var(--cf-gold); }
     :root[data-theme="dark"] :where(a, button, input, select, textarea, summary):focus-visible {
         outline-color: var(--cf-gold);
     }
@@ -164,17 +166,10 @@
     @media (max-width: 767.98px) {
         #hero .hero-drainage-link { margin-bottom: 6px; }
     }
-    @media (min-width: 391px) and (max-width: 767.98px) {
-        /* Allow the complete drainage link to clear the fixed navigation. */
-        #hero { padding-top: 44px; }
-    }
-    @media (min-width: 391px) and (max-width: 767.98px) and (max-height: 780px) {
-        /* Short, wider screens have room beside the headline, not below it. */
-        #hero > .container { max-width: 680px; }
-        #hero h1 {
-            font-size: clamp(2.5rem, calc(10vw - 1rem), 3.5rem);
-            line-height: 1.16;
-        }
+    /* The roof pattern crosses this introduction on tablet screens. */
+    :root[data-theme="dark"] .services-hero-content > p:first-of-type {
+        color: var(--cf-text);
+        opacity: 1;
     }
     :root[data-theme="dark"] .trust-bar .trust-link { color: var(--cf-text); }
     :root[data-theme="dark"] .trust-bar--light {
@@ -199,7 +194,12 @@
     :root[data-theme="dark"] footer :is(h3, h4) { color: var(--cf-text); }
     :root[data-theme="dark"] footer :is(.footer-links a, .footer-about p, .footer-bottom) { color: var(--cf-muted); }
     :root[data-theme="dark"] footer :is(.footer-contact-item i, .footer-links a:hover) { color: var(--cf-gold); }
-    :root[data-theme="dark"] .footer-contact-item a { color: var(--cf-link); }
+    :root[data-theme="dark"] :is(.footer-contact-item, .contact-info-card) a {
+        color: var(--cf-link) !important;
+    }
+    :root[data-theme="dark"] :is(.footer-contact-item, .contact-info-card) a:hover {
+        color: var(--cf-gold) !important;
+    }
 
     /* Service, proof, and seasonal content. Keep the field photographs and
        their existing caption overlays in their original colors. */
@@ -239,10 +239,10 @@
         .season-icon, .checkmark-list li::before, .dryer-special-note strong) {
         color: var(--cf-gold);
     }
-    :root[data-theme="dark"] :is(.badge-icon, .service-btn, .rc-google-link a, .contact-info-card a) {
+    :root[data-theme="dark"] :is(.badge-icon, .service-btn, .rc-google-link a) {
         color: var(--cf-link);
     }
-    :root[data-theme="dark"] :is(.service-btn, .rc-google-link a, .contact-info-card a):hover {
+    :root[data-theme="dark"] :is(.service-btn, .rc-google-link a):hover {
         color: var(--cf-gold);
     }
     :root[data-theme="dark"] .home-field-photo-note {
@@ -268,6 +268,7 @@
         border-color: #9b7945;
     }
     :root[data-theme="dark"] .warning-box::before { color: var(--cf-gold); }
+    :root[data-theme="dark"] .service-card > p { color: var(--cf-text); }
     :root[data-theme="dark"] .warning-content { color: var(--cf-text); }
     :root[data-theme="dark"] :is(.rc-btn, .season-tab, .accordion-header, .accordion-content) {
         color: var(--cf-text);
@@ -285,12 +286,12 @@
     :root[data-theme="dark"] .accordion-header i { color: var(--cf-link); }
     :root[data-theme="dark"] .rc-dot::before { background: #7690a7; }
     :root[data-theme="dark"] .rc-dot.active::before { background: var(--cf-gold); }
-    :root[data-theme="dark"] .hero-main-cta {
+    :root[data-theme="dark"] .btn.hero-main-cta {
         background: linear-gradient(125deg, #ffd078, #f6a432);
         color: var(--cf-ink);
     }
     :root[data-theme="dark"] .hero-main-cta i { color: inherit; }
-    :root[data-theme="dark"] .hero-call-cta { color: var(--cf-text); background-color: #23435f; }
+    :root[data-theme="dark"] .btn.hero-call-cta { color: var(--cf-text); background-color: #23435f; }
 
     /* Older marketing pages use inline brand colors. Rebind those colors only
        on the explicitly colored elements, preserving the brand background tokens. */
