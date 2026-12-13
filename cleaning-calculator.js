@@ -243,6 +243,7 @@
     const size = document.getElementById("homeSize");
     const stories = document.getElementById("cleaningStories");
     const feet = document.getElementById("cleaningFeet");
+    const refinements = feet.closest("details");
     const feetError = document.getElementById("cleaningFeetError");
     const debris = document.getElementById("cleaningDebris");
     const access = document.getElementById("cleaningAccess");
@@ -310,6 +311,19 @@
       updateRange();
     }
 
+    function hasRefinements() {
+      return feet.value !== "" || !feet.validity.valid || access.value !== "unknown" ||
+        debris.value !== "medium" || form.elements.namedItem("cleaningRoof").value !== "unknown";
+    }
+
+    function showRange() {
+      // Back can restore form controls without restoring the surrounding UI.
+      if ((result.hidden && hasRefinements()) || !feet.validity.valid) refinements.open = true;
+      result.hidden = false;
+      document.getElementById("showCleaningRange").hidden = true;
+      updateRange();
+    }
+
     function showRefinedRange() {
       if (!form.reportValidity()) return;
       updateRange();
@@ -318,21 +332,28 @@
       refinedResult.hidden = false;
       refinedResult.focus({ preventScroll: true });
       refinedResult.scrollIntoView({ block: "nearest", behavior: "instant" });
+      // The browser can count content behind the sticky header as visible.
+      const headerBottom = document.getElementById("header")?.getBoundingClientRect().bottom || 0;
+      const offset = refinedResult.getBoundingClientRect().top - headerBottom - 12;
+      if (offset < 0) window.scrollBy({ top: offset, behavior: "instant" });
     }
 
     form.addEventListener("input", refreshAnswers);
     form.addEventListener("change", refreshAnswers);
-    window.addEventListener("pageshow", updateRange);
+    // Restored values can arrive after pageshow, without firing input or change.
+    window.addEventListener("pageshow", () => requestAnimationFrame(() => {
+      if (!result.hidden || (size.value && stories.value && hasRefinements())) showRange();
+    }));
+    // Native validation runs before submit. Reveal the field so it can receive focus.
+    feet.addEventListener("invalid", showRange);
     updateButton.addEventListener("click", showRefinedRange);
     form.addEventListener("submit", function (event) {
       event.preventDefault();
       if (!result.hidden) {
-        if (feet.closest("details").open) showRefinedRange();
+        if (refinements.open) showRefinedRange();
         return;
       }
-      result.hidden = false;
-      document.getElementById("showCleaningRange").hidden = true;
-      updateRange();
+      showRange();
       result.focus({ preventScroll: true });
       const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
       result.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
@@ -360,7 +381,7 @@
       if (estimateField.value) return;
       event.preventDefault();
       if (!feet.validity.valid) {
-        feet.closest("details").open = true;
+        refinements.open = true;
         feet.scrollIntoView({ block: "center", behavior: "instant" });
       }
       form.reportValidity();

@@ -52,6 +52,21 @@
     } catch {
       // The send handler also works with storage disabled.
     }
+    // Reload can restore the old form's scroll position after the thank-you
+    // message is rendered. Recenter a verified receipt after restoration only.
+    if (confirmedForm && performance.getEntriesByType("navigation")[0]?.type !== "back_forward") {
+      window.addEventListener("pageshow", () => {
+        requestAnimationFrame(() => {
+          const message = document.querySelector(confirmedForm === "checkupForm"
+            ? "#gcResult > .gc-result-ready h3"
+            : "#formMessage.success, #giFormMessage.success");
+          if (!message || (document.activeElement !== document.body && document.activeElement !== message)) return;
+          message.tabIndex = -1;
+          message.focus({ preventScroll: true });
+          message.scrollIntoView({ behavior: "instant", block: "center" });
+        });
+      }, { once: true });
+    }
     const tag = document.createElement("script");
     tag.async = true;
     tag.src = "https://www.googletagmanager.com/gtag/js?id=" + measurementId;
@@ -60,6 +75,9 @@
 
   function accepted(request, destination, leadSource) {
     const formId = request.form.id;
+    // Disarm draft warnings immediately before leaving, even if the visitor
+    // answered another Checkup question during the analytics callback delay.
+    const notifyAccepted = () => request.form.dispatchEvent(new Event("cleanflow:accepted", { bubbles: true }));
     try {
       sessionStorage.setItem(receiptKey, JSON.stringify({ formId, url: destination.href, leadSource }));
     } catch {
@@ -70,6 +88,7 @@
         if (navigating || request !== pending) return;
         navigating = true;
         rememberReceipt(formId, destination.href);
+        notifyAccepted();
         location.reload();
       };
       setTimeout(navigate, 800);
@@ -79,6 +98,7 @@
       return;
     }
 
+    notifyAccepted();
     if (location.pathname + location.search === destination.pathname + destination.search) {
       // A second submission from a thank-you URL must consume its own receipt.
       history.replaceState(null, "", destination);
@@ -213,4 +233,7 @@
     pending.status.style.display = "none";
     pending = null;
   });
+
+  // A stale submission script cannot dismiss a newer Checkup leave warning.
+  window.cleanflowSupportsAcceptanceEvent = true;
 })();

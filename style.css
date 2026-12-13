@@ -1821,7 +1821,7 @@ h2 {
     min-height: 44px;
 }
 .rc-controls { gap: 11px; margin-inline: auto; }
-#reviews .rc-read {
+#reviews .review-card .rc-read {
     position: absolute;
     top: max(2px, calc(5.3cqw - 10px));
     right: max(3px, calc(7cqw - 14px));
@@ -1864,7 +1864,7 @@ h2 {
 .rc-detail { container: review-detail / inline-size; gap: 0 .55em; flex-wrap: wrap; padding-inline: 6px; }
 .rc-count { width: 12.5em; text-align: right; font-variant-numeric: tabular-nums; }
 .rc-detail .rc-count::after { content: "·"; margin-left: .55em; }
-#reviews .rc-service-link, #reviews .rc-reader-actions a {
+#reviews .rc-service-link, #reviews .rc-reader-actions a, #reviews .rc-detail .rc-read {
     font-weight: 600;
     text-decoration: underline;
     text-underline-offset: 3px;
@@ -1872,6 +1872,7 @@ h2 {
 }
 /* Reserve the longest label's space so rotation never nudges the count. */
 #reviews .rc-service-link {
+    --rc-service-layout: ready;
     display: inline-flex;
     align-items: center;
     gap: .4em;

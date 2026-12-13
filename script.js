@@ -791,7 +791,8 @@
     }
     measureHeader();
     if ("ResizeObserver" in window) {
-      const observer = new ResizeObserver(measureHeader);
+      // Updating the page offsets inside layout can trigger another resize.
+      const observer = new ResizeObserver(() => requestAnimationFrame(measureHeader));
       if (strip) observer.observe(strip);
       if (header) observer.observe(header);
     } else {
@@ -1079,7 +1080,8 @@
     const stage = carousel.querySelector(".rc-stage");
     const track = carousel.querySelector(".rc-track");
     const cards = Array.from(carousel.querySelectorAll(".review-card"));
-    const panel = carousel.querySelector(".rc-panel");
+    // A mismatched script or stylesheet should leave the static reviews readable.
+    const panel = carousel.querySelector("[data-review-panel]");
     const dialog = document.getElementById("review-reader");
     if (!stage || !track || !panel || !dialog?.showModal || cards.length < 3) return;
 
@@ -1090,7 +1092,8 @@
     const positionText = count?.querySelector(".rc-position");
     const serviceLink = panel.querySelector(".rc-service-link");
     const readerControl = carousel.querySelector(".rc-reader-control");
-    if (!positionText || !serviceLink || !readerControl) return;
+    if (!positionText || !serviceLink || !readerControl?.content.firstElementChild ||
+        getComputedStyle(serviceLink).getPropertyValue("--rc-service-layout").trim() !== "ready") return;
     const serviceLabel = serviceLink.querySelector("span");
     const reading = dialog.querySelector(".rc-reading");
     const shadow = stage.querySelector(".rc-shadow");
@@ -1110,13 +1113,16 @@
     const READ_DELAY = 6000;
     const TOP_DELAY = 2000;
 
-    let current = 0;
+    // The orbit starts at origin. Everything interactive belongs to the face
+    // nearest the center, even while a finger holds the orbit between cards.
+    let origin = 0;
+    let current = -1;
+    let transferringFocus = false;
     let width;
     let paused = false;
     let hovered = false;
     let serviceHovered = false;
     let servicePointer = null;
-    let detailIndex = -1;
     let touching = false;
     let gesture = null;
     let keyboardFocus = false;
@@ -1149,13 +1155,17 @@
     // viewing angle as reviews are added, including across the last/first seam.
     function draw(position) {
       progress = position;
+      const distance = Math.abs(position);
+      const neighbor = wrap(origin + Math.sign(position));
+      const fade = cards[origin].dataset.service !== cards[neighbor].dataset.service;
+      serviceLink.style.opacity = fade && !gesture ? Math.min(1, 4 * Math.abs(distance - .5)) : "";
       const lift = Math.sin(Math.PI * Math.abs(position));
       const radius = width * .896;
       const orbit = "translateY(" + (-.09 * width * lift) + "px) translateZ(" +
         (-radius - .10 * width * lift) + "px) rotateX(" + (-2.2 * lift) +
         "deg) rotateY(" + (-1.8 * lift) + "deg) ";
       cards.forEach((card, i) => {
-        const step = wrap(i - current + Math.floor(total / 2)) - Math.floor(total / 2) - position;
+        const step = wrap(i - origin + Math.floor(total / 2)) - Math.floor(total / 2) - position;
         const show = Math.abs(step) < 1.55;
         card.style.visibility = show ? "visible" : "hidden";
         if (!show) return;
@@ -1169,6 +1179,7 @@
       });
       shadow.style.transform = "translateX(-50%) scaleX(" + (1 - lift * .14) + ")";
       shadow.style.opacity = .81 - .28 * lift;
+      selectCard(distance >= .5 ? neighbor : origin);
     }
 
     function updateFade() {
@@ -1176,23 +1187,15 @@
       quote.classList.toggle("has-more", quote.scrollHeight - quote.clientHeight - quote.scrollTop > 2);
     }
 
-    // Swap the label and its destination together, even on an interrupted turn.
-    function showDetail(index) {
-      if (index === detailIndex) return;
-      detailIndex = index;
+    function selectCard(index) {
+      if (index === current) return;
+      const focused = document.activeElement;
+      const moveFocus = track.contains(focused);
+      current = index;
       positionText.textContent = (index + 1) + " of " + total;
       const { service, serviceUrl } = cards[index].dataset;
       serviceLabel.textContent = service || "Explore Our Services";
       serviceLink.setAttribute("href", serviceUrl || "/services");
-    }
-
-    function display(index, announce = false) {
-      const moveFocus = index !== current && track.contains(document.activeElement);
-      if (index !== current) {
-        quotes[current].scrollTop = 0;
-        autoScrollTop = null;
-      }
-      current = index;
       cards.forEach((card, i) => {
         const active = current === i;
         card.classList.toggle("is-current", active);
@@ -1203,11 +1206,23 @@
         if (active) dots[i].setAttribute("aria-current", "true");
         else dots[i].removeAttribute("aria-current");
       });
-      showDetail(index);
-      serviceLink.style.opacity = "";
-      draw(0);
       updateFade();
-      if (moveFocus) quotes[index].focus({ preventScroll: true });
+      if (moveFocus) {
+        const next = focused.matches(".rc-read") ? readerButtons[index] :
+          focused.matches(".review-profile") ? cards[index].querySelector(".review-profile") : quotes[index];
+        transferringFocus = true;
+        next.focus({ preventScroll: true });
+        transferringFocus = false;
+      }
+    }
+
+    function display(index, announce = false) {
+      if (index !== origin) {
+        quotes[origin].scrollTop = 0;
+        autoScrollTop = null;
+      }
+      origin = index;
+      draw(0);
       if (announce) {
         status.textContent = count.textContent + ", " + cards[index].querySelector("strong").textContent;
         tick();
@@ -1267,11 +1282,21 @@
     }
 
     // Settle immediately if a reader grabs a card in mid-turn.
-    function settleTurn(index = Math.abs(progress) >= .5 ? target : current) {
+    function settleTurn(index = current) {
       if (!turnFrame) return;
       cancelAnimationFrame(turnFrame);
       turnFrame = 0;
       display(index);
+    }
+
+    // A keyboard activation can arrive before the finger holding a drag lifts.
+    function lockSelection() {
+      if (gesture?.axis === "x") {
+        gesture = null;
+        display(current);
+      } else {
+        settleTurn();
+      }
     }
 
     function navigate(index, manual = true, start = 0) {
@@ -1279,11 +1304,10 @@
       settleTurn(target);
       stopClock();
       target = wrap(index);
-      const delta = wrap(target - current);
+      const delta = wrap(target - origin);
       const end = !delta ? 0 : delta > total / 2 ? -1 : 1;
       phase = manual ? "read" : "browse";
       const instant = motion.matches || (!start && !end) || Math.min(delta, total - delta) > 1;
-      const changeService = cards[current].dataset.service !== cards[target].dataset.service;
       const duration = start ? Math.max(200, 510 * Math.abs(end - start)) : 740;
       const began = performance.now();
       function step(now) {
@@ -1291,10 +1315,6 @@
         if (t < 1) {
           const ease = start ? 1 - Math.pow(1 - t, 3) : t * t * t * (10 + t * (-15 + 6 * t));
           draw(start + (end - start) * ease);
-          // Tie the fade to the physical turn so it can't finish on a stale link.
-          const distance = Math.abs(progress);
-          showDetail(distance >= .5 ? target : current);
-          if (changeService) serviceLink.style.opacity = Math.min(1, 4 * Math.abs(distance - .5));
           turnFrame = requestAnimationFrame(step);
         } else {
           turnFrame = 0;
@@ -1396,8 +1416,7 @@
     stage.addEventListener("pointerdown", event => {
       if (!event.isPrimary || event.button !== 0) return;
       const link = !!event.target.closest("a, button");
-      if (link) settleTurn(current);
-      else settleTurn();
+      settleTurn();
       keyboardFocus = false;
       const rect = track.getBoundingClientRect();
       const side = event.clientX < rect.left ? -1 : event.clientX > rect.right ? 1 : 0;
@@ -1428,7 +1447,7 @@
       if (event.type === "pointerup" && g.axis === "x") {
         const move = Math.abs(g.amount) > .19 ||
           (Math.abs(g.amount) > .06 && performance.now() - g.start < 260);
-        navigate(current + (move ? Math.sign(g.amount) : 0), true, g.amount);
+        navigate(origin + (move ? Math.sign(g.amount) : 0), true, g.amount);
       } else if (event.type === "pointerup" && g.side && !g.axis && !g.link) {
         navigate(current + g.side);
       } else {
@@ -1448,11 +1467,13 @@
       holdReview();
     }, { passive: true });
     function release(event) {
+      if (!touching) return;
       touching = event.touches.length > 0;
       schedule();
     }
-    stage.addEventListener("touchend", release, { passive: true });
-    stage.addEventListener("touchcancel", release, { passive: true });
+    // A second finger can lift last outside the stage after a pinch.
+    window.addEventListener("touchend", release, { passive: true, capture: true });
+    window.addEventListener("touchcancel", release, { passive: true, capture: true });
     window.addEventListener("blur", event => {
       touching = false;
       servicePointer = null;
@@ -1471,16 +1492,17 @@
       schedule();
     });
 
-    // Keep the destination the visitor reached until the mouse, finger or
-    // keyboard has left it. A touch can end outside the link or become a pan.
+    // Lock a chosen destination on press. Crossing the link with the pointer
+    // pauses the clock but must never undo a deliberate Next or Previous.
     function holdService() {
-      settleTurn(detailIndex);
+      lockSelection();
       stopClock();
     }
     serviceLink.addEventListener("pointerenter", event => {
       if (event.pointerType !== "mouse") return;
       serviceHovered = true;
-      holdService();
+      if (phase === "browse") settleTurn();
+      stopClock();
     });
     serviceLink.addEventListener("pointerleave", event => {
       if (event.pointerType !== "mouse") return;
@@ -1500,6 +1522,19 @@
     window.addEventListener("pointerup", releaseService);
     window.addEventListener("pointercancel", releaseService);
     serviceLink.addEventListener("focus", holdService);
+    serviceLink.addEventListener("click", lockSelection);
+
+    // Back can rebuild the page instead of keeping the carousel in memory.
+    // Wait until navigation actually happens, in case a draft warning cancels it.
+    window.addEventListener("pagehide", () => {
+      if (!current && !quotes[0].scrollTop && !history.state?.cleanflowReview) return;
+      const cleanflowReview = { index: current, top: quotes[current].scrollTop };
+      try {
+        history.replaceState({ ...history.state, cleanflowReview }, "");
+      } catch {
+        // A restricted history API must not block the link.
+      }
+    });
 
     track.addEventListener("keydown", event => {
       if (event.altKey || event.ctrlKey || event.metaKey) return;
@@ -1509,9 +1544,9 @@
       navigate(current + (event.key === "ArrowRight" ? 1 : -1));
     });
     carousel.addEventListener("focusin", event => {
+      if (transferringFocus) return;
       keyboardFocus = event.target.matches(":focus-visible");
-      if (keyboardFocus && track.contains(event.target)) settleTurn(current);
-      else if (keyboardFocus) settleTurn();
+      if (keyboardFocus) settleTurn();
       schedule();
     });
     carousel.addEventListener("focusout", () => queueMicrotask(() => {
@@ -1549,7 +1584,7 @@
     // A separate, untimed reader gives long reviews the whole screen.
     let readerWidth;
     function openReader() {
-      settleTurn(current);
+      lockSelection();
       stopClock();
       const card = cards[current];
       dialog.querySelector("#rc-reviewer").replaceChildren(card.querySelector("strong").cloneNode(true));
@@ -1633,7 +1668,25 @@
     panel.hidden = false;
     width = track.clientWidth;
     track.style.perspective = (width * 3.35) + "px";
-    display(0);
+    const saved = history.state?.cleanflowReview;
+    if (saved && performance.getEntriesByType("navigation")[0]?.type === "back_forward" &&
+        Number.isInteger(saved.index) && cards[saved.index]) {
+      display(saved.index);
+      phase = "read";
+      // Font readiness can precede the paint that changes the line breaks.
+      // Restoring too early clamps the offset to the shorter fallback text.
+      function restoreReadingPosition() {
+        if (current === saved.index && !gesture && !quotes[current].scrollTop) {
+          quotes[current].scrollTop = saved.top;
+        }
+      }
+      window.addEventListener("pageshow", async () => {
+        await document.fonts?.ready;
+        requestAnimationFrame(() => requestAnimationFrame(restoreReadingPosition));
+      }, { once: true });
+    } else {
+      display(0);
+    }
     realign();
     document.fonts?.ready.then(realign);
   }
@@ -2836,6 +2889,20 @@
     // all derived from this object.
     const answers = {};
 
+    // Only answered Checkups need a leave warning. Never persist a draft
+    // containing contact details or attachments in browser storage.
+    function warnAboutDraft(event) {
+      event.preventDefault();
+      event.returnValue = true;
+    }
+
+    function clearDraftWarning() {
+      window.removeEventListener("beforeunload", warnAboutDraft);
+    }
+
+    // Any verified lead can redirect this page, including a separate quote.
+    document.addEventListener("cleanflow:accepted", clearDraftWarning);
+
     const CHECKUP_MAX_PHOTOS = 8;
     const CHECKUP_MAX_FILE_BYTES = 8 * 1024 * 1024;
     const CHECKUP_MAX_TOTAL_BYTES = 25 * 1024 * 1024;
@@ -3292,6 +3359,9 @@
             function () {
               answers[question.id] =
                 option.id;
+              if (window.cleanflowSupportsAcceptanceEvent) {
+                window.addEventListener("beforeunload", warnAboutDraft);
+              }
 
               // Choosing a different answer can move the customer onto a
               // different route. Anything the old route asked that the new
@@ -3768,6 +3838,26 @@
     }
 
     function resetCheckup() {
+      const hasDraft = Object.keys(answers).length ||
+        quoteFields.some(([, field]) => field.value.trim()) ||
+        checkupPhotos.files.length;
+      if (hasDraft && !window.confirm("Start over? This clears your Checkup answers, contact details, notes and selected photos.")) {
+        return;
+      }
+      clearDraftWarning();
+      checkupForm.reset();
+      checkupName.setCustomValidity("");
+      checkupPhone.setCustomValidity("");
+      updatePhotos();
+      useQuote.hidden = true;
+      copyStatus.textContent = "";
+
+      // Leave the quote form alone except for our own untouched suggestion.
+      if (suggestedService && serviceSelect?.value === suggestedService && !serviceSelect.disabled) {
+        serviceSelect.value = "";
+        serviceSelect.dispatchEvent(new Event("change"));
+      }
+      suggestedService = "";
       currentStep = 0;
 
       // Route state is derived entirely from the answers, so clearing them
@@ -3798,12 +3888,16 @@
 
       if (submitStatus) {
         submitStatus.textContent = "";
+        submitStatus.style.removeProperty("display");
+        submitStatus.removeAttribute("tabindex");
         submitStatus.className =
           "gc-submit-status";
       }
 
       renderQuestion();
       updateProgress();
+      questionTitle.focus({ preventScroll: true });
+      scrollCheckupIntoView(checkup);
     }
 
     function showSubmissionSuccess() {
@@ -3948,9 +4042,10 @@
       initShortcutClearance();
       initQuoteFormStatus();
       initActiveNavLinks();
-      initReviewCarousel();
       initCleanFlowCheckup();
       initServicesIntro();
     }
   );
+  // A carousel failure must never interrupt Checkup or navigation setup.
+  document.addEventListener("DOMContentLoaded", initReviewCarousel);
 })();
