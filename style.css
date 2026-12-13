@@ -1458,16 +1458,6 @@ h2 {
 
 /* ---------- Review Carousel ---------- */
 
-.reviews-section { background: #fff; padding: 70px 0; }
-
-.review-carousel { max-width: 860px; margin: 0 auto; position: relative; }
-
-.rc-track { display: flex; gap: 20px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; padding: 10px 7% 8px; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
-
-.rc-track::-webkit-scrollbar { display: none; }
-
-.rc-track:focus-visible { outline: 2px solid var(--primary); outline-offset: 4px; border-radius: 12px; }
-
 .review-card { flex: 0 0 86%; max-width: 640px; scroll-snap-align: center; background: #fff; border: 1px solid rgba(30, 60, 114, 0.09); border-radius: 20px; padding: 30px 28px; margin: 0; box-shadow: 0 14px 36px rgba(30, 60, 114, 0.08); display: flex; flex-direction: column; }
 
 .review-stars { color: var(--accent); letter-spacing: 3px; font-size: 1.05rem; margin-bottom: 12px; }
@@ -1479,32 +1469,6 @@ h2 {
 .review-card figcaption strong { font-weight: 700; }
 
 .review-meta { display: block; font-size: 0.8rem; color: var(--gray); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 4px; }
-
-.rc-controls { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 18px; }
-
-.rc-btn { width: 42px; height: 42px; border-radius: 50%; border: 1px solid rgba(30, 60, 114, 0.16); background: #fff; color: var(--primary); font-size: 14px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease; box-shadow: 0 6px 16px rgba(30, 60, 114, 0.08); }
-
-.rc-btn:hover { background: var(--primary); color: #fff; border-color: var(--primary); }
-
-.rc-btn:focus-visible { background: var(--primary); color: #fff; border-color: var(--primary); outline: 3px solid var(--accent); outline-offset: 2px; }
-
-.rc-pause { width: 34px; height: 34px; font-size: 11px; opacity: 0.75; }
-
-.rc-dots { display: flex; align-items: center; gap: 0; }
-
-.rc-dot { width: 24px; height: 24px; min-width: 24px; min-height: 24px; border-radius: 50%; border: none; padding: 0; background: none; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
-
-.rc-dot::before { content: ''; display: block; width: 8px; height: 8px; border-radius: 50%; background: rgba(30, 60, 114, 0.18); transition: background 0.25s ease, transform 0.25s ease; }
-
-.rc-dot.active::before { background: var(--accent); transform: scale(1.25); }
-
-.rc-google-link { text-align: center; margin: 18px 0 0; font-size: 0.95rem; }
-
-.rc-google-link a { color: var(--primary); font-weight: 600; }
-
-.rc-google-link a:hover { color: var(--accent); }
-
-.rc-google-link i { font-size: 0.8rem; margin-left: 4px; }
 
 /* ---------- Trust/Carousel: mobile ---------- */
 
@@ -1521,15 +1485,6 @@ h2 {
     display: none;
 }
 
-.reviews-section {
-    padding: 55px 0;
-}
-
-.rc-track {
-    padding: 6px 8% 6px;
-    gap: 14px;
-}
-
 .review-card {
     flex: 0 0 88%;
     padding: 24px 20px;
@@ -1540,13 +1495,205 @@ h2 {
 }
 }
 
-/* ---------- Trust/Carousel: reduced motion ---------- */
+/* One complete review per screen. Flex stretching keeps the controls stationary
+   when a short quote follows a longer one. The track also works without JS. */
+#reviews {
+    background: linear-gradient(174deg, #fcfdff, #ecf3fb 55%, #f8fafc);
+    padding: clamp(26px, 4vw, 56px) 0 clamp(25px, 3.5vw, 44px);
+}
 
-@media (prefers-reduced-motion: reduce) {
+#reviews .container { width: 100%; max-width: 812px; padding: 0; }
+#reviews .section-header { margin: 0 auto; padding: 0 18px; }
+#reviews h2 {
+    font-size: clamp(1.55rem, 4.2vw, 2.1rem);
+    line-height: 1.26;
+    text-wrap: balance;
+    margin-bottom: 0;
+    padding-bottom: 16px;
+}
+#reviews h2::after { width: 64px; height: 3px; border-radius: 9px; }
 
 .rc-track {
-    scroll-behavior: auto;
+    display: flex;
+    position: relative;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding: 22px clamp(14px, 4vw, 28px) 21px;
+    gap: 56px;
+    scrollbar-width: none;
 }
+.rc-track::-webkit-scrollbar { display: none; }
+.rc-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+#reviews .review-card {
+    flex: 0 0 100%;
+    max-width: none;
+    scroll-snap-align: center;
+    justify-content: center;
+    background: linear-gradient(123deg, #173250, #204361);
+    color: #f3f8ff;
+    border-color: #254561;
+    --review-stars: #ffbd4d;
+    --review-mark: #476688;
+    --review-line: #44607c;
+    --review-name: #fff;
+    --review-meta: #cee0f3;
+}
+
+/* Featured reviews only. Keep the original pair above the drainage FAQs. */
+:is(#reviews, .drainage-testimonial) .review-card {
+    min-width: 0;
+    border-radius: 18px;
+    padding: clamp(19px, 4.8vw, 29px) clamp(20px, 5.5vw, 36px);
+    box-shadow: 0 7px 20px rgb(27 67 103 / 9%);
+    overflow-wrap: anywhere;
+}
+:is(#reviews, .drainage-testimonial) .review-stars {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: var(--review-stars);
+    line-height: 1.3;
+    font-size: 1.13rem;
+    letter-spacing: 2px;
+}
+:is(#reviews, .drainage-testimonial) .review-stars::after {
+    content: "\f10e";
+    font: 900 1.65rem/1 "Font Awesome 6 Free";
+    letter-spacing: 0;
+    color: var(--review-mark);
+}
+:is(#reviews, .drainage-testimonial) blockquote {
+    color: inherit;
+    margin-bottom: 18px;
+    font-size: clamp(1rem, 2.15vw, 1.14rem);
+    line-height: 1.58;
+    text-wrap: pretty;
+}
+:is(#reviews, .drainage-testimonial) figcaption {
+    margin-top: 0;
+    color: var(--review-name);
+    padding-top: 14px;
+    border-top: 1px solid var(--review-line);
+    line-height: 1.4;
+    font-size: 1rem;
+}
+:is(#reviews, .drainage-testimonial) .review-meta {
+    color: var(--review-meta);
+    font-size: .85rem;
+    letter-spacing: normal;
+    text-transform: none;
+    margin-top: 3px;
+    line-height: 1.48;
+    text-wrap: balance;
+}
+
+.rc-controls:not([hidden]) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(3px, 2vw, 16px);
+}
+.rc-btn {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1px solid #c7daec;
+    background: #fff;
+    color: #244f89;
+    font-size: 14px;
+    cursor: pointer;
+}
+.rc-pause { font-size: 12px; }
+.rc-btn:is(:hover, :focus-visible) { background: var(--primary-dark); color: #fff; }
+.rc-dots { display: flex; }
+.rc-dot {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 44px;
+    border: none;
+    background: none;
+    cursor: pointer;
+}
+.rc-dot::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: #6883a0; }
+.rc-dot.active::before {
+    width: 7px;
+    height: 7px;
+    background: #23548d;
+    box-shadow: 0 0 0 2px white, 0 0 0 3px #23548d;
+}
+.rc-dot:hover::before { background: var(--primary-dark); }
+.rc-google-link { text-align: center; margin: 15px 0 0; font-size: .94rem; }
+.rc-google-link i, .drainage-testimonial a i { font-size: .8rem; margin-left: 4px; }
+.rc-google-link a, .drainage-testimonial a { color: #244f89; font-weight: 600; }
+.rc-google-link a:hover, .drainage-testimonial a:hover { color: var(--primary-dark); text-decoration: underline; }
+#reviews :focus-visible, .drainage-testimonial a:focus-visible { outline: 3px solid #23548d; outline-offset: 2px; }
+#reviews .rc-track:focus-visible { outline-offset: -4px; }
+
+/* Diagnosis, customer experience, then the list of drainage solutions. */
+.drainage-diagnosis { padding-bottom: 32px; }
+.drainage-diagnosis .service-detail { margin-bottom: 0; }
+.drainage-testimonial {
+    background: radial-gradient(ellipse at 85% 26%, #dcebf9, transparent 65%),
+                linear-gradient(146deg, #f3f8fd, #e5eff8 75%, #eef5fb);
+    padding: clamp(22px, 4vw, 52px) clamp(15px, 4vw, 28px) clamp(18px, 2vw, 30px);
+    text-align: center;
+    --review-stars: #ec9712;
+    --review-mark: #d6e6f4;
+    --review-line: #d9e4ef;
+    --review-name: #183a66;
+    --review-meta: #496179;
+}
+.drainage-testimonial .review-card {
+    width: 100%;
+    max-width: 724px;
+    margin: auto;
+    text-align: left;
+    color: #1b334d;
+    border-color: #cbdeee;
+}
+.drainage-testimonial .review-stars { margin-bottom: 14px; }
+.drainage-testimonial figcaption { display: flex; gap: 13px; align-items: center; }
+.drainage-testimonial figcaption i {
+    flex: none;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    width: 42px;
+    height: 42px;
+    background: var(--review-mark);
+}
+.drainage-testimonial .review-meta { text-wrap: pretty; font-size: .83rem; margin-top: 2px; }
+.drainage-testimonial a {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 12px;
+    min-height: 44px;
+    font-size: .96rem;
+}
+.drainage-testimonial + .service-card-showcase-section { padding-top: clamp(30px, 4vw, 62px); }
+
+@media (max-width: 767.98px) {
+    #reviews blockquote { line-height: 1.54; }
+}
+@media (max-width: 365px) {
+    .rc-controls:not([hidden]) { gap: 4px; }
+    .rc-track { padding-inline: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .rc-pause { display: none; }
+}
+@media (forced-colors: active) {
+    .rc-dot::before { border: 1px solid ButtonText; }
+    .rc-dot.active::before { outline: 2px solid Highlight; outline-offset: 2px; }
 }
 
 /* ============================================================

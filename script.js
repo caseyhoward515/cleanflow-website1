@@ -848,7 +848,7 @@
     const trigger = document.querySelector(".floating-service-trigger");
     const controls = document.querySelectorAll(".floating-service-trigger, .back-to-top, .gi-mobile-dock");
     if (!controls.length) return;
-    const zones = document.querySelectorAll("#quoteForm, #gutter-quote, #calculator, #gutter-checkup, #gutter-planner");
+    const zones = document.querySelectorAll("#quoteForm, #gutter-quote, #calculator, #gutter-checkup, #gutter-planner, [data-review-area]");
     const actions = document.querySelectorAll("main a, main button, main summary, footer a, .trust-bar, .hero-content, .services-hero-content, #dryer-hero");
     const nearby = new Set();
     let frame;
@@ -873,14 +873,14 @@
 
     function update() {
       frame = 0;
-      const inForm = Array.from(zones).some(zone => {
+      const inProtectedArea = Array.from(zones).some(zone => {
         const rect = zone.getBoundingClientRect();
         return rect.height && rect.top < innerHeight && rect.bottom > 0;
       });
-      const targets = inForm ? [] : Array.from(nearby, el => el.getBoundingClientRect());
+      const targets = inProtectedArea ? [] : Array.from(nearby, el => el.getBoundingClientRect());
       const blocked = Array.from(controls, el => {
         const box = el.getBoundingClientRect();
-        return inForm || (box.width > 0 && targets.some(r =>
+        return inProtectedArea || (box.width > 0 && targets.some(r =>
           r.width && r.height && r.bottom > box.top - 8 && r.top < box.bottom + 8 &&
           r.right > box.left - 8 && r.left < box.right + 8
         ));
@@ -1073,331 +1073,237 @@
   }
 
   function initReviewCarousel() {
-    const carousel =
-      document.getElementById("review-carousel");
+    const carousel = document.getElementById("review-carousel");
+    if (!carousel) return;
 
-    if (!carousel) {
-      return;
-    }
-
-    const track =
-      carousel.querySelector(".rc-track");
-
-    const cards =
-      carousel.querySelectorAll(".review-card");
-
-    const prevBtn =
-      carousel.querySelector(".rc-prev");
-
-    const nextBtn =
-      carousel.querySelector(".rc-next");
-
-    const pauseBtn =
-      carousel.querySelector(".rc-pause");
-
-    const dotsWrap =
-      carousel.querySelector(".rc-dots");
-
-    if (!track || !cards.length) {
-      return;
-    }
-
-    const AUTO_DELAY = 12000;
-    const RESUME_DELAY = 15000;
+    const track = carousel.querySelector(".rc-track");
+    const cards = Array.from(carousel.querySelectorAll(".review-card"));
+    const controls = carousel.querySelector(".rc-controls");
+    const pause = carousel.querySelector(".rc-pause");
+    const dotsBar = carousel.querySelector(".rc-dots");
+    const status = carousel.querySelector(".rc-status");
+    if (!track || cards.length < 2 || !controls || !pause || !dotsBar) return;
 
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-
-    let currentIndex = 0;
-    let autoTimer = null;
-    let resumeTimer = null;
-    let userPaused = false;
+    const header = document.getElementById("header");
+    const AUTO_DELAY = 12000;
+    const RESUME_DELAY = 15000;
+    let current = 0;
+    let paused = false;
+    let resumedHere = false;
     let hovered = false;
+    let touching = false;
+    let visible = false;
+    let lastWidth = innerWidth;
+    let readingOffset = null;
+    let reflowUntil = 0;
+    let resumeAfter = 0;
+    let rotationTimer;
+    let settleTimer;
+    let frame;
 
-    const dots = [];
-
-    if (dotsWrap) {
-      cards.forEach(function (card, index) {
-        const dot =
-          document.createElement("button");
-
-        dot.type = "button";
-
-        dot.className =
-          "rc-dot" +
-          (index === 0 ? " active" : "");
-
-        dot.setAttribute(
-          "aria-label",
-          "Go to review " + (index + 1)
-        );
-
-        if (index === 0) {
-          dot.setAttribute("aria-current", "true");
-        }
-
-        dot.addEventListener(
-          "click",
-          function () {
-            goTo(index);
-            interactionPause();
-          }
-        );
-
-        dotsWrap.appendChild(dot);
-        dots.push(dot);
-      });
-    }
-
-    function goTo(index) {
-      const clamped =
-        (index + cards.length) %
-        cards.length;
-
-      const card =
-        cards[clamped];
-
-      const offset =
-        card.offsetLeft -
-        (
-          track.clientWidth -
-          card.clientWidth
-        ) /
-          2;
-
-      track.scrollTo({
-        left: offset,
-        behavior: motion.matches
-          ? "auto"
-          : "smooth"
-      });
-
-      currentIndex = clamped;
-      updateDots();
-    }
-
-    function updateDots() {
-      dots.forEach(function (dot, index) {
-        const isCurrent = index === currentIndex;
-
-        dot.classList.toggle("active", isCurrent);
-
-        if (isCurrent) {
-          dot.setAttribute("aria-current", "true");
-        } else {
-          dot.removeAttribute("aria-current");
-        }
-      });
-    }
-
-    function nearestIndex() {
-      const center =
-        track.scrollLeft +
-        track.clientWidth / 2;
-
-      let best = 0;
-      let bestDistance = Infinity;
-
-      cards.forEach(function (card, index) {
-        const cardCenter =
-          card.offsetLeft +
-          card.clientWidth / 2;
-
-        const distance =
-          Math.abs(cardCenter - center);
-
-        if (distance < bestDistance) {
-          bestDistance = distance;
-          best = index;
-        }
-      });
-
-      return best;
-    }
-
-    function startAuto() {
-      if (
-        motion.matches ||
-        document.hidden ||
-        carousel.contains(document.activeElement) ||
-        userPaused ||
-        hovered
-      ) {
-        return;
-      }
-
-      stopAuto();
-
-      autoTimer = window.setInterval(
-        function () {
-          goTo(currentIndex + 1);
-        },
-        AUTO_DELAY
-      );
-    }
-
-    function stopAuto() {
-      if (autoTimer) {
-        window.clearInterval(autoTimer);
-        autoTimer = null;
-      }
-    }
-
-    function interactionPause() {
-      stopAuto();
-
-      if (resumeTimer) {
-        window.clearTimeout(resumeTimer);
-      }
-
-      resumeTimer = window.setTimeout(
-        function () {
-          startAuto();
-        },
-        RESUME_DELAY
-      );
-    }
-
-    if (prevBtn) {
-      prevBtn.addEventListener(
-        "click",
-        function () {
-          goTo(currentIndex - 1);
-          interactionPause();
-        }
-      );
-    }
-
-    if (nextBtn) {
-      nextBtn.addEventListener(
-        "click",
-        function () {
-          goTo(currentIndex + 1);
-          interactionPause();
-        }
-      );
-    }
-
-    if (pauseBtn) {
-      const icon =
-        pauseBtn.querySelector("i");
-
-      pauseBtn.addEventListener(
-        "click",
-        function () {
-          userPaused = !userPaused;
-
-          pauseBtn.setAttribute(
-            "aria-pressed",
-            String(userPaused)
-          );
-
-          pauseBtn.setAttribute(
-            "aria-label",
-            userPaused
-              ? "Resume automatic rotation"
-              : "Pause automatic rotation"
-          );
-
-          if (icon) {
-            icon.className = userPaused
-              ? "fas fa-play"
-              : "fas fa-pause";
-          }
-
-          if (userPaused) {
-            stopAuto();
-
-            if (resumeTimer) {
-              window.clearTimeout(
-                resumeTimer
-              );
-
-              resumeTimer = null;
-            }
-          } else {
-            startAuto();
-          }
-        }
-      );
-    }
-
-    carousel.addEventListener(
-      "pointerenter",
-      function () {
-        hovered = true;
-        stopAuto();
-      }
-    );
-
-    carousel.addEventListener(
-      "pointerleave",
-      function () {
-        hovered = false;
-        startAuto();
-      }
-    );
-
-    carousel.addEventListener("focusin", stopAuto);
-    carousel.addEventListener("focusout", () => setTimeout(startAuto, 0));
-    motion.addEventListener("change", () => {
-      if (motion.matches) stopAuto();
-      else startAuto();
+    const dots = cards.map((card, index) => {
+      const dot = document.createElement("button");
+      dot.type = "button";
+      dot.className = "rc-dot";
+      dot.setAttribute("aria-label", "Go to review " + (index + 1));
+      dot.addEventListener("click", () => navigate(index));
+      dotsBar.appendChild(dot);
+      return dot;
     });
 
-    track.addEventListener(
-      "touchstart",
-      function () {
-        interactionPause();
-      },
-      {
-        passive: true
+    function mark(index, announce) {
+      current = index;
+      dots.forEach((dot, i) => {
+        dot.classList.toggle("active", i === index);
+        if (i === index) dot.setAttribute("aria-current", "true");
+        else dot.removeAttribute("aria-current");
+      });
+      if (announce && status) {
+        const card = cards[index];
+        status.textContent = card.getAttribute("aria-label") + ", " + card.querySelector("strong").textContent;
       }
-    );
+    }
 
-    track.addEventListener(
-      "pointerdown",
-      function () {
-        interactionPause();
+    // Keep only one countdown. Every return to the section gets a full reading
+    // interval. Swiping, hover and focus cannot shorten the interaction delay.
+    function canRotate() {
+      const focused = document.activeElement;
+      return visible && !document.hidden && !motion.matches && !paused &&
+        !hovered && !touching && !settleTimer &&
+        (!carousel.contains(focused) || (focused === pause && resumedHere)) &&
+        !document.body.matches(".menu-open, .radial-menu-open");
+    }
+
+    function schedule() {
+      clearTimeout(rotationTimer);
+      if (!canRotate()) return;
+      const wait = Math.max(0, resumeAfter - performance.now());
+      rotationTimer = setTimeout(() => {
+        if (canRotate()) navigate(current + 1, false);
+      }, wait + AUTO_DELAY);
+    }
+
+    function updateVisibility() {
+      frame = 0;
+      let rect = track.getBoundingClientRect();
+      const top = Math.max(0, header?.getBoundingClientRect().bottom || 0);
+      const room = Math.max(0, innerHeight - top);
+      const threshold = Math.min(rect.height, room) / 2;
+      const shownHeight = () => Math.min(innerHeight, rect.bottom) - Math.max(top, rect.top);
+
+      // On rotation, the header and content above the reviews can reflow in
+      // separate frames. Keep an existing reader in view until those settle.
+      const now = performance.now();
+      if (lastWidth !== innerWidth) {
+        lastWidth = innerWidth;
+        reflowUntil = readingOffset !== null ? now + 180 : 0;
       }
-    );
-
-    let scrollRaf = null;
-
-    track.addEventListener(
-      "scroll",
-      function () {
-        if (scrollRaf) {
-          return;
+      const active = document.activeElement;
+      if (document.body.matches(".menu-open, .radial-menu-open") ||
+          (active !== document.body && !carousel.contains(active))) reflowUntil = 0;
+      if (now < reflowUntil && threshold > 0 && shownHeight() < threshold) {
+        const offset = Math.max(0, Math.min(readingOffset, room - rect.height));
+        let shift = rect.top - top - offset;
+        if (controls.contains(active)) {
+          shift = Math.max(shift, active.getBoundingClientRect().bottom + 6 - innerHeight);
         }
-
-        scrollRaf =
-          window.requestAnimationFrame(
-            function () {
-              currentIndex =
-                nearestIndex();
-
-              updateDots();
-              scrollRaf = null;
-            }
-          );
-      },
-      {
-        passive: true
-      }
-    );
-
-    document.addEventListener(
-      "visibilitychange",
-      function () {
-        if (document.hidden) {
-          stopAuto();
-        } else {
-          startAuto();
+        if (Math.abs(shift) > 1) {
+          window.scrollBy({ top: shift, behavior: "instant" });
+          rect = track.getBoundingClientRect();
         }
       }
-    );
+      const shown = shownHeight();
+      if (now >= reflowUntil) {
+        readingOffset = threshold > 0 && shown >= threshold ? rect.top - top : null;
+      }
+      const readable = rect.height > 0 && shown >= rect.height * 0.65;
+      if (readable !== visible) {
+        visible = readable;
+        schedule();
+      }
+    }
 
-    startAuto();
+    function checkVisibility() {
+      if (!frame) frame = requestAnimationFrame(updateVisibility);
+    }
+
+    function center(index, behavior) {
+      const card = cards[index];
+      track.scrollTo({
+        left: card.offsetLeft - (track.clientWidth - card.offsetWidth) / 2,
+        behavior
+      });
+    }
+
+    // Keep the requested destination while scrolling past intermediate cards.
+    // After a native swipe or interrupted animation, use the actual settled card.
+    function settle() {
+      clearTimeout(settleTimer);
+      settleTimer = setTimeout(() => {
+        settleTimer = null;
+        const middle = track.scrollLeft + track.clientWidth / 2;
+        const distance = card => Math.abs(card.offsetLeft + card.offsetWidth / 2 - middle);
+        const nearest = cards.reduce((a, b) => distance(a) <= distance(b) ? a : b);
+        const index = cards.indexOf(nearest);
+        if (index !== current) {
+          mark(index, true);
+          resumeAfter = performance.now() + RESUME_DELAY;
+        }
+        schedule();
+      }, 140);
+    }
+
+    function navigate(index, manual = true) {
+      const next = (index + cards.length) % cards.length;
+      const adjacent = Math.abs(next - current) === 1;
+      clearTimeout(rotationTimer);
+      if (manual) resumeAfter = performance.now() + RESUME_DELAY;
+      mark(next, manual);
+      center(next, adjacent && !motion.matches ? "smooth" : "instant");
+      settle();
+    }
+
+    carousel.querySelector(".rc-prev").addEventListener("click", () => navigate(current - 1));
+    carousel.querySelector(".rc-next").addEventListener("click", () => navigate(current + 1));
+    track.addEventListener("keydown", event => {
+      if (event.altKey || event.ctrlKey || event.metaKey) return;
+      const targets = { ArrowLeft: current - 1, ArrowRight: current + 1, Home: 0, End: cards.length - 1 };
+      if (!Object.hasOwn(targets, event.key)) return;
+      event.preventDefault();
+      navigate(targets[event.key]);
+    });
+    track.addEventListener("scroll", settle, { passive: true });
+
+    pause.addEventListener("click", () => {
+      paused = !paused;
+      resumedHere = !paused;
+      pause.setAttribute("aria-pressed", String(paused));
+      pause.setAttribute("aria-label", paused ? "Resume automatic rotation" : "Pause automatic rotation");
+      pause.querySelector("i").className = paused ? "fas fa-play" : "fas fa-pause";
+      if (!paused) {
+        // An explicit Resume takes precedence over hovering on this button.
+        hovered = false;
+        resumeAfter = 0;
+      }
+      schedule();
+    });
+    pause.addEventListener("blur", () => { resumedHere = false; });
+    pause.addEventListener("pointerleave", event => {
+      if (event.pointerType === "mouse" && carousel.contains(event.relatedTarget)) {
+        hovered = true;
+        schedule();
+      }
+    });
+
+    carousel.addEventListener("pointerenter", event => {
+      if (event.pointerType !== "mouse") return;
+      hovered = true;
+      schedule();
+    });
+    carousel.addEventListener("pointerleave", event => {
+      if (event.pointerType !== "mouse") return;
+      hovered = false;
+      schedule();
+    });
+    carousel.addEventListener("focusin", schedule);
+    carousel.addEventListener("focusout", () => queueMicrotask(schedule));
+    track.addEventListener("touchstart", () => {
+      touching = true;
+      schedule();
+    }, { passive: true });
+    function release(event) {
+      touching = event.touches.length > 0;
+      resumeAfter = performance.now() + RESUME_DELAY;
+      schedule();
+    }
+    track.addEventListener("touchend", release, { passive: true });
+    track.addEventListener("touchcancel", release, { passive: true });
+
+    function realign() {
+      center(current, "instant");
+      updateVisibility();
+    }
+    function cancelReflow() { reflowUntil = 0; }
+    for (const event of ["wheel", "touchstart", "pointerdown", "keydown"]) {
+      window.addEventListener(event, cancelReflow, { passive: true });
+    }
+    window.addEventListener("scroll", checkVisibility, { passive: true });
+    window.addEventListener("resize", realign);
+    window.addEventListener("pageshow", realign);
+    if ("ResizeObserver" in window) {
+      const resize = new ResizeObserver(realign);
+      resize.observe(track);
+      resize.observe(document.body);
+    }
+    const menuState = new MutationObserver(schedule);
+    menuState.observe(document.body, { attributes: true, attributeFilter: ["class"] });
+    document.addEventListener("visibilitychange", schedule);
+    motion.addEventListener("change", schedule);
+
+    mark(0, false);
+    controls.hidden = false;
+    updateVisibility();
   }
 
   function initCleanFlowCheckup() {
