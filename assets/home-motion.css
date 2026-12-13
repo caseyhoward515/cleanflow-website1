@@ -94,8 +94,32 @@
 }
 #benefits .benefit-card:hover .benefit-icon { transform: none; }
 #benefits .benefit-card:hover { transform: none; }
+/* Keep the point of contact under the mouse through a long click. */
+#main-content :is(.btn, .gc-option, .gc-secondary-btn):hover,
+#header .phone-btn:hover, .back-to-top:hover { transform: none; }
+#services-overview .service-btn:hover { color: var(--primary-dark); gap: 10px; }
 #services-overview .service-card:hover,
 #services-overview .service-card:hover img { transform: none; }
+
+/* Preserve the complete copy as type increases, including during expansion. */
+#signs .sign-content, #calendar .season-card, #gcInvite, .process { overflow-wrap: anywhere; }
+#gcInvite .gc-invite-copy > * { max-width: 100%; }
+#gcInvite .gc-mini-step > div { min-width: 0; }
+.process { grid-template-columns: repeat(auto-fit, minmax(min(100%, 15.625rem), 1fr)); }
+#calculator .cleaning-roof-fieldset { container-type: inline-size; }
+#calculator .cleaning-roof-tile { min-width: 0; overflow-wrap: anywhere; }
+@container (max-width: 18rem) {
+    #calculator .cleaning-roof-options { grid-template-columns: 1fr; }
+}
+#signs .sign-card:hover { transform: none; }
+#signs .sign-content {
+    display: grid;
+    grid-template-rows: 0fr;
+    max-height: none;
+    transition: grid-template-rows .32s ease, visibility 0s .32s;
+}
+#signs .sign-content > p { margin: 0; min-height: 0; overflow: hidden; }
+#signs .sign-card.active .sign-content { grid-template-rows: 1fr; transition-delay: 0s; }
 
 @media (prefers-reduced-motion: no-preference) {
     /* Share the pattern's crop. Keep the moving water behind the words. */
@@ -128,15 +152,82 @@
     }
     #hero.cf-arrive .hero-drainage-link { animation: cf-halo 660ms 820ms ease-out; }
     #hero.cf-arrive .hero-drainage-arrow { animation: cf-nudge 580ms 820ms ease-out; }
-    /* Keep the Checkup button and service links in their final hit boxes
-       throughout the entrance, even for a tap right against an edge. */
-    .gc-invite-copy.cf-arrive > :is(.gc-kicker, h2, p),
-    .service-card.cf-arrive :is(.service-image, h3, p),
-    .cf-arrive:is(.gc-mini-step, .step, .home-field-photo-note),
-    #quoteForm.cf-arrive h2, #cleaningCalculatorTitle.cf-arrive {
-        animation: cf-lift 490ms var(--cf-delay, 0ms) cubic-bezier(.18,.76,.26,1) backwards;
+    /* The frame and tap targets stay fixed. Only the surface, photograph
+       and heading travel. Each starts in its prepared position offscreen. */
+    #main-content { --cf-ease: cubic-bezier(.28,.08,.23,1); }
+    #services-overview .service-card {
+        position: relative;
+        isolation: isolate;
+        min-width: 0;
+        overflow-wrap: anywhere;
+        background: transparent;
+        box-shadow: none;
+        overflow: visible;
     }
-    #quoteForm.cf-arrive::after {
+    #services-overview .service-card::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        border-radius: inherit;
+        background: white;
+        box-shadow: 0 10px 30px rgb(0 0 0 / 5%);
+        transform-origin: bottom;
+        pointer-events: none;
+        transition: box-shadow .28s ease;
+    }
+    #services-overview .service-image { border-radius: 10px 10px 0 0; }
+    #services-overview .service-card.cf-wait::before { scale: 1 .94; }
+    .service-card.cf-wait .service-image { translate: 0 28px; }
+    .service-card.cf-wait .service-image img { scale: 1.13; opacity: .65; }
+    #services-overview .service-card.cf-arrive::before {
+        transition: scale 820ms var(--cf-ease) var(--cf-delay, 0ms), box-shadow .28s ease;
+    }
+    .service-card.cf-arrive .service-image img {
+        transition: scale 1100ms var(--cf-ease) var(--cf-delay, 0ms),
+                    opacity 780ms var(--cf-ease) var(--cf-delay, 0ms), transform .5s ease;
+    }
+    .service-content h3.cf-wait { translate: 0 12px; opacity: .7; }
+    #services-overview .service-btn { position: relative; max-width: 100%; }
+    #services-overview .service-btn.cf-arrive::after {
+        content: "";
+        position: absolute;
+        inset: auto 0 -4px;
+        height: 3px;
+        border-radius: 3px;
+        background: var(--accent);
+        pointer-events: none;
+        transform-origin: left;
+        animation: cf-guide 1150ms var(--cf-delay, 0ms) var(--cf-ease) both;
+    }
+    .service-btn.cf-arrive i { animation: cf-point 760ms calc(var(--cf-delay, 0ms) + 340ms) ease-in-out; }
+
+    .cf-wait:is(.step, .benefit-card, .home-field-photo, .home-field-photo-note, .gc-mini-step) {
+        translate: 0 24px;
+        opacity: .86;
+        transition: none;
+    }
+    /* Checkup tiles can be just 9px apart when scrolling back up. */
+    #gcInvite .gc-mini-step.cf-wait { translate: 0 8px; }
+    .gc-mini-step.cf-wait span { scale: .75; }
+    .gc-mini-step.cf-arrive span { transition: scale 730ms var(--cf-ease) var(--cf-delay, 0ms); }
+    .cf-wait:is(.gc-invite-copy h2, #services-overview h2, #quoteFormTitle) {
+        translate: 0 14px;
+        opacity: .74;
+    }
+    .cf-arrive:is(.step, .benefit-card, .home-field-photo, .home-field-photo-note, .gc-mini-step),
+    .service-card.cf-arrive .service-image, .service-content h3.cf-arrive,
+    .cf-arrive:is(.gc-invite-copy h2, #services-overview h2, #quoteFormTitle) {
+        transition: translate 820ms var(--cf-ease) var(--cf-delay, 0ms),
+                    opacity 720ms var(--cf-ease) var(--cf-delay, 0ms),
+                    transform .28s ease, box-shadow .28s ease;
+    }
+    .sign-card.cf-wait .sign-toggle i { scale: .74; translate: 0 10px; }
+    .sign-card.cf-arrive .sign-toggle i {
+        transition: scale 680ms var(--cf-ease) var(--cf-delay, 0ms),
+                    translate 680ms var(--cf-ease) var(--cf-delay, 0ms);
+    }
+    #quoteForm:has(#quoteFormTitle.cf-arrive)::after {
         content: "";
         position: absolute;
         inset: 0;
@@ -144,13 +235,12 @@
         pointer-events: none;
         box-shadow: 0 15px 32px rgb(6 39 70 / 18%);
         opacity: 0;
-        animation: cf-depth 820ms ease-out;
+        animation: cf-depth 1100ms ease-out;
     }
-    #quoteForm .form-submit .cf-arrive, #gcStartBtn.cf-arrive {
-        animation: cf-halo 800ms 120ms ease-out;
+    #quoteForm .form-submit .cf-arrive, #gcStartBtn.cf-arrive, #contact .btn.cf-arrive {
+        animation: cf-halo 1050ms var(--cf-delay, 100ms) ease-in-out;
     }
-    .home-field-photo.cf-arrive { animation: cf-lift 620ms ease-out; }
-    .home-field-photo-note.cf-arrive i { animation: cf-nudge 520ms 210ms ease-out; }
+    .home-field-photo-note.cf-arrive i { animation: cf-nudge 680ms 260ms ease-out; }
     /* Only the photograph follows the scroll. No text or controls are pinned. */
     @supports (animation-timeline: view()) and (animation-range: entry 0% entry 100%) {
         .home-field-photo img {
@@ -159,7 +249,6 @@
             animation-range: entry 0% entry 90%;
         }
     }
-    .cf-arrive:is(.benefits-grid, .signs-grid) { animation: cf-soften 370ms ease-out; }
     .cf-arrive .cf-flow-route {
         stroke-dasharray: 1;
         animation: cf-trace 1300ms 60ms cubic-bezier(.38,.08,.45,.92) backwards;
@@ -177,7 +266,9 @@
         stroke-dasharray: 1;
         animation: cf-trace 850ms 170ms ease-in-out backwards;
     }
-    .cleaning-calculator-card.cf-arrive { animation: cf-soften 400ms 90ms ease-out backwards; }
+    .cleaning-calculator-card.cf-arrive {
+        animation: cf-focus 1100ms var(--cf-delay, 0ms) ease-in-out;
+    }
     /* Show the real price immediately. Never animate numbers or change focus. */
     #cleaningResult:not([hidden]) #cleaningPrice, #refinedResult:not([hidden]) #refinedPrice {
         animation: cf-price 850ms ease-out;
@@ -191,12 +282,15 @@
     }
     #services-overview .service-card:hover {
         transform: perspective(960px) rotateX(var(--cf-x, 0deg)) rotateY(var(--cf-y, 0deg));
+    }
+    #services-overview .service-card:hover::before {
         box-shadow: 0 18px 34px rgb(6 38 64 / 18%);
     }
     #services-overview .service-card:hover img { transform: scale(1.035); }
     #benefits .benefit-card:hover { transform: translateY(-4px); }
 }
 @media (prefers-reduced-motion: reduce) {
+    #signs .sign-content { transition: none; }
     .step:hover, .sign-card:hover, #main-content .btn:hover, .gc-option:hover { transform: none; }
     #main-content .btn::before { transition: none; }
 }
@@ -215,11 +309,15 @@
     45% { box-shadow: 0 0 0 7px rgb(255 187 63 / 23%), 0 8px 24px rgb(255 179 48 / 26%); }
 }
 @keyframes cf-nudge { 45% { translate: 3px 0; } }
-@keyframes cf-lift {
-    from { translate: 0 18px; opacity: .46; }
-    to { translate: 0 0; opacity: 1; }
+@keyframes cf-guide {
+    0% { transform: scaleX(0); opacity: 0; }
+    48%, 65% { transform: scaleX(1); opacity: .95; }
+    100% { transform: scaleX(1); opacity: 0; }
 }
-@keyframes cf-soften { from { opacity: .68; } }
+@keyframes cf-point { 50% { translate: 7px 0; } }
+@keyframes cf-focus {
+    50% { box-shadow: 0 0 0 3px rgb(246 176 58 / 65%), 0 14px 36px rgb(4 19 35 / 27%); }
+}
 @keyframes cf-depth { 50% { opacity: 1; } }
 @keyframes cf-photo { from { transform: scale(1.04); } to { transform: scale(1); } }
 @keyframes cf-trace { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
