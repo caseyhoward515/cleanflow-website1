@@ -134,6 +134,33 @@
     status.textContent = message;
   }
 
+  // A fold or rotation can move the form by several screens during a slow
+  // upload. Keep visible feedback in reach until the visitor moves elsewhere.
+  function followSendingButton(button) {
+    const above = () => document.getElementById("header")?.getBoundingClientRect().bottom || 0;
+    const initial = button.getBoundingClientRect();
+    if (initial.bottom <= above() || initial.top >= innerHeight) return;
+    const watching = new AbortController();
+    const { signal } = watching;
+    const stop = () => watching.abort();
+    for (const type of ["wheel", "pointerdown", "touchstart", "keydown", "focusin"]) {
+      window.addEventListener(type, stop, { signal, passive: true });
+    }
+    let lastWidth = innerWidth;
+    window.addEventListener("resize", () => {
+      if (lastWidth === innerWidth) return;
+      lastWidth = innerWidth;
+      requestAnimationFrame(() => {
+        if (signal.aborted) return;
+        const rect = button.getBoundingClientRect();
+        if (rect.top < above() || rect.bottom > innerHeight) {
+          button.scrollIntoView({ behavior: "instant", block: "center" });
+        }
+      });
+    }, { signal });
+    return stop;
+  }
+
   // Preserve each button's footprint and any controls disabled by the form itself.
   function lock(form, details, status) {
     const button = form.querySelector('button[type="submit"]');
@@ -151,8 +178,10 @@
     );
     controls.forEach(control => { control.disabled = true; });
     showStatus(status, preview ? "Preview only. No request will be sent." : "Sending your request…");
+    const stopFollowing = followSendingButton(button);
 
     return () => {
+      stopFollowing?.();
       controls.forEach(control => { control.disabled = false; });
       button.replaceChildren(...label);
       button.removeAttribute("aria-busy");
