@@ -1,0 +1,232 @@
+/* Only the home page loads this sheet. All content is visible at rest. */
+#drainage-overview {
+    padding-block: clamp(38px, 5vw, 76px);
+    /* The original section supplies an inline background shorthand. */
+    background-image: radial-gradient(ellipse at 75% 50%, #e6f2fb, transparent 55%) !important;
+}
+#drainage-overview > .container {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, .82fr);
+    grid-template-areas: "copy scene" "symptoms scene" "actions scene";
+    align-items: center;
+    gap: 22px clamp(20px, 4vw, 64px);
+}
+#drainage-overview .section-header { grid-area: copy; text-align: left; }
+#drainage-overview .section-header h2 {
+    font-size: clamp(1.55rem, 2.8vw, 2.25rem);
+    line-height: 1.2;
+    text-wrap: balance;
+    margin-bottom: 16px;
+}
+#drainage-overview .section-header h2::after { left: 0; transform: none; }
+#drainage-overview .section-header p { margin: 0; text-wrap: pretty; }
+.cf-drain-scene {
+    grid-area: scene;
+    display: block;
+    width: min(100%, 520px);
+    justify-self: center;
+    pointer-events: none;
+}
+.cf-drain-scene svg { display: block; width: 100%; height: auto; overflow: visible; }
+#drainage-overview .drainage-symptoms {
+    grid-area: symptoms;
+    display: grid;
+    justify-content: start;
+    gap: 10px;
+    margin: 0;
+}
+#drainage-overview .drainage-symptoms li {
+    padding: 9px 16px;
+    border-radius: 14px;
+}
+#drainage-overview .drainage-symptoms i { width: 1.25rem; text-align: center; }
+#drainage-overview .cta-buttons {
+    grid-area: actions;
+    justify-content: start;
+    gap: 12px;
+}
+#drainage-overview .cta-buttons .btn {
+    max-width: 100%;
+    padding: 14px 18px;
+    font-size: .875rem;
+    letter-spacing: .2px;
+    text-wrap: balance;
+}
+@media (max-width: 1099px) {
+    #drainage-overview > .container {
+        max-width: 900px;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+        grid-template-areas: "copy copy" "scene symptoms" "actions actions";
+        gap: 16px;
+    }
+    #drainage-overview .section-header { text-align: center; }
+    #drainage-overview .section-header h2::after { left: 50%; transform: translateX(-50%); }
+    #drainage-overview .section-header p { margin: 0 auto; }
+    #drainage-overview .cta-buttons { justify-content: center; }
+}
+@media (max-width: 599px) {
+    #drainage-overview > .container {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas: "copy" "scene" "symptoms" "actions";
+    }
+    #drainage-overview .section-header p { font-size: 1rem; line-height: 1.55; }
+    #drainage-overview .section-header h2 { margin-bottom: 12px; }
+    .cf-drain-scene { width: clamp(196px, 57vw, 260px); }
+    #drainage-overview .drainage-symptoms {
+        margin: 0 auto;
+        justify-content: stretch;
+        gap: 6px;
+    }
+    #drainage-overview .drainage-symptoms li { font-size: .9rem; padding: 7px 11px; }
+    #drainage-overview .cta-buttons { gap: 9px; }
+    #drainage-overview .cta-buttons .btn { width: min(100%, 355px); padding-inline: 10px; }
+}
+
+/* Exact overlay of the existing gold gutter on calculator-roofline.svg. */
+.cf-roof-trace {
+    position: absolute;
+    inset-inline-end: 0;
+    top: 5%;
+    width: clamp(105px, 27%, 184px);
+    height: 90%;
+    opacity: 0;
+    pointer-events: none;
+}
+#benefits .benefit-card:hover .benefit-icon { transform: none; }
+#benefits .benefit-card:hover { transform: none; }
+#services-overview .service-card:hover,
+#services-overview .service-card:hover img { transform: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+    /* Share the pattern's crop. Keep the moving water behind the words. */
+    #hero.cf-arrive .cf-gutter-light {
+        display: block;
+        container-type: size;
+        position: absolute;
+        inset: 0 0 calc(0px - var(--quote-edge));
+        z-index: -1;
+        pointer-events: none;
+    }
+    .cf-gutter-light svg { display: block; width: 100%; height: 100%; }
+    .cf-gutter-light path { opacity: 0; }
+    .cf-gutter-light path:not(.cf-drop) {
+        stroke: #b8edff;
+        stroke-width: 3;
+        stroke-dasharray: .25 1;
+        animation: cf-glimmer 960ms 80ms ease-in-out;
+    }
+    .cf-gutter-light .cf-drop { fill: #b8edff; animation: cf-fall 430ms 835ms ease-in; }
+    /* Choose a downspout that's inside the cropped background drawing. */
+    .cf-gutter-light :is(.cf-wide-run, .cf-mid-run) { display: none; }
+    @container (min-aspect-ratio: 1/1) {
+        .cf-gutter-light .cf-narrow-run { display: none; }
+        .cf-gutter-light .cf-mid-run { display: inline; }
+    }
+    @container (min-aspect-ratio: 8/5) {
+        .cf-gutter-light .cf-mid-run { display: none; }
+        .cf-gutter-light .cf-wide-run { display: inline; }
+    }
+    #hero.cf-arrive .hero-drainage-link { animation: cf-halo 660ms 820ms ease-out; }
+    #hero.cf-arrive .hero-drainage-arrow { animation: cf-nudge 580ms 820ms ease-out; }
+    /* Keep the Checkup button and service links in their final hit boxes
+       throughout the entrance, even for a tap right against an edge. */
+    .gc-invite-copy.cf-arrive > :is(.gc-kicker, h2, p),
+    .service-card.cf-arrive :is(.service-image, h3, p),
+    .cf-arrive:is(.gc-mini-step, .step, .home-field-photo-note),
+    #quoteForm.cf-arrive h2, #cleaningCalculatorTitle.cf-arrive {
+        animation: cf-lift 490ms var(--cf-delay, 0ms) cubic-bezier(.18,.76,.26,1) backwards;
+    }
+    #quoteForm.cf-arrive::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        pointer-events: none;
+        box-shadow: 0 15px 32px rgb(6 39 70 / 18%);
+        opacity: 0;
+        animation: cf-depth 820ms ease-out;
+    }
+    #quoteForm .form-submit .cf-arrive, #gcStartBtn.cf-arrive {
+        animation: cf-halo 800ms 120ms ease-out;
+    }
+    .home-field-photo.cf-arrive { animation: cf-lift 620ms ease-out; }
+    .home-field-photo-note.cf-arrive i { animation: cf-nudge 520ms 210ms ease-out; }
+    /* Only the photograph follows the scroll. No text or controls are pinned. */
+    @supports (animation-timeline: view()) and (animation-range: entry 0% entry 100%) {
+        .home-field-photo img {
+            animation: cf-photo linear both;
+            animation-timeline: view();
+            animation-range: entry 0% entry 90%;
+        }
+    }
+    .cf-arrive:is(.benefits-grid, .signs-grid) { animation: cf-soften 370ms ease-out; }
+    .cf-arrive .cf-flow-route {
+        stroke-dasharray: 1;
+        animation: cf-trace 1300ms 60ms cubic-bezier(.38,.08,.45,.92) backwards;
+    }
+    .cf-arrive .cf-flow-tip {
+        stroke-dasharray: .065 1;
+        animation: cf-current 1300ms 60ms cubic-bezier(.38,.08,.45,.92);
+    }
+    .cf-arrive .cf-outlet-water {
+        transform-origin: 340px 242px;
+        animation: cf-outlet 400ms 1300ms ease-out backwards;
+    }
+    #cleaningCalculatorTitle.cf-arrive .cf-roof-trace { animation: cf-light 1300ms ease-out; }
+    #cleaningCalculatorTitle.cf-arrive .cf-gold-stroke {
+        stroke-dasharray: 1;
+        animation: cf-trace 850ms 170ms ease-in-out backwards;
+    }
+    .cleaning-calculator-card.cf-arrive { animation: cf-soften 400ms 90ms ease-out backwards; }
+    /* Show the real price immediately. Never animate numbers or change focus. */
+    #cleaningResult:not([hidden]) #cleaningPrice, #refinedResult:not([hidden]) #refinedPrice {
+        animation: cf-price 850ms ease-out;
+    }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    #services-overview .service-card {
+        /* Pivot at the link row to keep it still during a press. */
+        transform-origin: 50% calc(100% - 54px);
+        transition: transform .18s ease-out, box-shadow .28s ease;
+    }
+    #services-overview .service-card:hover {
+        transform: perspective(960px) rotateX(var(--cf-x, 0deg)) rotateY(var(--cf-y, 0deg));
+        box-shadow: 0 18px 34px rgb(6 38 64 / 18%);
+    }
+    #services-overview .service-card:hover img { transform: scale(1.035); }
+    #benefits .benefit-card:hover { transform: translateY(-4px); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .step:hover, .sign-card:hover, #main-content .btn:hover, .gc-option:hover { transform: none; }
+    #main-content .btn::before { transition: none; }
+}
+
+@keyframes cf-glimmer {
+    from { stroke-dashoffset: .25; opacity: 0; }
+    28%, 72% { opacity: .55; }
+    to { stroke-dashoffset: -1; opacity: 0; }
+}
+@keyframes cf-fall {
+    from { transform: translateY(-12px); }
+    40% { opacity: .67; }
+    to { transform: translateY(43px); opacity: 0; }
+}
+@keyframes cf-halo {
+    45% { box-shadow: 0 0 0 7px rgb(255 187 63 / 23%), 0 8px 24px rgb(255 179 48 / 26%); }
+}
+@keyframes cf-nudge { 45% { translate: 3px 0; } }
+@keyframes cf-lift {
+    from { translate: 0 18px; opacity: .46; }
+    to { translate: 0 0; opacity: 1; }
+}
+@keyframes cf-soften { from { opacity: .68; } }
+@keyframes cf-depth { 50% { opacity: 1; } }
+@keyframes cf-photo { from { transform: scale(1.04); } to { transform: scale(1); } }
+@keyframes cf-trace { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes cf-current {
+    from { stroke-dashoffset: .065; opacity: 1; }
+    to { stroke-dashoffset: -.935; opacity: 1; }
+}
+@keyframes cf-outlet { from { transform: scale(.4); opacity: 0; } 68% { transform: scale(1.07); } }
+@keyframes cf-light { 0%, 75% { opacity: 1; } }
+@keyframes cf-price { 35% { text-shadow: 0 0 12px rgb(245 167 28 / 55%); } }

@@ -168,6 +168,7 @@
   ]
 }
 </script>
+    <link rel="stylesheet" href="/assets/home-motion.css?v=66">
 </head>
 <body>
 
@@ -292,8 +293,18 @@
     </div>
 </div>
 
-<main id="main-content" class="page">
+<main id="main-content" class="page" data-home-motion>
     <section id="hero">
+        <div class="cf-gutter-light" aria-hidden="true" hidden>
+            <svg viewBox="0 0 1200 600" preserveAspectRatio="xMidYMid slice" fill="none" stroke-linecap="round" focusable="false">
+                <path class="cf-wide-run" pathLength="1" d="M1190 446H980Q968 446 968 458V517"/>
+                <path class="cf-mid-run" pathLength="1" d="M275 452H360Q372 452 372 464V512"/>
+                <path class="cf-narrow-run" pathLength="1" d="M568 446H688Q700 446 700 458V512"/>
+                <path class="cf-wide-run cf-drop" d="M968 506q-11 14 0 17q11-3 0-17Z"/>
+                <path class="cf-mid-run cf-drop" d="M372 506q-11 14 0 17q11-3 0-17Z"/>
+                <path class="cf-narrow-run cf-drop" d="M700 506q-11 14 0 17q11-3 0-17Z"/>
+            </svg>
+        </div>
         <div class="container">
             <div class="hero-content" data-aos="fade-up">
                 <a
@@ -1399,6 +1410,128 @@ For all your gutter needs, go with CleanFlow!</blockquote>
                 </p>
             </div>
 
+            <div class="cf-drain-scene" aria-hidden="true" hidden>
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 490 320" aria-hidden="true" focusable="false" fill="none" stroke-linejoin="round" stroke-linecap="round">
+                  <defs>
+                    <linearGradient id="cf-drain-grass" x1=".3" y1="0" x2=".56" y2="1">
+                      <stop stop-color="#aaca82"/><stop offset="1" stop-color="#629858"/>
+                    </linearGradient>
+                    <linearGradient id="cf-drain-soil" x2=".14" y2="1">
+                      <stop stop-color="#c59769"/><stop offset="1" stop-color="#996846"/>
+                    </linearGradient>
+                    <linearGradient id="cf-drain-roof" x2=".2" y2="1">
+                      <stop stop-color="#47739b"/><stop offset="1" stop-color="#173458"/>
+                    </linearGradient>
+                    <linearGradient id="cf-drain-glass" x2=".24" y2="1">
+                      <stop stop-color="#326586"/><stop offset="1" stop-color="#94c5d9"/>
+                    </linearGradient>
+                    <linearGradient id="cf-drain-leaf" x2=".64" y2=".73">
+                      <stop stop-color="#a7c962"/><stop offset=".56" stop-color="#629946"/><stop offset="1" stop-color="#31694e"/>
+                    </linearGradient>
+                    <pattern id="cf-drain-shingle" width="25" height="18" patternUnits="userSpaceOnUse">
+                      <path d="M0 0H25M0 9H25M8 0V9m12 0v9" stroke="#102a44" stroke-width="2" opacity=".52"/>
+                      <path d="M0 1H25M0 10H25" stroke="#9ab8d1" opacity=".25"/>
+                    </pattern>
+                    <pattern id="cf-drain-siding" width="12" height="7" patternUnits="userSpaceOnUse">
+                      <path d="M0 0H12" stroke="#345d78" stroke-width="2" opacity=".35"/>
+                      <path d="M0 1H12" stroke="#fff" opacity=".52"/>
+                    </pattern>
+                    <pattern id="cf-drain-grit" width="58" height="30" patternUnits="userSpaceOnUse">
+                      <path d="m3 6 2 .5m24 10 4 1m18 13 1 .2" stroke="#71472e" stroke-width="3"/>
+                      <path d="m20 4 1 .3M49 18l3 .7M9 23l3 .7" stroke="#f6c78f" stroke-width="2"/>
+                    </pattern>
+                    <g id="cf-drain-window">
+                      <path fill="#233f57" opacity=".26" d="M-17-2H18V42H-17Z"/>
+                      <path fill="url(#cf-drain-glass)" stroke="#fffdf4" stroke-width="4" d="M-14 0H14V37H-14Z"/>
+                      <path d="M-14 17H14M0 1V36" stroke="#fffdf4" stroke-width="2"/>
+                      <path d="m-10 10 6-6m-6 11L0 5m4 22 6-6" stroke="#e4fdff" opacity=".34" stroke-width="2"/>
+                      <path d="M-18 39H18" stroke="#b9cbd4" stroke-width="3"/>
+                      <path d="M-18 37H18" stroke="#fffdf4" stroke-width="3"/>
+                    </g>
+                    <g id="cf-drain-shrub">
+                      <ellipse cy="1" rx="20" ry="5" fill="#203e35" opacity=".3"/>
+                      <path fill="url(#cf-drain-leaf)" d="M-16-3q-3-7 3-12-1-6 6-6 6-7 13-1 8 1 7 9 9 10-1 14-16 5-28-4"/>
+                      <path stroke="#efeea0" opacity=".42" stroke-width="2.6" d="m-10-15 2-2m4-2 1-1m3 6 3-1"/>
+                    </g>
+                    <path id="cf-drain-pipe" pathLength="1" d="M37 72l135 36q9 2 9 8v3q0 3-4 6t-4 7v82q0 11 10 13l144 39q13 3 13-9v-15"/>
+                    <filter id="cf-drain-shadow" x="-20%" y="-30%" width="140%" height="160%">
+                      <feGaussianBlur stdDeviation="6"/>
+                    </filter>
+                  </defs>
+                  <path d="m20 215 337 91 112-51-333-88Z" fill="#0c243d" opacity=".28" filter="url(#cf-drain-shadow)"/>
+                  <path d="M15 164l345 92v47L15 211Z" fill="url(#cf-drain-soil)"/>
+                  <path d="M360 256l117-57v47l-117 57Z" fill="#795238"/>
+                  <path d="M15 164l345 92 117-57v47l-117 57L15 211Z" fill="url(#cf-drain-grit)" opacity=".55"/>
+                  <path d="M15 203l345 92 117-57v8l-117 57L15 211Z" fill="#543724" opacity=".36"/>
+                  <path d="M15 164l345 92 117-57v9l-117 57-345-92Z" fill="#46773f"/>
+                  <path d="M15 164l117-57 345 92-117 57Z" fill="url(#cf-drain-grass)"/>
+                  <path d="M15 164l345 92 117-57" stroke="#a4ca6e" stroke-width="2"/>
+                  <path d="m184 205 95-58 43 14-102 54Z" fill="#1f533f" opacity=".25"/>
+                  <path d="m45 166 128 34 107-51q23 5 19 14l-95 48-104-25Z" fill="#655535"/>
+                  <path d="m239 192 60-29 98 26-60 29Z" fill="#578b48" opacity=".26"/>
+                  <path d="m250 221 110-53 28 7-110 53ZM322 240l110-53 20 5-110 53Z" fill="#b0d083" opacity=".38"/>
+
+                  <!-- Siding, foundation and eaves -->
+                  <g transform="matrix(1 .26667 0 1 42 74)">
+                    <path d="M0 0H136V86H0Z" fill="#e7edf0"/>
+                    <path d="M0 0H136V86H0Z" fill="url(#cf-drain-siding)"/>
+                    <path d="M0 77H136V86H0Z" fill="#8a9daa"/>
+                    <path d="M0 0H136V16H0Z" fill="#112c4a" opacity=".16"/>
+                    <path d="M2 0V77M134 0V77" stroke="#fff" stroke-width="4"/>
+                    <use href="#cf-drain-window" x="36" y="23"/>
+                    <use href="#cf-drain-window" x="94" y="23"/>
+                  </g>
+                  <g transform="matrix(1 -.49 0 1 178 110)">
+                    <path d="M0 0l51-32 51 32v86H0Z" fill="#aac0cd"/>
+                    <path d="M0 0l51-32 51 32v86H0Z" fill="url(#cf-drain-siding)"/>
+                    <path d="M0 77H102V86H0Z" fill="#617d94"/>
+                    <path d="M0 0l51-32 51 32v10L51-22 0 11Z" fill="#122e4f" opacity=".24"/>
+                    <path d="M2 7V77M100 0V77" stroke="#cbd6d9" stroke-width="4"/>
+                    <circle cx="51" cy="-3" r="8" fill="#47627e" stroke="#faf8e9" stroke-width="3"/>
+                    <path d="M47-5h8M47-1h8" stroke="#bed2dc" stroke-width="1.6"/>
+                    <use href="#cf-drain-window" x="51" y="23"/>
+                  </g>
+                  <path d="M30 70v7l152 41L236 57 287 65v-6L232 47l-54 57Z" fill="#29486a"/>
+                  <g transform="matrix(1 .26667 -.78 .83 82 10)">
+                    <path d="M0 0H152V72H0Z" fill="url(#cf-drain-roof)"/>
+                    <path d="M0 0H152V72H0Z" fill="url(#cf-drain-shingle)"/>
+                    <path d="M0 0H152" stroke="#244567" stroke-width="4"/>
+                    <path d="M0 0H152" stroke="#7799b3" stroke-width="1.7"/>
+                  </g>
+                  <path d="M178 110l56-60 54 8v7l-52-8-54 60Z" fill="#c9d9e2"/>
+                  <path d="M177 109l56-60 56 9" stroke="#183555" stroke-width="4"/>
+                  <path d="M178 112l57-60 54 9" stroke="#fffdf2" stroke-width="3"/>
+                  <path d="M31 71l147 39v8L31 78Z" fill="#f5f9f7"/>
+                  <path d="M31 71l147 39" stroke="#667c91" stroke-width="4"/>
+                  <!-- Plantings -->
+                  <use href="#cf-drain-shrub" transform="translate(260 164) scale(.83 1.15)"/>
+                  <use href="#cf-drain-shrub" transform="translate(279 161) scale(.82)"/>
+                  <use href="#cf-drain-shrub" transform="translate(238 178) scale(.9)"/>
+                  <use href="#cf-drain-shrub" transform="translate(209 194) scale(1.15)"/>
+                  <use href="#cf-drain-shrub" transform="translate(228 189) scale(.72)"/>
+                  <use href="#cf-drain-shrub" transform="translate(57 164) scale(.77)"/>
+                  <use href="#cf-drain-shrub" transform="translate(79 170) scale(.94)"/>
+                  <use href="#cf-drain-shrub" transform="translate(99 175) scale(.68)"/>
+                  <path d="M301 166l-3-6m4 6 2-4m-1 31-1-4m2 4 2-3m-47 15-2-4m4 3 2-3m66-19-3-5m5 4 1-4m65 9-1-5m3 5 3-4m24 15-2-5m5 5 2-3m-69 37 1-5m1 5 3-4" stroke="#3d7445" stroke-width="2"/>
+                  <path d="M221 196l2-7m0 4 5-4m-9 6-2-4m37-17 2-7m2 6 4-3m-8 2-3-4m-165 6-2-5m5 7 1-5m1 5 4-3" stroke="#42824b" stroke-width="2"/>
+                  <path d="M223 189h.1m-6 2h.1m11-2h.1M256 166h.1m5 3h.1m-10-1h.1M84 168h.1m5 2h.1m5 2h.1" stroke="#ffca57" stroke-width="4"/>
+                  <!-- Solid drain and outlet -->
+                  <ellipse cx="340" cy="243" rx="25" ry="6.5" fill="#25423e" opacity=".4"/>
+                  <use href="#cf-drain-pipe" stroke="#152f49" stroke-width="15" opacity=".43" transform="translate(1 2)"/>
+                  <use href="#cf-drain-pipe" stroke="#44637c" stroke-width="14"/>
+                  <use href="#cf-drain-pipe" stroke="#eff9fc" stroke-width="11"/>
+                  <path d="M166 143h14m-14 35h14m-14 14h14m23 33-4 15m115 16-4 15" stroke="#829fb1" stroke-width="3.5"/>
+                  <use href="#cf-drain-pipe" stroke="#297da1" stroke-width="5"/>
+                  <ellipse cx="340" cy="240" rx="17" ry="5.2" fill="#1d5558" stroke="#afd770" stroke-width="2"/>
+                  <path class="cf-outlet-water" d="M340 242q-12-16-25-3m25 3q20-20 30-7m-29 7q13-10 20 0" stroke="#89dcff" stroke-width="3"/>
+                  <path d="M310 239q-3 2 9 2M365 237q10 1 10-2m-16 9q6 1 6-1" stroke="#92e2f8" stroke-width="1.6"/>
+                  <path d="M326 227v4a14 4 0 0 0 28 0v-4Z" fill="#215953"/>
+                  <ellipse cx="340" cy="227" rx="14" ry="4" fill="#7cc359" stroke="#cdf497" stroke-width="1.5"/>
+                  <use class="cf-flow-route" href="#cf-drain-pipe" stroke="#9aeaff" stroke-width="4"/>
+                  <use class="cf-flow-tip" href="#cf-drain-pipe" stroke="white" stroke-width="6" opacity="0"/>
+                </svg>
+            </div>
+
             <ul class="drainage-symptoms">
                 <li>
                     <i class="fas fa-arrow-up" aria-hidden="true"></i>
@@ -1432,7 +1565,11 @@ For all your gutter needs, go with CleanFlow!</blockquote>
     </section>
 
     <section id="calculator" class="cleaning-calculator cleaning-calculator-home" aria-labelledby="cleaningCalculatorTitle">
-      <h2 id="cleaningCalculatorTitle">What would it cost to clean my gutters?</h2>
+      <h2 id="cleaningCalculatorTitle">What would it cost to clean my gutters?<svg class="cf-roof-trace" aria-hidden="true" focusable="false" width="0" height="0" viewBox="0 0 218 102" preserveAspectRatio="xMaxYMid meet">
+          <defs><path id="cf-gold-line" d="m9 52 109 11v10l-6 4v14" pathLength="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/></defs>
+          <use href="#cf-gold-line" stroke="#5c7d9a" stroke-width="3.4"/>
+          <use class="cf-gold-stroke" href="#cf-gold-line" stroke="#ffcd66" stroke-width="4"/>
+      </svg></h2>
       <div class="cleaning-calculator-card">
         <p id="cleaningEstimateFallback"><a href="tel:9374780689">Call</a> or <a href="sms:9374780689">text 937-478-0689</a> for your free estimate.</p>
       </div>
@@ -2183,7 +2320,8 @@ For all your gutter needs, go with CleanFlow!</blockquote>
 </button>
 
 
-<script src="script.js?v=63" defer></script>
+<script src="script.js?v=66" defer></script>
 <script src="/cleaning-calculator.js?v=63" defer></script>
+<script src="/assets/home-motion.js?v=66" defer></script>
 </body>
 </html>
