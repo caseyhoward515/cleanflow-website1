@@ -270,6 +270,8 @@
   // Supporting sections can fade once. The base HTML is always visible, even
   // before this script loads or when an observer cannot run.
   function initSectionReveals() {
+    // The homepage coordinates its own entrances with shortcut navigation.
+    if (document.querySelector("main[data-home-motion]")) return;
     if (prefersReducedMotion() || !("IntersectionObserver" in window)) return;
     const sections = new IntersectionObserver(entries => {
       for (const { target, isIntersecting } of entries) {
@@ -1173,11 +1175,12 @@
       const neighbor = wrap(origin + Math.sign(position));
       const fade = cards[origin].dataset.service !== cards[neighbor].dataset.service;
       serviceLink.style.opacity = fade && !gesture ? Math.min(1, 4 * Math.abs(distance - .5)) : "";
-      const lift = Math.sin(Math.PI * Math.abs(position));
+      const lift = Math.sin(Math.PI * distance);
+      const sway = Math.sign(position) * lift;
       const radius = width * .896;
-      const orbit = "translateY(" + (-.09 * width * lift) + "px) translateZ(" +
-        (-radius - .10 * width * lift) + "px) rotateX(" + (-2.2 * lift) +
-        "deg) rotateY(" + (-1.8 * lift) + "deg) ";
+      const orbit = "translateY(" + (-Math.min(.09 * width, 46) * lift) + "px) translateZ(" +
+        (-radius - .12 * width * lift) + "px) rotateX(" + (-2.2 * lift) +
+        "deg) rotateY(" + (-1.8 * sway) + "deg) ";
       cards.forEach((card, i) => {
         const step = wrap(i - origin + Math.floor(total / 2)) - Math.floor(total / 2) - position;
         const show = Math.abs(step) < 1.55;
@@ -1187,12 +1190,15 @@
         const radians = angle * Math.PI / 180;
         card.style.transform = step === 0 && !lift ? "none" :
           orbit + "rotateY(" + angle + "deg) translateZ(" + radius + "px)";
-        card.style.setProperty("--dim", Math.min(.58, (1 - Math.cos(radians)) * .64));
-        card.style.setProperty("--shine", lift * .13);
-        card.style.setProperty("--glint", (50 + 100 * Math.sin(radians)) + "%");
+        // The edge catches the light as the face turns. Leave the text clear at rest.
+        const facing = Math.sin(radians);
+        card.style.setProperty("--dim", Math.min(.58, (1 - Math.cos(radians)) * .7));
+        card.style.setProperty("--shine", lift * (.13 + .055 * facing));
+        card.style.setProperty("--glint", (50 + 70 * facing) + "%");
       });
-      shadow.style.transform = "translateX(-50%) scaleX(" + (1 - lift * .14) + ")";
-      shadow.style.opacity = .81 - .28 * lift;
+      shadow.style.transform = "translateX(" + (-50 - 1.6 * sway) + "%) scale(" +
+        (1 - lift * .16) + ", " + (1 - lift * .25) + ")";
+      shadow.style.opacity = .83 - .36 * lift;
       selectCard(distance >= .5 ? neighbor : origin);
     }
 
@@ -1351,7 +1357,8 @@
       let rect = track.getBoundingClientRect();
       const top = Math.max(0, header?.getBoundingClientRect().bottom || 0);
       const room = Math.max(0, innerHeight - top);
-      const threshold = Math.min(rect.height, room) / 2;
+      const availableHeight = Math.min(rect.height, room);
+      const threshold = availableHeight / 2;
       const shownHeight = () => Math.min(innerHeight, rect.bottom) - Math.max(top, rect.top);
 
       // On rotation, the header and content above the reviews can reflow in
@@ -1393,7 +1400,8 @@
       if (now >= reflowUntil) {
         readingOffset = threshold > 0 && shown >= threshold ? rect.top - top : null;
       }
-      const readable = rect.height > 0 && shown >= rect.height * 0.65;
+      // A large-text card can be taller than the whole usable landscape viewport.
+      const readable = availableHeight > 0 && shown >= availableHeight * 0.65;
       if (readable !== visible) {
         visible = readable;
         syncPlayback();
@@ -1438,7 +1446,9 @@
         id: event.pointerId, x: event.clientX, y: event.clientY, start: performance.now(),
         side, axis: null, amount: 0, link
       };
-      holdReview();
+      // A press freezes the clock immediately. Wait for a tap, a horizontal
+      // selection or a real scroll inside the quote to start the reading delay.
+      stopClock();
     });
     stage.addEventListener("pointermove", event => {
       const g = gesture;
@@ -1466,7 +1476,8 @@
         navigate(current + g.side);
       } else {
         if (g.axis === "x") draw(0);
-        holdReview();
+        if (event.type === "pointerup" && !g.axis) holdReview();
+        else schedule();
       }
     }
     window.addEventListener("pointerup", endGesture);
@@ -1478,7 +1489,7 @@
     // Touch remains down even after pointercancel hands a pan to the browser.
     stage.addEventListener("touchstart", () => {
       touching = true;
-      holdReview();
+      stopClock();
     }, { passive: true });
     function release(event) {
       if (!touching) return;
@@ -1494,17 +1505,21 @@
       endGesture(event);
       schedule();
     });
-    stage.addEventListener("wheel", holdReview, { passive: true });
-    stage.addEventListener("pointerenter", event => {
-      if (event.pointerType !== "mouse") return;
-      hovered = true;
-      schedule();
-    });
-    stage.addEventListener("pointerleave", event => {
-      if (event.pointerType !== "mouse") return;
-      hovered = false;
-      schedule();
-    });
+    // Wheel events can simply move the page past the carousel. The quote's
+    // scroll listener above handles reading, including trackpad momentum.
+    // Keep the wide gutters around the track clear of invisible pause targets.
+    for (const area of [track, ...panel.querySelectorAll("button")]) {
+      area.addEventListener("pointerenter", event => {
+        if (event.pointerType !== "mouse") return;
+        hovered = true;
+        schedule();
+      });
+      area.addEventListener("pointerleave", event => {
+        if (event.pointerType !== "mouse") return;
+        hovered = false;
+        schedule();
+      });
+    }
 
     // Lock a chosen destination on press. Crossing the link with the pointer
     // pauses the clock but must never undo a deliberate Next or Previous.
