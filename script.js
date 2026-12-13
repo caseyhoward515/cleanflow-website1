@@ -1074,74 +1074,211 @@
 
   function initReviewCarousel() {
     const carousel = document.getElementById("review-carousel");
-    if (!carousel) return;
+    if (!carousel || !window.PointerEvent || !CSS.supports("perspective", "500px")) return;
 
+    const stage = carousel.querySelector(".rc-stage");
     const track = carousel.querySelector(".rc-track");
     const cards = Array.from(carousel.querySelectorAll(".review-card"));
-    const controls = carousel.querySelector(".rc-controls");
-    const pause = carousel.querySelector(".rc-pause");
-    const dotsBar = carousel.querySelector(".rc-dots");
-    const status = carousel.querySelector(".rc-status");
-    if (!track || cards.length < 2 || !controls || !pause || !dotsBar) return;
+    const panel = carousel.querySelector(".rc-panel");
+    const dialog = document.getElementById("review-reader");
+    if (!stage || !track || !panel || !dialog?.showModal || cards.length < 3) return;
 
+    const pause = panel.querySelector(".rc-pause");
+    const sound = panel.querySelector(".rc-sound");
+    const status = panel.querySelector(".rc-status");
+    const count = panel.querySelector(".rc-count");
+    const readerButton = panel.querySelector(".rc-read");
+    const reading = dialog.querySelector(".rc-reading");
+    const shadow = stage.querySelector(".rc-shadow");
+    const quotes = cards.map(card => card.querySelector("blockquote"));
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const header = document.getElementById("header");
-    const AUTO_DELAY = 12000;
-    const RESUME_DELAY = 15000;
+    const total = cards.length;
+    const wrap = i => (i + total) % total;
+    const AUTO_DELAY = 3000;
+    const READ_DELAY = 6000;
+    const TOP_DELAY = 2000;
+
     let current = 0;
+    let width;
     let paused = false;
-    let resumedHere = false;
     let hovered = false;
     let touching = false;
+    let gesture = null;
+    let keyboardFocus = false;
     let visible = false;
     let lastWidth = innerWidth;
     let readingOffset = null;
     let reflowUntil = 0;
-    let resumeAfter = 0;
-    let rotationTimer;
-    let settleTimer;
+    let lastDocumentTop;
+    let lastScrollY;
     let frame;
+    let timer;
+    let phase = "browse";
+    let rewindFrame = 0;
+    let autoScrollTop = null;
+    let turnFrame = 0;
+    let target = 0;
+    let progress = 0;
 
-    const dots = cards.map((card, index) => {
+    const dots = cards.map((card, i) => {
       const dot = document.createElement("button");
       dot.type = "button";
       dot.className = "rc-dot";
-      dot.setAttribute("aria-label", "Go to review " + (index + 1));
-      dot.addEventListener("click", () => navigate(index));
-      dotsBar.appendChild(dot);
+      dot.setAttribute("aria-label", "Review " + (i + 1) + " by " + card.querySelector("strong").textContent);
+      dot.addEventListener("click", () => navigate(i));
+      panel.querySelector(".rc-dots").appendChild(dot);
       return dot;
     });
 
-    function mark(index, announce) {
-      current = index;
-      dots.forEach((dot, i) => {
-        dot.classList.toggle("active", i === index);
-        if (i === index) dot.setAttribute("aria-current", "true");
-        else dot.removeAttribute("aria-current");
+    // Only the center and its immediate neighbors need faces. Keep the same
+    // viewing angle as reviews are added, including across the last/first seam.
+    function draw(position) {
+      progress = position;
+      const lift = Math.sin(Math.PI * Math.abs(position));
+      const radius = width * .896;
+      const orbit = "translateY(" + (-.09 * width * lift) + "px) translateZ(" +
+        (-radius - .10 * width * lift) + "px) rotateX(" + (-2.2 * lift) +
+        "deg) rotateY(" + (-1.8 * lift) + "deg) ";
+      cards.forEach((card, i) => {
+        const step = wrap(i - current + Math.floor(total / 2)) - Math.floor(total / 2) - position;
+        const show = Math.abs(step) < 1.55;
+        card.style.visibility = show ? "visible" : "hidden";
+        if (!show) return;
+        const angle = step * 60;
+        const radians = angle * Math.PI / 180;
+        card.style.transform = step === 0 && !lift ? "none" :
+          orbit + "rotateY(" + angle + "deg) translateZ(" + radius + "px)";
+        card.style.setProperty("--dim", Math.min(.58, (1 - Math.cos(radians)) * .64));
+        card.style.setProperty("--shine", lift * .13);
+        card.style.setProperty("--glint", (50 + 100 * Math.sin(radians)) + "%");
       });
-      if (announce && status) {
-        const card = cards[index];
-        status.textContent = card.getAttribute("aria-label") + ", " + card.querySelector("strong").textContent;
+      shadow.style.transform = "translateX(-50%) scaleX(" + (1 - lift * .14) + ")";
+      shadow.style.opacity = .81 - .28 * lift;
+    }
+
+    function updateFade() {
+      const quote = quotes[current];
+      quote.classList.toggle("has-more", quote.scrollHeight - quote.clientHeight - quote.scrollTop > 2);
+    }
+
+    function display(index, announce = false) {
+      const moveFocus = track.contains(document.activeElement);
+      if (index !== current) {
+        quotes[current].scrollTop = 0;
+        autoScrollTop = null;
+      }
+      current = index;
+      cards.forEach((card, i) => {
+        const active = current === i;
+        card.classList.toggle("is-current", active);
+        card.inert = !active;
+        card.setAttribute("aria-hidden", String(!active));
+        quotes[i].tabIndex = active ? 0 : -1;
+        dots[i].classList.toggle("active", active);
+        if (active) dots[i].setAttribute("aria-current", "true");
+        else dots[i].removeAttribute("aria-current");
+      });
+      count.textContent = "Google review " + (index + 1) + " of " + total;
+      draw(0);
+      updateFade();
+      if (moveFocus) quotes[index].focus({ preventScroll: true });
+      if (announce) {
+        status.textContent = count.textContent + ", " + cards[index].querySelector("strong").textContent;
+        tick();
       }
     }
 
-    // Keep only one countdown. Every return to the section gets a full reading
-    // interval. Swiping, hover and focus cannot shorten the interaction delay.
+    // One clock governs browsing, reading and the grace period at the top.
+    // Own scroll events must not restart the six-second reading clock.
     function canRotate() {
-      const focused = document.activeElement;
-      return visible && !document.hidden && !motion.matches && !paused &&
-        !hovered && !touching && !settleTimer &&
-        (!carousel.contains(focused) || (focused === pause && resumedHere)) &&
+      return visible && !document.hidden && !dialog.open && !paused && !motion.matches &&
+        !keyboardFocus && !touching && !gesture && !turnFrame && !hovered &&
         !document.body.matches(".menu-open, .radial-menu-open");
     }
 
+    function stopClock() {
+      clearTimeout(timer);
+      if (rewindFrame) cancelAnimationFrame(rewindFrame);
+      rewindFrame = 0;
+    }
+
     function schedule() {
-      clearTimeout(rotationTimer);
+      stopClock();
       if (!canRotate()) return;
-      const wait = Math.max(0, resumeAfter - performance.now());
-      rotationTimer = setTimeout(() => {
-        if (canRotate()) navigate(current + 1, false);
-      }, wait + AUTO_DELAY);
+      const delay = phase === "read" ? READ_DELAY : phase === "top" ? TOP_DELAY : AUTO_DELAY;
+      timer = setTimeout(() => {
+        if (!canRotate()) return;
+        if (phase === "read") rewind();
+        else navigate(current + 1, false);
+      }, delay);
+    }
+
+    function rewind() {
+      const quote = quotes[current];
+      const from = quote.scrollTop;
+      const start = performance.now();
+      function step(now) {
+        rewindFrame = 0;
+        if (!canRotate()) return;
+        const fraction = from > 0 ? Math.min(1, Math.max(0, (now - start) / 450)) : 1;
+        quote.scrollTop = from * Math.pow(1 - fraction, 3);
+        autoScrollTop = quote.scrollTop;
+        if (fraction < 1) rewindFrame = requestAnimationFrame(step);
+        else {
+          phase = "top";
+          schedule();
+        }
+      }
+      step(start);
+    }
+
+    function holdReview() {
+      stopClock();
+      autoScrollTop = null;
+      phase = "read";
+      schedule();
+    }
+
+    // Settle immediately if a reader grabs a card in mid-turn.
+    function settleTurn(complete = false) {
+      if (!turnFrame) return;
+      cancelAnimationFrame(turnFrame);
+      turnFrame = 0;
+      display(complete || Math.abs(progress) >= .5 ? target : current);
+    }
+
+    function navigate(index, manual = true, start = 0) {
+      if (dialog.open || gesture) return;
+      settleTurn(true);
+      stopClock();
+      target = wrap(index);
+      const delta = wrap(target - current);
+      const end = !delta ? 0 : delta > total / 2 ? -1 : 1;
+      phase = manual ? "read" : "browse";
+      const instant = motion.matches || (!start && !end) || Math.min(delta, total - delta) > 1;
+      const duration = start ? Math.max(200, 510 * Math.abs(end - start)) : 740;
+      const began = performance.now();
+      function step(now) {
+        const t = instant ? 1 : Math.max(0, Math.min(1, (now - began) / duration));
+        if (t < 1) {
+          const ease = start ? 1 - Math.pow(1 - t, 3) : t * t * t * (10 + t * (-15 + 6 * t));
+          draw(start + (end - start) * ease);
+          turnFrame = requestAnimationFrame(step);
+        } else {
+          turnFrame = 0;
+          display(target, manual && !!end);
+          schedule();
+        }
+      }
+      step(began);
+    }
+
+    function syncPlayback() {
+      if (document.hidden || !visible || motion.matches || document.body.matches(".menu-open, .radial-menu-open")) {
+        settleTurn();
+      }
+      schedule();
     }
 
     function updateVisibility() {
@@ -1155,15 +1292,27 @@
       // On rotation, the header and content above the reviews can reflow in
       // separate frames. Keep an existing reader in view until those settle.
       const now = performance.now();
+      const documentTop = rect.top + window.scrollY;
+      // A normal scroll or anchor jump moves the viewport but leaves the
+      // card in the same document position. Never pull that visitor back.
+      const scrollDelta = Math.abs(window.scrollY - lastScrollY);
+      const layoutDelta = Math.abs(documentTop - lastDocumentTop);
+      if (innerWidth === lastWidth && scrollDelta > 2 && layoutDelta < Math.max(1, scrollDelta * .05)) {
+        reflowUntil = 0;
+      }
       if (lastWidth !== innerWidth) {
         lastWidth = innerWidth;
-        reflowUntil = readingOffset !== null ? now + 180 : 0;
+        reflowUntil = readingOffset !== null && !dialog.open ? now + 820 : 0;
+        if (reflowUntil) {
+          // Browser scroll anchoring and fonts may settle after the resize event.
+          setTimeout(checkVisibility, 640);
+        }
       }
       const active = document.activeElement;
-      if (document.body.matches(".menu-open, .radial-menu-open") ||
-          (active !== document.body && !carousel.contains(active))) reflowUntil = 0;
+      if (dialog.open || document.body.matches(".menu-open, .radial-menu-open") ||
+          (active !== document.body && !carousel.closest("#reviews").contains(active))) reflowUntil = 0;
       if (now < reflowUntil && threshold > 0) {
-        const focusBottom = controls.contains(active) ? active.getBoundingClientRect().bottom + 6 : -Infinity;
+        const focusBottom = panel.contains(active) ? active.getBoundingClientRect().bottom + 6 : -Infinity;
         if (shownHeight() < threshold || focusBottom > innerHeight + 1) {
           const offset = Math.max(0, Math.min(readingOffset, room - rect.height));
           const shift = Math.max(rect.top - top - offset, focusBottom - innerHeight);
@@ -1173,6 +1322,8 @@
           }
         }
       }
+      lastDocumentTop = documentTop;
+      lastScrollY = window.scrollY;
       const shown = shownHeight();
       if (now >= reflowUntil) {
         readingOffset = threshold > 0 && shown >= threshold ? rect.top - top : null;
@@ -1180,7 +1331,7 @@
       const readable = rect.height > 0 && shown >= rect.height * 0.65;
       if (readable !== visible) {
         visible = readable;
-        schedule();
+        syncPlayback();
       }
     }
 
@@ -1188,105 +1339,216 @@
       if (!frame) frame = requestAnimationFrame(updateVisibility);
     }
 
-    function center(index, behavior) {
-      const card = cards[index];
-      track.scrollTo({
-        left: card.offsetLeft - (track.clientWidth - card.offsetWidth) / 2,
-        behavior
-      });
-    }
-
-    // Keep the requested destination while scrolling past intermediate cards.
-    // After a native swipe or interrupted animation, use the actual settled card.
-    function settle() {
-      clearTimeout(settleTimer);
-      settleTimer = setTimeout(() => {
-        settleTimer = null;
-        const middle = track.scrollLeft + track.clientWidth / 2;
-        const distance = card => Math.abs(card.offsetLeft + card.offsetWidth / 2 - middle);
-        const nearest = cards.reduce((a, b) => distance(a) <= distance(b) ? a : b);
-        const index = cards.indexOf(nearest);
-        if (index !== current) {
-          mark(index, true);
-          resumeAfter = performance.now() + RESUME_DELAY;
-        }
-        schedule();
-      }, 140);
-    }
-
-    function navigate(index, manual = true) {
-      const next = (index + cards.length) % cards.length;
-      const adjacent = Math.abs(next - current) === 1;
-      clearTimeout(rotationTimer);
-      if (manual) resumeAfter = performance.now() + RESUME_DELAY;
-      mark(next, manual);
-      center(next, adjacent && !motion.matches ? "smooth" : "instant");
-      settle();
-    }
-
-    carousel.querySelector(".rc-prev").addEventListener("click", () => navigate(current - 1));
-    carousel.querySelector(".rc-next").addEventListener("click", () => navigate(current + 1));
-    track.addEventListener("keydown", event => {
-      if (event.altKey || event.ctrlKey || event.metaKey) return;
-      const targets = { ArrowLeft: current - 1, ArrowRight: current + 1, Home: 0, End: cards.length - 1 };
-      if (!Object.hasOwn(targets, event.key)) return;
-      event.preventDefault();
-      navigate(targets[event.key]);
-    });
-    track.addEventListener("scroll", settle, { passive: true });
-
-    pause.addEventListener("click", () => {
-      paused = !paused;
-      resumedHere = !paused;
-      pause.setAttribute("aria-pressed", String(paused));
-      pause.setAttribute("aria-label", paused ? "Resume automatic rotation" : "Pause automatic rotation");
-      pause.querySelector("i").className = paused ? "fas fa-play" : "fas fa-pause";
-      if (!paused) {
-        // An explicit Resume takes precedence over hovering on this button.
-        hovered = false;
-        resumeAfter = 0;
+    function realign() {
+      const nextWidth = track.clientWidth;
+      if (nextWidth !== width) {
+        width = nextWidth;
+        track.style.perspective = (width * 3.35) + "px";
+        draw(progress);
       }
+      updateFade();
+      updateVisibility();
+    }
+
+    quotes.forEach((quote, i) => {
+      quote.setAttribute("aria-label", "Review by " + cards[i].querySelector("strong").textContent);
+      quote.addEventListener("scroll", () => {
+        if (i !== current) return;
+        updateFade();
+        if (autoScrollTop !== null && Math.abs(quote.scrollTop - autoScrollTop) < 1) return;
+        holdReview();
+      }, { passive: true });
+    });
+
+    // Native vertical scrolling (including inertia) belongs to the quote. Only
+    // capture a drag after its direction is clear, leaving links and zoom intact.
+    stage.addEventListener("pointerdown", event => {
+      if (!event.isPrimary || event.button !== 0) return;
+      settleTurn();
+      keyboardFocus = false;
+      const rect = track.getBoundingClientRect();
+      const side = event.clientX < rect.left ? -1 : event.clientX > rect.right ? 1 : 0;
+      gesture = {
+        id: event.pointerId, x: event.clientX, y: event.clientY, start: performance.now(),
+        side, axis: null, amount: 0, link: !!event.target.closest("a")
+      };
+      holdReview();
+    });
+    stage.addEventListener("pointermove", event => {
+      const g = gesture;
+      if (!g || g.id !== event.pointerId || g.link) return;
+      const dx = event.clientX - g.x;
+      const dy = event.clientY - g.y;
+      if (!g.axis) {
+        if (Math.hypot(dx, dy) < 8) return;
+        g.axis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+        if (g.axis === "x") stage.setPointerCapture(event.pointerId);
+      }
+      if (g.axis !== "x") return;
+      g.amount = Math.max(-1, Math.min(1, -dx / (.79 * width)));
+      if (!motion.matches) draw(g.amount);
+    });
+    function endGesture(event) {
+      const g = gesture;
+      if (!g || (event.pointerId != null && g.id !== event.pointerId)) return;
+      gesture = null;
+      if (event.type === "pointerup" && g.axis === "x") {
+        const move = Math.abs(g.amount) > .19 ||
+          (Math.abs(g.amount) > .06 && performance.now() - g.start < 260);
+        navigate(current + (move ? Math.sign(g.amount) : 0), true, g.amount);
+      } else if (event.type === "pointerup" && g.side && !g.axis && !g.link) {
+        navigate(current + g.side);
+      } else {
+        if (g.axis === "x") draw(0);
+        holdReview();
+      }
+    }
+    window.addEventListener("pointerup", endGesture);
+    window.addEventListener("pointercancel", endGesture);
+    stage.addEventListener("lostpointercapture", event => {
+      // A touch transfers capture from the text to the stage during a swipe.
+      if (event.target === stage) endGesture(event);
+    });
+    // Touch remains down even after pointercancel hands a pan to the browser.
+    stage.addEventListener("touchstart", () => {
+      touching = true;
+      holdReview();
+    }, { passive: true });
+    function release(event) {
+      touching = event.touches.length > 0;
+      schedule();
+    }
+    stage.addEventListener("touchend", release, { passive: true });
+    stage.addEventListener("touchcancel", release, { passive: true });
+    window.addEventListener("blur", event => {
+      touching = false;
+      endGesture(event);
       schedule();
     });
-    pause.addEventListener("blur", () => { resumedHere = false; });
-    pause.addEventListener("pointerleave", event => {
-      if (event.pointerType === "mouse" && carousel.contains(event.relatedTarget)) {
-        hovered = true;
-        schedule();
-      }
-    });
-
-    carousel.addEventListener("pointerenter", event => {
+    stage.addEventListener("wheel", holdReview, { passive: true });
+    stage.addEventListener("pointerenter", event => {
       if (event.pointerType !== "mouse") return;
       hovered = true;
       schedule();
     });
-    carousel.addEventListener("pointerleave", event => {
+    stage.addEventListener("pointerleave", event => {
       if (event.pointerType !== "mouse") return;
       hovered = false;
       schedule();
     });
-    carousel.addEventListener("focusin", schedule);
-    carousel.addEventListener("focusout", () => queueMicrotask(schedule));
-    track.addEventListener("touchstart", () => {
-      touching = true;
-      schedule();
-    }, { passive: true });
-    function release(event) {
-      touching = event.touches.length > 0;
-      resumeAfter = performance.now() + RESUME_DELAY;
-      schedule();
-    }
-    track.addEventListener("touchend", release, { passive: true });
-    track.addEventListener("touchcancel", release, { passive: true });
 
-    function realign() {
-      center(current, "instant");
-      updateVisibility();
+    track.addEventListener("keydown", event => {
+      if (event.altKey || event.ctrlKey || event.metaKey) return;
+      if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+      event.preventDefault();
+      settleTurn(true);
+      navigate(current + (event.key === "ArrowRight" ? 1 : -1));
+    });
+    carousel.addEventListener("focusin", event => {
+      keyboardFocus = event.target.matches(":focus-visible");
+      if (keyboardFocus) settleTurn();
+      schedule();
+    });
+    carousel.addEventListener("focusout", () => queueMicrotask(() => {
+      if (!carousel.contains(document.activeElement)) {
+        keyboardFocus = false;
+        schedule();
+      }
+    }));
+
+    panel.querySelector(".rc-prev").addEventListener("click", () => {
+      settleTurn(true);
+      navigate(current - 1);
+    });
+    panel.querySelector(".rc-next").addEventListener("click", () => {
+      settleTurn(true);
+      navigate(current + 1);
+    });
+    pause.addEventListener("click", () => {
+      paused = !paused;
+      settleTurn();
+      pause.classList.toggle("is-paused", paused);
+      pause.setAttribute("aria-label", paused ? "Resume automatic rotation" : "Pause automatic rotation");
+      if (!paused) {
+        hovered = false;
+        keyboardFocus = false;
+        phase = quotes[current].scrollTop ? "read" : "browse";
+        if (phase === "read" && canRotate()) {
+          rewind();
+          return;
+        }
+      }
+      schedule();
+    });
+
+    // A separate, untimed reader gives long reviews the whole screen.
+    let readerWidth;
+    readerButton.addEventListener("click", () => {
+      settleTurn();
+      stopClock();
+      const card = cards[current];
+      dialog.querySelector("#rc-reviewer").replaceChildren(card.querySelector("strong").cloneNode(true));
+      dialog.querySelector(".rc-service").textContent = card.querySelector(".review-meta").textContent;
+      reading.querySelector("p").textContent = quotes[current].textContent;
+      dialog.querySelector(".rc-reader-actions a").href = card.dataset.source;
+      readerWidth = innerWidth;
+      dialog.showModal();
+      dialog.scrollTop = 0;
+      reading.scrollTop = 0;
+      reading.focus({ preventScroll: true });
+    });
+    dialog.querySelectorAll(".rc-close").forEach(button => {
+      button.addEventListener("click", () => dialog.close());
+    });
+    dialog.addEventListener("close", () => {
+      // The underlying page can reflow by several screens while the reader
+      // is open on a rotating phone. Bring back the trigger only if obscured.
+      const button = readerButton.getBoundingClientRect();
+      const top = (header?.getBoundingClientRect().bottom || 0) + 8;
+      const card = track.getBoundingClientRect();
+      const resized = readerWidth !== innerWidth;
+      if (resized && (button.top < top || button.bottom > innerHeight || card.top < top)) {
+        const shift = Math.max(card.top - top, button.bottom + 12 - innerHeight);
+        window.scrollBy({ top: shift, behavior: "instant" });
+      }
+      readerButton.focus({ preventScroll: true });
+      holdReview();
+    });
+
+    // Optional, local chime. No audio context or playback before a user opts in.
+    const Audio = window.AudioContext || window.webkitAudioContext;
+    let audio;
+    function tick() {
+      if (sound.getAttribute("aria-pressed") !== "true" || audio?.state !== "running") return;
+      const now = audio.currentTime;
+      const tone = audio.createOscillator();
+      const volume = audio.createGain();
+      tone.frequency.setValueAtTime(500, now);
+      tone.frequency.exponentialRampToValueAtTime(340, now + .05);
+      volume.gain.setValueAtTime(.0001, now);
+      volume.gain.exponentialRampToValueAtTime(.045, now + .005);
+      volume.gain.exponentialRampToValueAtTime(.0001, now + .16);
+      tone.connect(volume).connect(audio.destination);
+      tone.start(now);
+      tone.stop(now + .18);
     }
-    function cancelReflow() { reflowUntil = 0; }
+    sound.hidden = !Audio;
+    sound.addEventListener("click", async () => {
+      const enabled = sound.getAttribute("aria-pressed") !== "true";
+      sound.setAttribute("aria-pressed", String(enabled));
+      if (!enabled) return;
+      try {
+        if (!audio) audio = new Audio();
+        await audio.resume();
+        tick();
+      } catch {
+        sound.setAttribute("aria-pressed", "false");
+        sound.hidden = true;
+      }
+    });
+
     for (const event of ["wheel", "touchstart", "pointerdown", "keydown"]) {
-      window.addEventListener(event, cancelReflow, { passive: true });
+      window.addEventListener(event, () => { reflowUntil = 0; }, { passive: true });
     }
     window.addEventListener("scroll", checkVisibility, { passive: true });
     window.addEventListener("resize", realign);
@@ -1296,14 +1558,18 @@
       resize.observe(track);
       resize.observe(document.body);
     }
-    const menuState = new MutationObserver(schedule);
+    const menuState = new MutationObserver(syncPlayback);
     menuState.observe(document.body, { attributes: true, attributeFilter: ["class"] });
-    document.addEventListener("visibilitychange", schedule);
-    motion.addEventListener("change", schedule);
+    document.addEventListener("visibilitychange", syncPlayback);
+    motion.addEventListener("change", syncPlayback);
 
-    mark(0, false);
-    controls.hidden = false;
-    updateVisibility();
+    carousel.classList.add("rc-ready");
+    panel.hidden = false;
+    width = track.clientWidth;
+    track.style.perspective = (width * 3.35) + "px";
+    display(0);
+    realign();
+    document.fonts?.ready.then(realign);
   }
 
   function initCleanFlowCheckup() {
