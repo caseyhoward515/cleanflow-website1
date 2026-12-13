@@ -506,7 +506,7 @@
       restorePage?.();
       restorePage = null;
       radialOverlay.inert = true;
-      radialOverlay.classList.remove("active", "resized");
+      radialOverlay.classList.remove("active");
       radialOverlay.setAttribute("aria-hidden", "true");
 
       document.body.classList.remove(
@@ -584,11 +584,6 @@
         else trapMenuTab(event, radialOverlay);
       }
     );
-
-    // Avoid replaying the staggered entrance while switching layouts.
-    window.addEventListener("resize", () => {
-      if (isRadialOpen()) radialOverlay.classList.add("resized");
-    });
 
     window.openRadialMenu = openRadialMenu;
     window.closeRadialMenu = closeRadialMenu;
@@ -865,6 +860,36 @@
     const header = document.getElementById("header");
     let settling;
 
+    // A touch can straddle the scroll-settle timer. Keep the same hit target
+    // through the browser's click, which can arrive after pointerup.
+    let pressedPointer = null;
+    let releaseTimer;
+    function releaseShortcut() {
+      if (pressedPointer === null) return;
+      clearTimeout(releaseTimer);
+      pressedPointer = null;
+      trigger.classList.remove("services-pressed");
+      schedule();
+    }
+    if (trigger) {
+      trigger.addEventListener("pointerdown", event => {
+        if (!event.isPrimary || event.button !== 0) return;
+        clearTimeout(releaseTimer);
+        pressedPointer = event.pointerId;
+        trigger.classList.add("services-pressed");
+      });
+      window.addEventListener("pointerup", event => {
+        // A drag off the control may end without a click.
+        if (event.pointerId === pressedPointer) releaseTimer = setTimeout(releaseShortcut, 450);
+      }, true);
+      window.addEventListener("pointercancel", event => {
+        if (event.pointerId === pressedPointer) releaseShortcut();
+      }, true);
+      trigger.addEventListener("click", releaseShortcut, true);
+      window.addEventListener("blur", releaseShortcut);
+      window.addEventListener("pagehide", releaseShortcut);
+    }
+
     function servicesBlocked() {
       // Do not hide during a swipe. If we were already stopped at a form,
       // keep it clear until we leave it, even on a tiny scroll adjustment.
@@ -880,7 +905,9 @@
         r.right > left - 6 && r.bottom > top - 6 && r.top < bottom + 6;
       for (const card of cards) {
         const rect = card.getBoundingClientRect();
-        if ((rect.top <= middle && rect.bottom > middle) || underButton(rect)) return true;
+        // A sliver of the quote card can peek into a tall phone's first screen.
+        if ((rect.top <= middle && rect.bottom > middle) ||
+            (rect.top <= (top + bottom) / 2 && underButton(rect))) return true;
       }
       // Leave the actual call, estimate and review controls reachable.
       for (const group of priorityActions) {
@@ -921,6 +948,7 @@
       });
       const targets = inProtectedArea ? [] : Array.from(nearby, el => el.getBoundingClientRect());
       const blocked = Array.from(controls, el => {
+        if (el === trigger && pressedPointer !== null) return false;
         if (el === trigger && home) return servicesBlocked();
         const box = el.getBoundingClientRect();
         return inProtectedArea || (box.width > 0 && targets.some(r =>
@@ -4096,23 +4124,30 @@
     updateProgress();
   }
 
+  // All pages defer this file. The DOM is already parsed when it runs, so
+  // navigation need not wait for later calculator, analytics or motion scripts.
+  function initNavigation() {
+    ensureSitewideServiceWheel();
+    initMobileMenu();
+    initRadialMenu();
+    initShortcutClearance();
+    initServicesIntro();
+  }
   document.addEventListener(
     "DOMContentLoaded",
     function () {
-      ensureSitewideServiceWheel();
       initSectionReveals();
-      initMobileMenu();
-      initRadialMenu();
       initSeasonTabs();
       initSmoothScrolling();
       initScrollEffects();
-      initShortcutClearance();
       initQuoteFormStatus();
       initActiveNavLinks();
       initCleanFlowCheckup();
-      initServicesIntro();
     }
   );
   // A carousel failure must never interrupt Checkup or navigation setup.
   document.addEventListener("DOMContentLoaded", initReviewCarousel);
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initNavigation);
+  else initNavigation();
 })();
