@@ -856,6 +856,45 @@
     const nearby = new Set();
     let frame;
 
+    // On the homepage, the Services shortcut should not blink at every
+    // accordion, link or passing edge of a form. Keep the other controls'
+    // collision checks independent.
+    const home = trigger && document.querySelector("main[data-home-motion]");
+    const cards = home && home.querySelectorAll("#quoteForm, #gutter-checkup .gc-shell, #calculator, .special-offer, #contact");
+    const priorityActions = home && home.querySelectorAll(".hero-btns, .cta-buttons, #calendar a[href^='tel:'], .rc-controls");
+    const header = document.getElementById("header");
+    let settling;
+
+    function servicesBlocked() {
+      // Do not hide during a swipe. If we were already stopped at a form,
+      // keep it clear until we leave it, even on a tiny scroll adjustment.
+      if (settling && !trigger.classList.contains("shortcut-obstructed")) return false;
+      if (!trigger.offsetWidth) return false;
+      const middle = (innerHeight + (header?.getBoundingClientRect().bottom || 0)) / 2;
+      // Offsets exclude the scale and lift of the introductory pulse.
+      const top = trigger.offsetTop;
+      const bottom = top + trigger.offsetHeight;
+      const left = trigger.offsetLeft;
+      const right = left + trigger.offsetWidth;
+      const underButton = r => r.height && r.width && r.left < right + 6 &&
+        r.right > left - 6 && r.bottom > top - 6 && r.top < bottom + 6;
+      for (const card of cards) {
+        const rect = card.getBoundingClientRect();
+        if ((rect.top <= middle && rect.bottom > middle) || underButton(rect)) return true;
+      }
+      // Leave the actual call, estimate and review controls reachable.
+      for (const group of priorityActions) {
+        if (underButton(group.getBoundingClientRect())) return true;
+      }
+      // Keep a tap target on narrow controls like the season tabs. Wide
+      // accordion rows still have plenty of room alongside the shortcut.
+      for (const action of nearby) {
+        const rect = action.getBoundingClientRect();
+        if (rect.right < right + 44 && underButton(rect)) return true;
+      }
+      return false;
+    }
+
     function schedule() {
       if (!frame) frame = requestAnimationFrame(update);
     }
@@ -882,6 +921,7 @@
       });
       const targets = inProtectedArea ? [] : Array.from(nearby, el => el.getBoundingClientRect());
       const blocked = Array.from(controls, el => {
+        if (el === trigger && home) return servicesBlocked();
         const box = el.getBoundingClientRect();
         return inProtectedArea || (box.width > 0 && targets.some(r =>
           r.width && r.height && r.bottom > box.top - 8 && r.top < box.bottom + 8 &&
@@ -896,7 +936,16 @@
       });
     }
 
-    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("scroll", () => {
+      if (home && innerWidth < 768) {
+        clearTimeout(settling);
+        settling = setTimeout(() => {
+          settling = 0;
+          schedule();
+        }, 220);
+      }
+      schedule();
+    }, { passive: true });
     window.addEventListener("resize", schedule);
     window.addEventListener("pageshow", schedule);
     if ("ResizeObserver" in window) new ResizeObserver(schedule).observe(document.body);
@@ -924,6 +973,7 @@
 
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const observer = new IntersectionObserver(schedule);
+    const menus = new MutationObserver(schedule);
     const watching = new AbortController();
     const listen = { signal: watching.signal };
     let timer;
@@ -935,12 +985,17 @@
 
     function schedule() {
       clearTimeout(timer);
-      if (visibleForPulse()) timer = setTimeout(start, 450);
+      if (trigger.classList.contains("services-intro")) {
+        trigger.style.animationPlayState = document.hidden ? "paused" : "";
+      } else if (visibleForPulse()) {
+        timer = setTimeout(start, 450);
+      }
     }
 
     function stopWatching() {
       clearTimeout(timer);
       observer.disconnect();
+      menus.disconnect();
       watching.abort();
     }
 
@@ -957,18 +1012,11 @@
       trigger.classList.add("services-intro");
     }
 
-    function finish(event) {
-      if (event.type === "pagehide" || event.target === trigger) {
-        trigger.classList.remove("services-intro");
-      }
-    }
-
-    trigger.addEventListener("animationstart", event => {
+    // A conversion card or open menu pauses the same pulse in CSS.
+    // Do not spend the visit's cue until both rings have finished.
+    trigger.addEventListener("animationend", event => {
       if (event.target !== trigger || event.animationName !== "services-intro-pulse") return;
-      if (!visibleForPulse()) {
-        finish(event);
-        return;
-      }
+      trigger.classList.remove("services-intro");
       try {
         storage?.setItem(visitKey, "seen");
       } catch {
@@ -977,12 +1025,16 @@
       stopWatching();
     }, listen);
 
-    trigger.addEventListener("animationend", finish);
-    trigger.addEventListener("animationcancel", finish);
-    window.addEventListener("pagehide", finish);
+    trigger.addEventListener("animationcancel", event => {
+      if (event.target !== trigger || event.animationName !== "services-intro-pulse") return;
+      trigger.classList.remove("services-intro");
+      schedule();
+    }, listen);
+    window.addEventListener("pageshow", schedule, listen);
     document.addEventListener("visibilitychange", schedule, listen);
     motion.addEventListener("change", schedule, listen);
     trigger.addEventListener("clearancechange", schedule, listen);
+    menus.observe(document.body, { attributes: true, attributeFilter: ["class"] });
     observer.observe(trigger);
   }
 

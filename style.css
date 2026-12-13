@@ -204,7 +204,7 @@ body .shortcut-obstructed:is(.floating-service-trigger, .back-to-top, .gi-mobile
     visibility: hidden;
     pointer-events: none;
     transition: none;
-    animation: none;
+    animation-play-state: paused;
 }
 
 /* Paint the hero/quote boundary 12px below the form's top without moving its fields. */
