@@ -1087,10 +1087,21 @@
     const sound = panel.querySelector(".rc-sound");
     const status = panel.querySelector(".rc-status");
     const count = panel.querySelector(".rc-count");
-    const readerButton = panel.querySelector(".rc-read");
+    const positionText = count?.querySelector(".rc-position");
+    const serviceLink = panel.querySelector(".rc-service-link");
+    const readerControl = carousel.querySelector(".rc-reader-control");
+    if (!positionText || !serviceLink || !readerControl) return;
+    const serviceLabel = serviceLink.querySelector("span");
     const reading = dialog.querySelector(".rc-reading");
     const shadow = stage.querySelector(".rc-shadow");
     const quotes = cards.map(card => card.querySelector("blockquote"));
+    const readerButtons = cards.map((card, i) => {
+      const button = readerControl.content.firstElementChild.cloneNode(true);
+      button.setAttribute("aria-label", "Read full review by " + card.querySelector("strong").textContent);
+      button.addEventListener("click", openReader);
+      card.insertBefore(button, quotes[i]);
+      return button;
+    });
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const header = document.getElementById("header");
     const total = cards.length;
@@ -1103,6 +1114,9 @@
     let width;
     let paused = false;
     let hovered = false;
+    let serviceHovered = false;
+    let servicePointer = null;
+    let detailIndex = -1;
     let touching = false;
     let gesture = null;
     let keyboardFocus = false;
@@ -1162,8 +1176,18 @@
       quote.classList.toggle("has-more", quote.scrollHeight - quote.clientHeight - quote.scrollTop > 2);
     }
 
+    // Swap the label and its destination together, even on an interrupted turn.
+    function showDetail(index) {
+      if (index === detailIndex) return;
+      detailIndex = index;
+      positionText.textContent = (index + 1) + " of " + total;
+      const { service, serviceUrl } = cards[index].dataset;
+      serviceLabel.textContent = service || "Explore Our Services";
+      serviceLink.setAttribute("href", serviceUrl || "/services");
+    }
+
     function display(index, announce = false) {
-      const moveFocus = track.contains(document.activeElement);
+      const moveFocus = index !== current && track.contains(document.activeElement);
       if (index !== current) {
         quotes[current].scrollTop = 0;
         autoScrollTop = null;
@@ -1179,7 +1203,8 @@
         if (active) dots[i].setAttribute("aria-current", "true");
         else dots[i].removeAttribute("aria-current");
       });
-      count.textContent = "Google review " + (index + 1) + " of " + total;
+      showDetail(index);
+      serviceLink.style.opacity = "";
       draw(0);
       updateFade();
       if (moveFocus) quotes[index].focus({ preventScroll: true });
@@ -1194,6 +1219,7 @@
     function canRotate() {
       return visible && !document.hidden && !dialog.open && !paused && !motion.matches &&
         !keyboardFocus && !touching && !gesture && !turnFrame && !hovered &&
+        !serviceHovered && servicePointer === null && document.activeElement !== serviceLink &&
         !document.body.matches(".menu-open, .radial-menu-open");
     }
 
@@ -1241,22 +1267,23 @@
     }
 
     // Settle immediately if a reader grabs a card in mid-turn.
-    function settleTurn(complete = false) {
+    function settleTurn(index = Math.abs(progress) >= .5 ? target : current) {
       if (!turnFrame) return;
       cancelAnimationFrame(turnFrame);
       turnFrame = 0;
-      display(complete || Math.abs(progress) >= .5 ? target : current);
+      display(index);
     }
 
     function navigate(index, manual = true, start = 0) {
       if (dialog.open || gesture) return;
-      settleTurn(true);
+      settleTurn(target);
       stopClock();
       target = wrap(index);
       const delta = wrap(target - current);
       const end = !delta ? 0 : delta > total / 2 ? -1 : 1;
       phase = manual ? "read" : "browse";
       const instant = motion.matches || (!start && !end) || Math.min(delta, total - delta) > 1;
+      const changeService = cards[current].dataset.service !== cards[target].dataset.service;
       const duration = start ? Math.max(200, 510 * Math.abs(end - start)) : 740;
       const began = performance.now();
       function step(now) {
@@ -1264,6 +1291,10 @@
         if (t < 1) {
           const ease = start ? 1 - Math.pow(1 - t, 3) : t * t * t * (10 + t * (-15 + 6 * t));
           draw(start + (end - start) * ease);
+          // Tie the fade to the physical turn so it can't finish on a stale link.
+          const distance = Math.abs(progress);
+          showDetail(distance >= .5 ? target : current);
+          if (changeService) serviceLink.style.opacity = Math.min(1, 4 * Math.abs(distance - .5));
           turnFrame = requestAnimationFrame(step);
         } else {
           turnFrame = 0;
@@ -1364,13 +1395,15 @@
     // capture a drag after its direction is clear, leaving links and zoom intact.
     stage.addEventListener("pointerdown", event => {
       if (!event.isPrimary || event.button !== 0) return;
-      settleTurn();
+      const link = !!event.target.closest("a, button");
+      if (link) settleTurn(current);
+      else settleTurn();
       keyboardFocus = false;
       const rect = track.getBoundingClientRect();
       const side = event.clientX < rect.left ? -1 : event.clientX > rect.right ? 1 : 0;
       gesture = {
         id: event.pointerId, x: event.clientX, y: event.clientY, start: performance.now(),
-        side, axis: null, amount: 0, link: !!event.target.closest("a")
+        side, axis: null, amount: 0, link
       };
       holdReview();
     });
@@ -1422,6 +1455,7 @@
     stage.addEventListener("touchcancel", release, { passive: true });
     window.addEventListener("blur", event => {
       touching = false;
+      servicePointer = null;
       endGesture(event);
       schedule();
     });
@@ -1437,16 +1471,47 @@
       schedule();
     });
 
+    // Keep the destination the visitor reached until the mouse, finger or
+    // keyboard has left it. A touch can end outside the link or become a pan.
+    function holdService() {
+      settleTurn(detailIndex);
+      stopClock();
+    }
+    serviceLink.addEventListener("pointerenter", event => {
+      if (event.pointerType !== "mouse") return;
+      serviceHovered = true;
+      holdService();
+    });
+    serviceLink.addEventListener("pointerleave", event => {
+      if (event.pointerType !== "mouse") return;
+      serviceHovered = false;
+      schedule();
+    });
+    serviceLink.addEventListener("pointerdown", event => {
+      if (!event.isPrimary) return;
+      servicePointer = event.pointerId;
+      holdService();
+    });
+    function releaseService(event) {
+      if (servicePointer !== event.pointerId) return;
+      servicePointer = null;
+      schedule();
+    }
+    window.addEventListener("pointerup", releaseService);
+    window.addEventListener("pointercancel", releaseService);
+    serviceLink.addEventListener("focus", holdService);
+
     track.addEventListener("keydown", event => {
       if (event.altKey || event.ctrlKey || event.metaKey) return;
       if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
       event.preventDefault();
-      settleTurn(true);
+      settleTurn(target);
       navigate(current + (event.key === "ArrowRight" ? 1 : -1));
     });
     carousel.addEventListener("focusin", event => {
       keyboardFocus = event.target.matches(":focus-visible");
-      if (keyboardFocus) settleTurn();
+      if (keyboardFocus && track.contains(event.target)) settleTurn(current);
+      else if (keyboardFocus) settleTurn();
       schedule();
     });
     carousel.addEventListener("focusout", () => queueMicrotask(() => {
@@ -1457,11 +1522,11 @@
     }));
 
     panel.querySelector(".rc-prev").addEventListener("click", () => {
-      settleTurn(true);
+      settleTurn(target);
       navigate(current - 1);
     });
     panel.querySelector(".rc-next").addEventListener("click", () => {
-      settleTurn(true);
+      settleTurn(target);
       navigate(current + 1);
     });
     pause.addEventListener("click", () => {
@@ -1483,8 +1548,8 @@
 
     // A separate, untimed reader gives long reviews the whole screen.
     let readerWidth;
-    readerButton.addEventListener("click", () => {
-      settleTurn();
+    function openReader() {
+      settleTurn(current);
       stopClock();
       const card = cards[current];
       dialog.querySelector("#rc-reviewer").replaceChildren(card.querySelector("strong").cloneNode(true));
@@ -1496,13 +1561,14 @@
       dialog.scrollTop = 0;
       reading.scrollTop = 0;
       reading.focus({ preventScroll: true });
-    });
+    }
     dialog.querySelectorAll(".rc-close").forEach(button => {
       button.addEventListener("click", () => dialog.close());
     });
     dialog.addEventListener("close", () => {
       // The underlying page can reflow by several screens while the reader
       // is open on a rotating phone. Bring back the trigger only if obscured.
+      const readerButton = readerButtons[current];
       const button = readerButton.getBoundingClientRect();
       const top = (header?.getBoundingClientRect().bottom || 0) + 8;
       const card = track.getBoundingClientRect();
