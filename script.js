@@ -856,7 +856,7 @@
     // collision checks independent.
     const home = trigger && document.querySelector("main[data-home-motion]");
     const cards = home && home.querySelectorAll("#quoteForm, #gutter-checkup .gc-shell, #calculator, .special-offer, #contact");
-    const priorityActions = home && home.querySelectorAll(".hero-btns, .cta-buttons, #calendar a[href^='tel:'], .rc-controls");
+    const priorityActions = home && home.querySelectorAll(".hero-btns a, .cta-buttons, #calendar a[href^='tel:'], .rc-controls");
     const header = document.getElementById("header");
     let settling;
 
@@ -906,7 +906,7 @@
       for (const card of cards) {
         const rect = card.getBoundingClientRect();
         // A sliver of the quote card can peek into a tall phone's first screen.
-        if ((rect.top <= middle && rect.bottom > middle) ||
+        if ((scrollY > 0 && rect.top <= middle && rect.bottom > middle) ||
             (rect.top <= (top + bottom) / 2 && underButton(rect))) return true;
       }
       // Leave the actual call, estimate and review controls reachable.
@@ -965,7 +965,7 @@
     }
 
     window.addEventListener("scroll", () => {
-      if (home && innerWidth < 768) {
+      if (home) {
         clearTimeout(settling);
         settling = setTimeout(() => {
           settling = 0;
@@ -985,18 +985,22 @@
     const trigger = document.querySelector(".floating-service-trigger");
     if (!trigger || !("IntersectionObserver" in window)) return;
 
-    // The earlier soft halo used its own marker. It does not count as this pulse.
+    // Repeat the cue on a fresh homepage or refresh. Keep it quiet on Back,
+    // deep links and subsequent page views once it has played in this tab.
+    const navigation = performance.getEntriesByType("navigation")[0];
+    const homeEntry = document.querySelector("main[data-home-motion]") &&
+      !location.hash && scrollY < 1 && navigation?.type !== "back_forward";
     const visitKey = "cleanflow.servicesPulseSeen.v2";
     let storage;
     try {
       storage = window.sessionStorage;
-      if (storage.getItem(visitKey) === "seen") return;
+      if (!homeEntry && storage.getItem(visitKey) === "seen") return;
       storage.setItem(visitKey, "pending");
     } catch {
       // With storage blocked, offer the cue on an entry page, and skip return navigation.
       storage = null;
-      const navigation = performance.getEntriesByType("navigation")[0];
-      if (navigation?.type !== "navigate" || document.referrer.startsWith(location.origin + "/")) return;
+      if (!homeEntry && (navigation?.type !== "navigate" ||
+          document.referrer.startsWith(location.origin + "/"))) return;
     }
 
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -1016,7 +1020,8 @@
       if (trigger.classList.contains("services-intro")) {
         trigger.style.animationPlayState = document.hidden ? "paused" : "";
       } else if (visibleForPulse()) {
-        timer = setTimeout(start, 450);
+        // Give the headline and primary actions the first moment of attention.
+        timer = setTimeout(start, homeEntry ? 1050 : 450);
       }
     }
 
