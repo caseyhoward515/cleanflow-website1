@@ -1,0 +1,26 @@
+/* Keep the card, caption and links still, including on touch hover. */
+#service-selector .premium-service-card:hover,
+#service-selector .btn:hover,
+#service-selector .service-photo-media:hover > img {
+    transform: none;
+}
+
+@media screen and (min-width: 992px) and (min-height: 300px) and (prefers-reduced-motion: no-preference) {
+    #service-selector .card-from-left { --photo-start: -18px; }
+    #service-selector .card-from-right { --photo-start: 18px; }
+
+    /* The card clips the outside edge. Counter the slide on the caption so
+       the words stay in their final position while the photo comes in. */
+    #service-selector .premium-service-media,
+    #service-selector .service-photo-overlay {
+        transition: transform 430ms cubic-bezier(.22, .61, .36, 1);
+    }
+    #service-selector .premium-service-media.photo-ready {
+        transform: translateX(var(--photo-start));
+        transition: none;
+    }
+    #service-selector .photo-ready .service-photo-overlay {
+        transform: translateX(calc(-1 * var(--photo-start)));
+        transition: none;
+    }
+}
