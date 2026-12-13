@@ -60,7 +60,20 @@
         gap: .25rem clamp(.5rem, 2vw, 1.5rem);
     }
     .topbar .appearance-control { margin-block: 5px; }
-    .topbar .topbar-item { min-width: 0; }
+    /* Let a whole contact action move to the next line before breaking a
+       number. Long labels should reflow even at double text size. */
+    :root[data-theme] .topbar-item {
+        min-width: 0;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+    :root[data-theme] .topbar-item :is(a[href^="tel:"], a[href^="sms:"]) {
+        max-width: 100%;
+        white-space: normal;
+    }
+    :root[data-theme] :is(.topbar-item > a, main, footer, .accordion-header, .btn) {
+        overflow-wrap: anywhere;
+    }
     .topbar .topbar-item a { display: inline-flex; align-items: center; min-height: 24px; }
     .privacy-tools { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .75rem; }
 }
@@ -274,14 +287,15 @@
         border-color: #9b7945;
     }
     :root[data-theme="dark"] .warning-box::before { color: var(--cf-gold); }
+    :root[data-theme="dark"] .section-pad .grid article.service-card > p,
     :root[data-theme="dark"] .service-card > p { color: var(--cf-text); }
     :root[data-theme="dark"] .warning-content { color: var(--cf-text); }
-    :root[data-theme="dark"] :is(.rc-btn, .season-tab, .accordion-header, .accordion-content) {
+    :root[data-theme="dark"] :is(.season-tab, .accordion-header, .accordion-content) {
         color: var(--cf-text);
         background-color: var(--cf-panel);
         border-color: var(--cf-field-border);
     }
-    :root[data-theme="dark"] :is(.rc-btn:hover, .rc-btn:focus-visible, .season-tab:hover, .accordion-header:hover) {
+    :root[data-theme="dark"] :is(.season-tab:hover, .accordion-header:hover) {
         color: var(--cf-text);
         background-color: var(--cf-raised);
     }
@@ -290,8 +304,102 @@
         color: white;
     }
     :root[data-theme="dark"] .accordion-header i { color: var(--cf-link); }
-    :root[data-theme="dark"] .rc-dot::before { background: #7690a7; }
-    :root[data-theme="dark"] .rc-dot.active::before { background: var(--cf-gold); }
+    /* The angled cards keep their individual colors and the live 3D motion.
+       Light falls behind the cards, away from the reading surface. */
+    :root[data-theme="dark"] #reviews {
+        background:
+            radial-gradient(ellipse 60% 47% at 50% 44%, #25547a, transparent 100%),
+            linear-gradient(var(--cf-bg), #10263e 55%, #0c1a2c);
+    }
+    :root[data-theme="dark"] #reviews h2 { color: var(--cf-text); }
+    :root[data-theme="dark"] #reviews .rc-stage::before { opacity: .26; }
+    :root[data-theme="dark"] #reviews .rc-shadow {
+        background: radial-gradient(ellipse closest-side, #010b19cf, #06152880 60%, transparent);
+    }
+    :root[data-theme="dark"] #reviews .review-card {
+        /* Inset highlights stay on the face as it turns. */
+        box-shadow: inset 0 0 0 1px #9ddaff99, inset 0 2px 1px #c3e9ff44,
+            inset 0 -12px 22px #061a353d, inset 0 5px 16px #8acbff1c;
+    }
+    :root[data-theme="dark"] #reviews .review-card::after {
+        background-color: rgb(2 13 31 / calc(var(--dim, 0) * 1.18));
+    }
+    :root[data-theme="dark"] #reviews :is(.rc-hint, .rc-count) { color: var(--cf-muted); }
+    :root[data-theme="dark"] #reviews :is(.rc-service-link, .rc-reader-actions a, .rc-google-link a) {
+        color: var(--cf-link);
+        text-underline-offset: 3px;
+    }
+    :root[data-theme="dark"] #reviews .rc-service-link svg { color: var(--cf-gold); }
+    :root[data-theme="dark"] #reviews .review-profile { color: #bae2ff; }
+    :root[data-theme="dark"] #reviews a:is(:hover, :focus-visible) { color: white; }
+    :root[data-theme="dark"] #reviews .rc-btn {
+        color: var(--cf-text);
+        background: var(--cf-raised);
+        box-shadow: inset 0 0 0 1px #6b8da9, 0 3px 8px #04101c38;
+    }
+    :root[data-theme="dark"] #reviews .rc-btn:is(:hover, :focus-visible) {
+        background: #305276;
+        color: white;
+    }
+    :root[data-theme="dark"] #reviews .rc-sound[aria-pressed="true"] {
+        background: #b7ddff;
+        color: var(--cf-ink);
+    }
+    :root[data-theme="dark"] #reviews .rc-dot::before { background: #8ca7c0; }
+    :root[data-theme="dark"] #reviews .rc-dot:hover::before { background: white; }
+    :root[data-theme="dark"] #reviews .rc-dot.active::before {
+        background: var(--cf-gold);
+        outline-color: var(--cf-gold);
+    }
+    :root[data-theme="dark"] #reviews :focus-visible,
+    :root[data-theme="dark"] [data-review-area] a:focus-visible { outline-color: var(--cf-gold); }
+    :root[data-theme="dark"] #reviews :is(blockquote, .rc-reading) {
+        scrollbar-color: #a5cbe9 #10283c;
+    }
+    :root[data-theme="dark"] #review-reader {
+        background: var(--cf-panel);
+        color: var(--cf-text);
+        outline: 1px solid #507393;
+        box-shadow: 0 22px 90px #0009;
+    }
+    :root[data-theme="dark"] #review-reader::backdrop { background: rgb(3 12 24 / 79%); }
+    :root[data-theme="dark"] #reviews .rc-reader-title {
+        background: linear-gradient(130deg, #1d3c5a, #204a6d);
+        border-bottom-color: var(--cf-gold);
+    }
+    :root[data-theme="dark"] #reviews .rc-reading .review-stars { color: var(--cf-gold); }
+    :root[data-theme="dark"] .rc-reading p { color: var(--cf-text); }
+    :root[data-theme="dark"] .rc-reader-actions {
+        background: #112337;
+        box-shadow: inset 0 1px var(--cf-border);
+    }
+    :root[data-theme="dark"] #reviews .rc-reader-actions button {
+        background: #31567c;
+        box-shadow: inset 0 0 0 1px #92b4d4;
+    }
+    :root[data-theme="dark"] #reviews .rc-reader-actions button:hover { background: #3b6590; }
+
+    /* The assessment link belongs to Chuck's testimonial. Keep the two
+       reviews above the drainage FAQs quieter and fully readable. */
+    :root[data-theme="dark"] .drainage-testimonial {
+        background: radial-gradient(ellipse at 76% 15%, #183e53, transparent 66%), #102338;
+        --review-mark: #29506a;
+        --review-line: #41637e;
+    }
+    :root[data-theme="dark"] .drainage-testimonial .review-card {
+        background: linear-gradient(135deg, #1b364f, #182e46);
+        border-color: #426885;
+    }
+    :root[data-theme="dark"] .drainage-testimonial figcaption i { color: #afeaff; }
+    :root[data-theme="dark"] .drainage-testimonial .review-stars::after { color: #78a9ce; }
+    :root[data-theme="dark"] .drainage-testimonial > a {
+        color: #b4e1ff;
+        text-decoration: underline;
+        text-underline-offset: 4px;
+    }
+    :root[data-theme="dark"] .drainage-testimonial > a i { color: var(--cf-gold); }
+    :root[data-theme="dark"] .drainage-testimonial > a:hover { color: white; }
+
     :root[data-theme="dark"] .btn.hero-main-cta {
         background: linear-gradient(125deg, #ffd078, #f6a432);
         color: var(--cf-ink);
@@ -330,6 +438,7 @@
         background: #36282c !important;
         border-color: #b76d71 !important;
     }
+    :root[data-theme="dark"] .page-content:has(#dryer-hero) .warning-content > :is(strong, .price-highlight),
     :root[data-theme="dark"] :is(.warning-box, .sign-card) [style*="#e74c3c"] {
         color: #ffa49d !important;
     }
@@ -598,7 +707,7 @@
 
     :root[data-theme="dark"] #giQuoteForm button[type="submit"],
     :root[data-theme="dark"] #quoteForm .form-submit button,
-    :root[data-theme="dark"] #calculator :is(#showCleaningRange, #showCleaningQuote, #refinedVisit, #cleaningQuoteForm button[type="submit"]),
+    :root[data-theme="dark"] #calculator :is(#showCleaningRange, #showCleaningQuote:enabled, #refinedVisit, #cleaningQuoteForm button[type="submit"]),
     :root[data-theme="dark"] #gutter-checkup .btn-accent {
         background: var(--cf-gold);
         color: var(--cf-ink);
@@ -606,7 +715,7 @@
 
     :root[data-theme="dark"] #giQuoteForm button[type="submit"]:hover,
     :root[data-theme="dark"] #quoteForm .form-submit button:hover,
-    :root[data-theme="dark"] #calculator :is(#showCleaningRange, #showCleaningQuote, #refinedVisit, #cleaningQuoteForm button[type="submit"]):hover,
+    :root[data-theme="dark"] #calculator :is(#showCleaningRange, #showCleaningQuote:enabled, #refinedVisit, #cleaningQuoteForm button[type="submit"]):hover,
     :root[data-theme="dark"] #gutter-checkup .btn-accent:hover {
         background: #ffd07a;
         color: var(--cf-ink);
@@ -690,6 +799,22 @@
         border-inline-start-color: var(--estimate-edge);
     }
 
+    /* Invalid refinements are distinct from the active gold request and
+       the locked Sending state. Keep the correction next to the input. */
+    :root[data-theme] #calculator #showCleaningQuote:disabled {
+        color: #40576b;
+        background: #e0e8f0;
+        box-shadow: inset 0 0 0 1px #a8b7c6;
+        cursor: not-allowed;
+        transform: none;
+        transition: none;
+    }
+    :root[data-theme] #calculator #showCleaningQuote:disabled::before { display: none; }
+    :root[data-theme="dark"] #calculator #showCleaningQuote:disabled {
+        background: #2a4056;
+        color: #c2d0de;
+        box-shadow: inset 0 0 0 1px #607f98;
+    }
     :root[data-theme="dark"] #calculator #cleaningFeetError {
         color: #ffbabc;
     }
@@ -810,4 +935,15 @@
         color: white;
     }
     :root[data-theme="light"] #gutter-checkup .gc-secondary-btn:disabled { opacity: .8; }
+}
+
+/* Leave room between the navigation and the phone at enlarged text sizes. */
+@media screen and (min-width: 768px) and (max-width: 1199.98px) {
+    #header .phone-btn span { font-size: min(1rem, clamp(16px, 10vw - 62px, 20px)); }
+}
+/* A long service link must leave space for the homeowner's question. */
+@media screen and (min-width: 768px) {
+    .resource-page .resource-service-router-list li {
+        grid-template-columns: minmax(0, 1fr) minmax(190px, 45%);
+    }
 }

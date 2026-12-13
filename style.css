@@ -1974,7 +1974,7 @@ body:has(#review-reader[open]) { overflow: hidden; }
     .rc-reading { padding-block: 10px; }
 }
 /* With large type on short screens, let the entire reader scroll. */
-@media (max-height: 23em), (max-width: 18em) {
+@media (max-height: 23em), (max-height: 420px), (max-width: 18em) {
     #review-reader[open] { display: block; overflow-y: auto; overscroll-behavior: contain; }
     .rc-reading { overflow: visible; }
 }

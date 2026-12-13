@@ -5,8 +5,10 @@
   const storageKey = "cleanflow.appearance";
   let storage;
   let theme = "light";
+  let unavailable = false;
 
   function applyTheme(value) {
+    if (unavailable) return;
     theme = value === "dark" ? "dark" : "light";
     document.documentElement.dataset.theme = theme;
     for (const radio of document.querySelectorAll('cleanflow-appearance input[type="radio"]')) {
@@ -28,10 +30,9 @@
   // ordinary light page and avoid offering a switch that cannot work.
   window.addEventListener("error", event => {
     if (!event.target?.matches?.('link[rel="stylesheet"][href^="/assets/appearance.css"]')) return;
+    unavailable = true;
     document.documentElement.removeAttribute("data-theme");
-    document.addEventListener("DOMContentLoaded", () => {
-      document.querySelector("cleanflow-appearance")?.remove();
-    }, { once: true });
+    document.querySelector("cleanflow-appearance")?.remove();
   }, true);
 
   readSavedTheme();
@@ -39,7 +40,7 @@
   // Render as soon as the parser reaches the strip so its contents never jump.
   customElements.define("cleanflow-appearance", class extends HTMLElement {
     connectedCallback() {
-      if (this.childElementCount) return;
+      if (this.childElementCount || unavailable) return;
       for (const name of ["Light", "Dark"]) {
         const label = document.createElement("label");
         const radio = document.createElement("input");
