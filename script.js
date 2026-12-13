@@ -1162,15 +1162,15 @@
       const active = document.activeElement;
       if (document.body.matches(".menu-open, .radial-menu-open") ||
           (active !== document.body && !carousel.contains(active))) reflowUntil = 0;
-      if (now < reflowUntil && threshold > 0 && shownHeight() < threshold) {
-        const offset = Math.max(0, Math.min(readingOffset, room - rect.height));
-        let shift = rect.top - top - offset;
-        if (controls.contains(active)) {
-          shift = Math.max(shift, active.getBoundingClientRect().bottom + 6 - innerHeight);
-        }
-        if (Math.abs(shift) > 1) {
-          window.scrollBy({ top: shift, behavior: "instant" });
-          rect = track.getBoundingClientRect();
+      if (now < reflowUntil && threshold > 0) {
+        const focusBottom = controls.contains(active) ? active.getBoundingClientRect().bottom + 6 : -Infinity;
+        if (shownHeight() < threshold || focusBottom > innerHeight + 1) {
+          const offset = Math.max(0, Math.min(readingOffset, room - rect.height));
+          const shift = Math.max(rect.top - top - offset, focusBottom - innerHeight);
+          if (Math.abs(shift) > 1) {
+            window.scrollBy({ top: shift, behavior: "instant" });
+            rect = track.getBoundingClientRect();
+          }
         }
       }
       const shown = shownHeight();
