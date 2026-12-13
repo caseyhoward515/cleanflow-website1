@@ -41,7 +41,8 @@
 }
 
 .gutter-install-page .gi-local-proof a:hover {
-  color: var(--accent-dark);
+  color: var(--primary-dark);
+  text-decoration: underline;
 }
 
 .gutter-install-page .gi-quote-zone {
