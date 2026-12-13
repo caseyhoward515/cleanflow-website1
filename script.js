@@ -985,21 +985,24 @@
     const trigger = document.querySelector(".floating-service-trigger");
     if (!trigger || !("IntersectionObserver" in window)) return;
 
-    // Repeat the cue on a fresh homepage or refresh. Keep it quiet on Back,
-    // deep links and subsequent page views once it has played in this tab.
+    // The homepage can replay on a real return to the top. Other pages
+    // keep the existing once-per-tab cue.
+    const home = document.querySelector("main[data-home-motion]");
     const navigation = performance.getEntriesByType("navigation")[0];
-    const homeEntry = document.querySelector("main[data-home-motion]") &&
-      !location.hash && scrollY < 1 && navigation?.type !== "back_forward";
+    const returnZone = 64;
+    const rearmDistance = 240;
+    let pending = !home || (!location.hash && scrollY < 1 && navigation?.type !== "back_forward");
+    let away = home && scrollY >= rearmDistance;
     const visitKey = "cleanflow.servicesPulseSeen.v2";
     let storage;
     try {
       storage = window.sessionStorage;
-      if (!homeEntry && storage.getItem(visitKey) === "seen") return;
-      storage.setItem(visitKey, "pending");
+      if (!home && storage.getItem(visitKey) === "seen") return;
+      if (pending) storage.setItem(visitKey, "pending");
     } catch {
       // With storage blocked, offer the cue on an entry page, and skip return navigation.
       storage = null;
-      if (!homeEntry && (navigation?.type !== "navigate" ||
+      if (!home && (navigation?.type !== "navigate" ||
           document.referrer.startsWith(location.origin + "/"))) return;
     }
 
@@ -1011,7 +1014,8 @@
     let timer;
 
     function visibleForPulse() {
-      return !document.hidden && !motion.matches && trigger.getClientRects().length > 0 &&
+      return (!home || scrollY <= returnZone) && !document.hidden && !motion.matches &&
+        trigger.getClientRects().length > 0 &&
         getComputedStyle(trigger).visibility === "visible";
     }
 
@@ -1019,10 +1023,26 @@
       clearTimeout(timer);
       if (trigger.classList.contains("services-intro")) {
         trigger.style.animationPlayState = document.hidden ? "paused" : "";
-      } else if (visibleForPulse()) {
+      } else if (pending && visibleForPulse()) {
         // Give the headline and primary actions the first moment of attention.
-        timer = setTimeout(start, homeEntry ? 1050 : 450);
+        timer = setTimeout(start, home && !away ? 1050 : 450);
       }
+    }
+
+    // A short bounce at the top must not replay the cue. Use the actual
+    // scroll position so swipes, Home and the back-to-top arrow behave alike.
+    if (home) {
+      window.addEventListener("scroll", () => {
+        if (scrollY >= rearmDistance && !away) {
+          away = true;
+          pending = false;
+          clearTimeout(timer);
+          trigger.classList.remove("services-intro");
+        } else if (scrollY <= returnZone && (away || pending)) {
+          pending = true;
+          schedule();
+        }
+      }, { passive: true });
     }
 
     function stopWatching() {
@@ -1033,34 +1053,37 @@
     }
 
     function start() {
-      if (!visibleForPulse()) return;
+      if (!pending || !visibleForPulse()) return;
       try {
-        if (storage?.getItem(visitKey) === "seen") {
+        if (!home && storage?.getItem(visitKey) === "seen") {
           stopWatching();
           return;
         }
       } catch {
         storage = null;
       }
+      pending = false;
+      away = false;
       trigger.classList.add("services-intro");
     }
 
-    // A conversion card or open menu pauses the same pulse in CSS.
-    // Do not spend the visit's cue until both rings have finished.
+    // Mark the visit only after both rings finish. Keep listening on the
+    // homepage for the next trip down the page and back.
     trigger.addEventListener("animationend", event => {
       if (event.target !== trigger || event.animationName !== "services-intro-pulse") return;
       trigger.classList.remove("services-intro");
       try {
         storage?.setItem(visitKey, "seen");
       } catch {
-        // This page still plays it once if storage becomes unavailable mid-visit.
+        // Scroll handling does not depend on storage.
       }
-      stopWatching();
+      if (!home) stopWatching();
     }, listen);
 
     trigger.addEventListener("animationcancel", event => {
       if (event.target !== trigger || event.animationName !== "services-intro-pulse") return;
       trigger.classList.remove("services-intro");
+      if (!away) pending = true;
       schedule();
     }, listen);
     window.addEventListener("pageshow", schedule, listen);
