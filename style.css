@@ -2,7 +2,28 @@
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
-body { font-family: 'Poppins', sans-serif; color: var(--dark); overflow-x: hidden; background-color: var(--light); }
+/* Clone 72: a stand-in font sized to Poppins, so text keeps its width and line
+   height while Poppins downloads. Arial (Windows, Apple) or Roboto (Android) is
+   scaled to Poppins' metrics; when Poppins arrives nothing moves. */
+@font-face {
+    font-family: "Poppins Fallback";
+    src: local("Arial"), local("ArialMT"), local("Roboto"), local("Roboto-Regular"), local("Liberation Sans"), local("LiberationSans");
+    font-weight: 100 500;
+    size-adjust: 113.5%;
+    ascent-override: 92.5%;
+    descent-override: 30.84%;
+    line-gap-override: 8.81%;
+}
+@font-face {
+    font-family: "Poppins Fallback";
+    src: local("Arial Bold"), local("Arial-BoldMT"), local("Roboto Bold"), local("Roboto-Bold"), local("Liberation Sans Bold"), local("LiberationSans-Bold");
+    font-weight: 600 900;
+    size-adjust: 115.4%;
+    ascent-override: 91%;
+    descent-override: 30.3%;
+    line-gap-override: 8.66%;
+}
+body { font-family: 'Poppins', 'Poppins Fallback', sans-serif; color: var(--dark); overflow-x: hidden; background-color: var(--light); }
 
 body.menu-open, body.radial-menu-open { overflow: hidden; }
 
@@ -154,6 +175,8 @@ nav ul li a:hover::after, nav ul li a.active::after { width: 100%; }
 .phone-btn:hover { background-color: var(--primary-dark); color: var(--accent); transform: translateY(-3px); }
 
 .phone-btn i { font-size: 18px; color: var(--accent); }
+/* Clone 72: the icon keeps its size before the icon font arrives, so the call button cannot grow. */
+.phone-btn i { display: inline-block; flex: none; width: 1em; line-height: 1; text-align: center; }
 
 .floating-service-trigger {
     transition-property: background-color, box-shadow;
