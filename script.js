@@ -491,6 +491,14 @@
         "radial-menu-open"
       );
 
+      // Clone 71: tell analytics.js a visitor opened the wheel. The signal
+      // carries no details; analytics.js decides whether to count it.
+      if (event && event.currentTarget) {
+        event.currentTarget.dispatchEvent(
+          new CustomEvent("cleanflow:wheelopen", { bubbles: true })
+        );
+      }
+
       const firstFocusable =
         radialClose ||
         radialOverlay.querySelector("a");

@@ -67,6 +67,14 @@
         });
       }, { once: true });
     }
+    // Clone 71: count each Services wheel opened from the floating button.
+    // No parameters: GA adds the page itself, and nothing about the visitor.
+    document.addEventListener("cleanflow:wheelopen", event => {
+      if (event.target.matches?.(".floating-service-trigger")) {
+        gtag("event", "services_wheel_open");
+      }
+    });
+
     const tag = document.createElement("script");
     tag.async = true;
     tag.src = "https://www.googletagmanager.com/gtag/js?id=" + measurementId;
