@@ -362,13 +362,27 @@
     const ring = row.querySelector(".cf73-ring");
     if (!ring.animate) return;
     used.add(row);
+    const delay = Math.max(0, arrivals.get(row) - performance.now()) + 40;
     const pulse = ring.animate([
       { transform: "scale(.97)", opacity: 0 },
       { transform: "scale(1.06)", opacity: .56, offset: .18 },
       { transform: "scale(1.43)", opacity: 0 }
-    ], { duration: 420, delay: Math.max(0, arrivals.get(row) - performance.now()) + 40, easing: "ease-out" });
-    pulses.set(row, pulse);
-    pulse.onfinish = () => pulses.delete(row);
+    ], { duration: 420, delay, easing: "ease-out" });
+
+    // Lift the cap out of its socket, show the rim, then seat it again.
+    // Share the ring's one-shot and interrupt rules. The hit area never moves.
+    const cap = row.querySelector(".cf73-face");
+    const seated = "perspective(155px) translate3d(0,-2px,0) rotateY(0deg) rotateX(0deg)";
+    const lift = cap.animate([
+      { transform: seated, easing: "cubic-bezier(.26,.04,.25,1)" },
+      { transform: "perspective(155px) translate3d(0,-7px,28px) rotateY(-51deg) rotateX(24deg)",
+        offset: .38, easing: "cubic-bezier(.45,0,.18,1)" },
+      { transform: "perspective(155px) translate3d(0,-3px,9px) rotateY(16deg) rotateX(-9deg)",
+        offset: .77, easing: "ease-in-out" },
+      { transform: seated }
+    ], { duration: 760, delay });
+    pulses.set(row, { cancel() { pulse.cancel(); lift.cancel(); } });
+    lift.onfinish = () => pulses.delete(row);
   }
   const rows = new MutationObserver(changes => {
     for (const { target } of changes) {
@@ -450,13 +464,32 @@
   if (!loaded) window.addEventListener("load", () => { loaded = true; updateArt(); }, { once: true });
 
   // Observe only the final active panel after the existing tab handler finishes.
+  // On short screens a visitor can change tabs before the gutter is visible.
+  // Only a changed tab can arm this observer, never the default spring panel.
+  let waiting;
+  const stopWaiting = () => {
+    waiting?.disconnect();
+    waiting = null;
+  };
+  function settle(scene) {
+    if (visible(scene)) return scene.classList.add("cf73-change");
+    const watch = new IntersectionObserver(entries => {
+      if (watch !== waiting || current !== scene || still() ||
+          entries[entries.length - 1]?.intersectionRatio < .8) return;
+      stopWaiting();
+      scene.classList.add("cf73-change");
+    }, { rootMargin: "-" + (header?.offsetHeight || 0) + "px 0px 0px", threshold: .8 });
+    waiting = watch;
+    watch.observe(scene);
+  }
   const panels = new MutationObserver(() => {
     const next = selected();
     if (next === current) return;
+    stopWaiting();
     current?.classList.remove("cf73-change");
     current = next;
     updateArt();
-    if (current && !still() && visible(current)) current.classList.add("cf73-change");
+    if (current && !still()) settle(current);
   });
   guide.querySelectorAll(".season-content").forEach(panel =>
     panels.observe(panel, { attributes: true, attributeFilter: ["class"] }));
@@ -466,6 +499,7 @@
 
   function sync() {
     if (still()) {
+      stopWaiting();
       for (const row of pulses.keys()) retire(row);
       current?.classList.remove("cf73-change");
     }

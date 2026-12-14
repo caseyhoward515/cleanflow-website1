@@ -761,10 +761,14 @@ main[data-home-motion] ~ .floating-service-trigger {
     #calendar .season-tab .cf73-cue { color: currentColor; }
 }
 
-@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
-    #calendar .cf73-change .cf73-model { animation: cf73-settle 360ms cubic-bezier(.22,.79,.32,1) both; }
+/* Let the existing panel fade reveal the broadest part of the turn.
+   The JS guard and forced-colors rule above keep high-contrast mode still. */
+@media (prefers-reduced-motion: no-preference) {
+    #calendar .cf73-change .cf73-model { animation: cf73-settle 780ms ease-in-out both; }
 }
 @keyframes cf73-settle {
     from { transform: rotateX(-16deg) rotateY(-13deg) translateZ(-16px); }
+    36% { transform: rotateX(-22deg) rotateY(-37deg) translateZ(8px); }
+    78% { transform: rotateX(5deg) rotateY(9deg) translateZ(4px); }
     to { transform: rotateX(0deg) rotateY(0deg) translateZ(0); }
 }
