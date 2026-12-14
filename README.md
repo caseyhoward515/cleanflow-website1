@@ -45,26 +45,40 @@ solutions.
 
 ```text
 cleanflow-website1/
-├── assets/
-│   ├── brand/
-│   │   ├── cleanflow-mascot.png
-│   │   ├── hero-pattern.svg
-│   │   └── og-image.source.html
-│   ├── og-image.png
-│   └── README.md
+├── index.html                    Homepage
+├── services.html                 Services overview
+├── about.html
+├── resources.html                Resources hub
+├── privacy.html                  Privacy & cookies (own styles, loads no site scripts)
 ├── services/
 │   ├── gutter-cleaning.html
 │   ├── gutter-installation.html
-│   └── dryer-vent-cleaning.html
-├── index.html
-├── services.html
-├── about.html
-├── script.js
-├── cleaning-calculator.js
+│   ├── underground-downspout-drainage.html
+│   ├── dryer-vent-cleaning.html
+│   ├── gutter-installation.js    Installation page: planner, estimator, mobile dock
+│   ├── gutter-installation.css
+│   ├── gutter-conversion.css
+│   └── gutter-hardening.css
+├── resources/
+│   ├── why-gutters-overflow-dayton-ohio.html
+│   └── resources.css
+├── assets/
+│   ├── home-motion.css / .js     Homepage only: card entrances, drain scene, Services heartbeat
+│   ├── services-motion.css / .js Services page only: desktop photo reveal
+│   ├── site-photography.css
+│   ├── brand/                    Logo, mascot, favicon master, hero pattern, OG image source
+│   ├── work/                     CleanFlow job photography (WebP)
+│   ├── og-*.png, og-*.jpg        Social sharing images
+│   ├── *.svg                     Calculator illustrations
+│   └── README.md                 Asset ownership and licensing
+├── integrations/quote-sms/       Apps Script for lead text alerts (not deployed)
+├── script.js                     Shared behaviour for every page except privacy
+├── analytics.js                  GA4 and form sending (see Analytics)
+├── cleaning-calculator.js        Gutter-cleaning cost calculator (home, gutter cleaning)
 ├── style.css
-├── sitemap.xml
-├── robots.txt
-├── vercel.json
+├── favicon.ico, apple-touch-icon.png
+├── sitemap.xml, robots.txt
+├── vercel.json, .vercelignore
 ├── README.md
 └── LICENSE
 ```
@@ -86,16 +100,22 @@ Every asset and its ownership or licensing basis is recorded in
 | Home | `index.html` | `/` | n/a (root) |
 | Services overview | `services.html` | `/services` | yes |
 | About | `about.html` | `/about` | yes |
+| Resources | `resources.html` | `/resources` | yes |
+| Why gutters overflow (article) | `resources/why-gutters-overflow-dayton-ohio.html` | `/resources/why-gutters-overflow-dayton-ohio` | yes |
 | Gutter cleaning | `services/gutter-cleaning.html` | `/services/gutter-cleaning` | yes |
 | Seamless gutter installation | `services/gutter-installation.html` | `/services/gutter-installation` | yes |
+| Underground downspout drainage | `services/underground-downspout-drainage.html` | `/services/underground-downspout-drainage` | yes |
 | Dryer vent cleaning | `services/dryer-vent-cleaning.html` | `/services/dryer-vent-cleaning` | yes |
+| Privacy & cookies | `privacy.html` | `/privacy.html` | no (served by file name) |
 
-All six routes appear in `sitemap.xml`, and each page's canonical URL is the clean
-URL above. Internal links throughout the site use these clean paths.
+The first nine routes appear in `sitemap.xml`; the privacy page does not. Each
+page's canonical URL is the URL above. Internal links throughout the site use
+these paths.
 
-Gutter repairs, gutter guards, and underground drainage are currently sections on
-`/services` (`#gutter-repairs-service`, `#gutter-protection-service`,
-`#underground-drainage-service`) rather than dedicated pages.
+Gutter repairs and gutter guards are sections on `/services`
+(`#gutter-repairs-service`, `#gutter-protection-service`) rather than dedicated
+pages. Underground drainage has its own page and also keeps a section on
+`/services` (`#underground-drainage-service`).
 
 ---
 
@@ -106,14 +126,44 @@ page only wires up the components it actually contains.
 
 | Component | Notes |
 | --- | --- |
-| Service wheel | A complete six-service static fallback ships in every page. JavaScript enhances that markup and only fills the overlay if a page shipped it empty. Exactly one floating trigger is guaranteed. |
+| Service wheel | A complete six-service static fallback ships in every page except the privacy page. JavaScript enhances that markup and only fills the overlay if a page shipped it empty. Exactly one floating trigger is guaranteed. |
 | Mobile navigation | Toggle button with `aria-expanded` / `aria-controls`, Escape to close, and focus moved into and restored out of the menu. |
 | Cost calculator | The homepage and gutter-cleaning page share one calculator. Home size and stories give a price range and the option to request a free on-site estimate. Optional refinements cover roof shape, room for a ladder, gutter length and debris. Some steep sections add $45 to the high end. A mostly steep roof or difficult ground adds $45 to both ends, once even when both apply. |
 | CleanFlow Checkup | Guided questionnaire that assembles a summary, preselects the quote form's service, and posts to Formspree as `multipart/form-data` with optional photos. Photos are validated client-side for type, per-file size, and total size before submit. |
 | Review carousel | Auto-advancing with pause control, dot navigation with `aria-current`, and reduced-motion handling. |
 | Accordions | Semantic buttons with `aria-expanded` and `aria-controls`. |
 | Seasonal tabs | Full `tablist` / `tab` / `tabpanel` pattern with arrow, Home, and End key navigation. |
-| Reduced motion | When `prefers-reduced-motion: reduce` is set, infinite pulses stop, transitions are neutralised, and AOS attributes are stripped so content stays visible without animating. |
+| Reduced motion | When `prefers-reduced-motion: reduce` is set, infinite pulses stop (including the homepage Services heartbeat), card entrances and the drain-scene water loop do not run, transitions are neutralised, and the review carousel does not auto-advance. Content stays visible without animating. |
+
+---
+
+## Intentional behaviour — do not "fix"
+
+These can look like bugs or clutter during a tidy-up. Each one is deliberate
+and approved by the owner. Change them only with the owner's approval.
+
+- **Services heartbeat (homepage).** The floating Services button pulses for
+  the whole visit: two gold rings, then a rest, every 6 seconds
+  (`services-heartbeat` and `services-heartbeat-ring` in
+  `assets/home-motion.css`). It pauses while pressed and holds still while the
+  house-and-water drain scene is on screen.
+- **Services cue (other pages).** Other pages play two gold rings once per
+  browser tab, and skip them if the homepage was already opened in that tab
+  (`initServicesIntro` in `script.js`).
+- **The Services button steps aside.** It hides while a menu is open. On the
+  homepage it also hides when the quote form, the Checkup, the calculator, the
+  special offer or the contact section reaches the middle of the screen, or
+  when it would cover a call, estimate or review control. On other pages it
+  hides while a quote form, the calculator, the Checkup, the gutter planner or
+  a review area is on screen, or when it would cover a link or button
+  (`initShortcutClearance` in `script.js`). This keeps eyes and taps on the
+  conversion cards.
+- **Drain-scene loop (homepage).** After the first pass draws the pipe, water
+  runs to the pop-up emitter again about every 4 seconds while at least 70% of
+  the scene is visible. It stops when the scene leaves the screen, the tab is
+  hidden or a menu is open (`assets/home-motion.js`).
+- **Reduced motion.** With `prefers-reduced-motion: reduce`, none of the above
+  animates. The button and the scene stay visible and still.
 
 ---
 
@@ -127,15 +177,35 @@ the corresponding part of the page degrades.
 | --- | --- | --- | --- |
 | Poppins | `fonts.googleapis.com` / `fonts.gstatic.com` | Site typeface | Falls back to the system sans-serif |
 | Font Awesome Free 6.4.0 | `cdn.jsdelivr.net` | All icons, including the CSS pseudo-element glyphs | Icons do not render |
-| AOS 2.3.4 | `cdn.jsdelivr.net` | Scroll-reveal animations | Handled: `initAOS` strips `data-aos` when reduced motion is requested, and the reduced-motion stylesheet keeps `[data-aos]` content visible |
 | Formspree | `formspree.io` | Quote form and CleanFlow Checkup submissions | Form submissions fail; the phone and text fallback is always shown |
+| Google Analytics 4 | `www.googletagmanager.com` | Visit and lead measurement, production only (see [Analytics](#analytics)) | Nothing on the page changes; visits are not measured |
 | — | — | Imagery is **not** an external dependency. Every image is tracked in `assets/`, or drawn with CSS. See [`assets/README.md`](assets/README.md). | — |
 
-Both CDN dependencies are version-pinned. Icons still come from the Font
-Awesome CDN; bringing them in-repo is not yet done. **Imagery is already
-local** — the site references no external image host.
+The Font Awesome CDN link is version-pinned. Icons still come from that CDN;
+bringing them in-repo is not yet done. **Imagery is already local** — the site
+references no external image host.
 
-There is no analytics, tag manager, or tracking script on the site.
+---
+
+## Analytics
+
+`analytics.js` loads Google Analytics 4 (measurement ID `G-6H7V6QZYK5`) only on
+`www.cleanflowohio.com` and `cleanflowohio.com`. On Vercel previews
+(`*.vercel.app`) it loads no analytics and sends no form submissions: forms
+show "Preview only", and a `form-action 'none'` header blocks them as a
+backstop.
+
+Events sent on production:
+
+| Event | When | Parameters |
+| --- | --- | --- |
+| Page views | GA4's default page tracking | GA4 defaults |
+| `generate_lead` | Once per form submission that Formspree confirms | `form_name` (`quote`, `checkup` or `gutter_installation`), plus `lead_source: gutter_cleaning_calculator` for estimate requests from the calculator |
+| `services_wheel_open` | Each time a visitor opens the Services wheel from the floating Services button (added in Clone 71) | None |
+
+No event includes a name, phone number, address, notes or photos. Google
+signals are off (`allow_google_signals: false`). GA4 sets first-party cookies
+(`_ga` and `_ga_6H7V6QZYK5`), which `privacy.html` discloses.
 
 ---
 
@@ -173,10 +243,14 @@ python3 -c "import json"   # JSON-LD blocks are parsed in CI-style scripts
 
 This project is configured for deployment on Vercel. `vercel.json` provides:
 
-- Clean-URL rewrites for `/services`, `/about`, and the three service pages
+- Clean-URL rewrites for `/services`, `/about`, `/resources`, the overflow
+  article, and the four service pages
 - A permanent non-www to www redirect
-- Long-lived caching for static image formats
-- `must-revalidate` for HTML
+- Long-lived, immutable caching for image formats
+- `max-age=0, must-revalidate` for everything else, including HTML, CSS and
+  JavaScript
+- On `*.vercel.app` previews only, a `form-action 'none'` content security
+  policy, so preview forms cannot post anywhere
 
 ---
 
