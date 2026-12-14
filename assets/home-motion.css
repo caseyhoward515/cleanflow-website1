@@ -406,3 +406,365 @@ main[data-home-motion] ~ .floating-service-trigger {
     #hero .hero-content p { font-size: .9rem; line-height: 1.38; margin-bottom: 8px; }
     #hero .hero-btns .btn { font-size: 12px; }
 }
+
+/* Clone 73 | Calculator edge, Signs and the Seasonal guide. */
+#signs {
+    --cf73-gap: clamp(12px, 3.3vw, 20px);
+    position: relative;
+    padding: clamp(60px, 8.5vw, 92px) 0 30px;
+    background: radial-gradient(ellipse 65% 210px at 50% 0, #dcecff, rgba(220, 236, 255, 0)),
+                linear-gradient(#edf6ff, #f5f9fd 300px);
+}
+#signs .cf73-wave {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: clamp(26px, 4vw, 50px);
+    pointer-events: none;
+}
+#signs .section-header h2, #calendar .section-header h2 {
+    line-height: 1.23;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+    margin-bottom: 18px;
+}
+#signs .section-header p, #calendar .section-header p {
+    line-height: 1.55;
+    margin-bottom: 12px;
+}
+#signs .signs-grid {
+    max-width: 1000px;
+    margin: 22px auto 0;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    align-items: start;
+}
+@media (min-width: 62rem) {
+    #signs .signs-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 18px; }
+}
+#signs .sign-card {
+    min-width: 0;
+    height: auto;
+    padding: 0;
+    border: 1px solid #d6e4ef;
+    border-radius: 17px;
+    box-shadow: 0 2px 0 #dde8f2, 0 7px 16px #15365709;
+}
+#signs .sign-card:hover { box-shadow: 0 2px 0 #c3d7ea, 0 7px 20px #15365713; }
+#signs .sign-card.active {
+    border-color: #b0cce3;
+    box-shadow: inset 3px 0 var(--accent), 0 2px 0 #c9dded, 0 10px 26px #1536570e;
+}
+#signs .sign-heading { margin: 0; font-size: clamp(1rem, 2vw, 1.13rem); line-height: 1.3; }
+#signs .sign-toggle {
+    display: grid;
+    grid-template-columns: 38px minmax(0, 1fr) 32px;
+    align-items: center;
+    gap: clamp(10px, 2vw, 16px);
+    min-height: 68px;
+    padding: 12px var(--cf73-gap);
+    border-radius: 16px;
+    text-align: start;
+    overflow-wrap: anywhere;
+}
+#signs .sign-toggle > i {
+    margin: 0;
+    text-align: center;
+    font-size: 21px;
+    line-height: 38px;
+    border-radius: 12px;
+    background: linear-gradient(#fff9ec, #fff2d7);
+    box-shadow: inset 0 0 0 1px #f9e7be;
+}
+
+/* Move only the face. The button and its keyboard target stay fixed. */
+#signs .cf73-key {
+    position: relative;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    color: #24538a;
+    background: #afc8de;
+    box-shadow: inset 0 1px 4px #102f5340, 0 1px 0 white;
+    pointer-events: none;
+}
+#signs .cf73-face {
+    display: grid;
+    place-items: center;
+    position: absolute;
+    inset: 1px;
+    border: 1px solid #abc6dd;
+    border-radius: inherit;
+    background: linear-gradient(white, #e0edf8);
+    box-shadow: 0 3px 0 #8eabc6, 0 5px 6px #173c6426, inset 0 1px white;
+    transform: translateY(-2px);
+}
+#signs .cf73-face::before, #signs .cf73-face::after {
+    content: "";
+    width: 14px;
+    height: 0;
+    border-top: 2px solid currentColor;
+    grid-area: 1 / 1;
+}
+#signs .cf73-face::after { transform: rotate(90deg); }
+#signs .sign-toggle[aria-expanded="true"] .cf73-face {
+    transform: translateY(0);
+    color: white;
+    border-color: #13385e;
+    background: linear-gradient(#12365e, #225287);
+    box-shadow: inset 0 3px 4px #061d3f85, 0 1px white;
+}
+#signs .sign-toggle[aria-expanded="true"] .cf73-face::after { visibility: hidden; }
+#signs .cf73-ring {
+    position: absolute;
+    inset: -1px;
+    border: 1.5px solid #4384b8;
+    border-radius: 50%;
+    opacity: 0;
+}
+
+/* The original 0fr/1fr accordion still has a single child. */
+#signs .cf73-answer { min-height: 0; min-width: 0; overflow: hidden; margin: 0 var(--cf73-gap); }
+#signs .cf73-answer > p {
+    margin: 0;
+    padding-top: 12px;
+    line-height: 1.6;
+    color: #253f57;
+    border-top: 1px solid #e5edf6;
+}
+#signs .cf73-next {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 0;
+    position: relative;
+    isolation: isolate;
+    min-height: 48px;
+    margin: 16px 6px 20px;
+    padding: 11px 42px 11px 16px;
+    max-width: calc(100% - 12px);
+    border-radius: 24px;
+    color: #1e4c7a;
+    font-weight: 700;
+    line-height: 1.4;
+    text-align: center;
+    overflow-wrap: anywhere;
+    transition-property: color, background-color, border-color;
+}
+#signs .cf73-next::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: -1;
+    background: linear-gradient(white 44%, #eff6fe);
+    box-shadow: inset 0 0 0 1.5px #376ea6, 0 2px 0 #85a9ca, 0 5px 8px #1242710f;
+}
+#signs .cf73-next::after {
+    content: "";
+    position: absolute;
+    right: 20px;
+    top: calc(50% - 4px);
+    width: 8px;
+    height: 8px;
+    border-top: 2px solid currentColor;
+    border-right: 2px solid currentColor;
+    transform: rotate(45deg);
+    pointer-events: none;
+}
+#signs .cf73-next:hover { text-decoration: underline; }
+#signs .cf73-next:active::before { box-shadow: inset 0 0 0 1.5px #285989, inset 0 2px 4px #11416d25; }
+@media (max-width: 30rem) {
+    #signs .cf73-next { width: calc(100% - 12px); }
+}
+/* Hide instantly on close. A zero rect keeps both shortcut collision checks clear
+   without changing the height measured by the original grid transition. */
+#signs .sign-card:not(.active) .cf73-next { visibility: hidden; transform: scale(0); }
+#signs .sign-toggle, #signs .cf73-next, #calendar .season-tab {
+    scroll-margin-block: calc(var(--header-height, 84px) + 16px) 100px;
+}
+#signs .sign-toggle:focus-visible, #signs .cf73-next:focus-visible, #calendar .season-tab:focus-visible {
+    outline: 3px solid #145ba6;
+    outline-offset: 3px;
+}
+#signs .sign-toggle:focus-visible { outline-offset: -4px; }
+
+#signs .cf73-divider {
+    max-width: 700px;
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    margin: clamp(32px, 5vw, 48px) auto 0;
+    pointer-events: none;
+}
+#signs .cf73-divider::before, #signs .cf73-divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, #96b8d3);
+}
+#signs .cf73-divider::after { transform: scaleX(-1); }
+#signs .cf73-divider span {
+    width: 14px;
+    height: 14px;
+    border-radius: 2px 70% 70% 70%;
+    transform: rotate(45deg);
+    background: radial-gradient(circle at 42% 72%, white 4%, #ffd483 18%, var(--accent) 68%);
+    box-shadow: 1px 1px 1px #d1e6f7;
+}
+#calendar {
+    padding: 0 0 clamp(40px, 6vw, 64px);
+    background: linear-gradient(#f5f9fd, #edf5fc 44%, var(--light));
+}
+#calendar .section-header a { text-decoration: underline; text-underline-offset: 3px; }
+#calendar .container { container-type: inline-size; }
+#calendar .season-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-width: 660px;
+    margin: 24px auto 20px;
+    padding: 6px;
+    gap: 6px;
+    background: #e1edf7;
+    border: 1px solid #ccdeed;
+    box-shadow: inset 0 2px 4px #21406115, 0 1px white;
+    border-radius: 20px;
+}
+#calendar .season-tab {
+    border-radius: 14px;
+    min-height: 48px;
+    margin: 0;
+    padding: 8px 6px;
+    font-size: 1rem;
+    line-height: 1.3;
+    color: #173c64;
+    overflow-wrap: anywhere;
+    box-shadow: inset 0 1px white, 0 2px 0 #acc5db, 0 3px 5px #1639570e;
+}
+#calendar .season-tab:hover { background-color: #f4f9ff; }
+#calendar .season-tab.active {
+    color: white;
+    background-color: #204e82;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+    box-shadow: inset 0 3px 6px #0b29488c, 0 1px white;
+}
+#calendar .season-tab:active { box-shadow: inset 0 3px 7px #11345e50; }
+#calendar .cf73-cue { width: 1.1em; font-size: .92em; pointer-events: none; }
+#calendar [data-season="spring"] .cf73-cue { color: #31764e; }
+#calendar [data-season="summer"] .cf73-cue { color: #b36a07; }
+#calendar [data-season="fall"] .cf73-cue { color: #b94314; }
+#calendar [data-season="winter"] .cf73-cue { color: #337db4; }
+#calendar .season-tab.active .cf73-cue { color: white; }
+@container (min-width: 28rem) {
+    #calendar .season-tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@container (max-width: 19rem) {
+    #calendar .season-tab .cf73-cue { display: none; }
+}
+#calendar .season-content { max-width: 800px; margin-inline: auto; }
+#calendar .season-card {
+    padding: clamp(16px, 3.8vw, 32px);
+    border: 1px solid #ccdeed;
+    border-radius: 22px;
+    box-shadow: 0 3px 0 #e4eef7, 0 4px 0 #c3d5e6, 0 8px 0 white, 0 9px 0 #cedeea, 0 16px 30px #1d416913;
+}
+#calendar .season-header {
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr);
+    gap: 6px 12px;
+    margin-bottom: 18px;
+    border-bottom: 1px solid #ddeaf4;
+    padding-bottom: 14px;
+}
+#calendar .season-icon { font-size: 28px; text-align: center; }
+#calendar .season-title { font-size: clamp(1.13rem, 2.6vw, 1.5rem); line-height: 1.25; overflow-wrap: anywhere; }
+#calendar .season-card p { line-height: 1.6; }
+#calendar .season-card .btn { white-space: normal; max-width: 100%; text-align: center; line-height: 1.45; }
+
+/* Reserve one 2:1 slot before the image arrives. */
+#calendar .cf73-defs { position: absolute; pointer-events: none; }
+#calendar .cf73-scene {
+    position: relative;
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: min(100%, 208px);
+    aspect-ratio: 2;
+    pointer-events: none;
+    perspective: 600px;
+}
+@supports not (aspect-ratio: 2 / 1) {
+    #calendar .cf73-scene::before { content: ""; display: block; padding-top: 50%; }
+}
+@container (min-width: 30rem) {
+    #calendar .season-header { grid-template-columns: 32px minmax(0, 1fr) min(47%, 224px); }
+    #calendar .cf73-scene { grid-column: 3; width: 100%; }
+}
+#calendar .cf73-model, #calendar .cf73-plane {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    pointer-events: none;
+}
+#calendar .cf73-model { transform-style: preserve-3d; }
+#calendar .cf73-back { transform: translateZ(-9px) scale(1.015); }
+#calendar .cf73-front { transform: translateZ(9px) scale(.985); }
+
+/* One 3:2 image contains four equally sized 3:2 views. */
+#calendar .cf73-photo-frame {
+    display: block;
+    position: absolute;
+    top: 0;
+    left: 12.5%;
+    width: 75%;
+    height: 100%;
+    overflow: hidden;
+}
+#calendar .cf73-photo-frame > img {
+    display: block;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 200%;
+    height: 200%;
+    max-width: none;
+    max-height: none;
+}
+#calendar [data-view="summer"] .cf73-photo-frame > img,
+#calendar [data-view="winter"] .cf73-photo-frame > img { left: -100%; }
+#calendar [data-view="fall"] .cf73-photo-frame > img,
+#calendar [data-view="winter"] .cf73-photo-frame > img { top: -100%; }
+#calendar .cf73-has-art > .cf73-plane { visibility: hidden; }
+
+@media (prefers-reduced-motion: no-preference) {
+    #signs .cf73-face { transition: transform 135ms cubic-bezier(.2,.75,.32,1); }
+    #signs .sign-toggle:active .cf73-face { transform: translateY(0); transition-duration: 75ms; }
+    #signs .cf73-next::before { transition: transform 90ms ease-out; }
+    #signs .cf73-next:active::before { transform: translateY(2px); }
+}
+@media (forced-colors: active) {
+    #signs .cf73-face, #calendar .season-tab { border: 2px solid ButtonText; background: ButtonFace; color: ButtonText; }
+    #signs .sign-toggle[aria-expanded="true"] .cf73-face, #calendar .season-tab.active {
+        color: HighlightText;
+        background: Highlight;
+        border: 2px solid Highlight;
+    }
+    #signs .cf73-divider, #signs .cf73-wave, #calendar .cf73-scene, #signs .cf73-next::before { display: none; }
+    #signs .cf73-next { border: 2px solid LinkText; color: LinkText; }
+    #signs .sign-toggle:focus-visible, #signs .cf73-next:focus-visible, #calendar .season-tab:focus-visible { outline-color: Highlight; }
+    #calendar .season-header { grid-template-columns: 32px minmax(0, 1fr); }
+    #calendar .season-tab .cf73-cue { color: currentColor; }
+}
+
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    #calendar .cf73-change .cf73-model { animation: cf73-settle 360ms cubic-bezier(.22,.79,.32,1) both; }
+}
+@keyframes cf73-settle {
+    from { transform: rotateX(-16deg) rotateY(-13deg) translateZ(-16px); }
+    to { transform: rotateX(0deg) rotateY(0deg) translateZ(0); }
+}

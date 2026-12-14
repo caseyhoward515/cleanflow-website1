@@ -301,3 +301,183 @@
       .forEach(item => item.classList.add("cf-wait"));
   }
 })();
+
+/* Clone 73. The existing button, tab, shortcut and jump handlers own all actions. */
+(() => {
+  "use strict";
+  const signs = document.querySelector("main[data-home-motion] #signs");
+  const guide = document.querySelector("main[data-home-motion] #calendar");
+  if (!signs || !guide) return;
+
+  // Focus only. Let the original toggle and delegated jump run exactly once.
+  signs.addEventListener("click", event => {
+    const toggle = event.target.closest('.sign-toggle[aria-expanded="true"]');
+    if (toggle && toggle.closest(".sign-card").querySelector(".sign-content").contains(document.activeElement)) {
+      toggle.focus({ preventScroll: true });
+    }
+    if (event.defaultPrevented || event.button !== 0 || event.altKey || event.ctrlKey ||
+        event.metaKey || event.shiftKey || !event.target.closest('.cf73-next[href="#gutter-checkup"]')) return;
+
+    // When the invitation is hidden, visit() can't focus its H2. Leave focus on
+    // the current question, result or receipt without opening the phone keyboard.
+    if (!document.querySelector("#gcInvite.is-hidden")) return;
+    const heading = [...document.querySelectorAll("#cleanFlowCheckup h3")].find(h => h.getClientRects().length);
+    if (!heading) return;
+    if (!heading.hasAttribute("tabindex")) heading.tabIndex = -1;
+    heading.focus({ preventScroll: true });
+  }, true);
+
+  if (!window.matchMedia || !window.IntersectionObserver || !window.MutationObserver) return;
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const forced = matchMedia("(forced-colors: active)");
+  const header = document.getElementById("header");
+  const covered = () => document.hidden || document.body.matches(".menu-open, .radial-menu-open") ||
+    !!document.querySelector("dialog[open]");
+  const still = () => reduced.matches || forced.matches || covered();
+
+  function visible(el) {
+    const r = el.getBoundingClientRect();
+    return r.width > 0 && r.height > 0 && r.top >= (header?.getBoundingClientRect().bottom || 0) &&
+      r.bottom <= innerHeight;
+  }
+
+  // A card can arrive before the whole plus is visible. Remember the icon's
+  // start time and wait for both signals. A press retires the cue immediately.
+  const arrivals = new WeakMap();
+  const used = new WeakSet();
+  const pulses = new Map();
+  function retire(row) {
+    used.add(row);
+    pulses.get(row)?.cancel();
+    pulses.delete(row);
+  }
+  function cue(row) {
+    if (used.has(row)) return;
+    if (row.matches(".active, :focus-within")) return retire(row);
+    if (!arrivals.has(row) && row.classList.contains("cf-arrive")) {
+      const delay = parseFloat(row.style.getPropertyValue("--cf-delay")) || 0;
+      arrivals.set(row, performance.now() + delay + 480);
+    }
+    if (!arrivals.has(row) || still() || !visible(row.querySelector(".cf73-key"))) return;
+    const ring = row.querySelector(".cf73-ring");
+    if (!ring.animate) return;
+    used.add(row);
+    const pulse = ring.animate([
+      { transform: "scale(.97)", opacity: 0 },
+      { transform: "scale(1.06)", opacity: .56, offset: .18 },
+      { transform: "scale(1.43)", opacity: 0 }
+    ], { duration: 420, delay: Math.max(0, arrivals.get(row) - performance.now()) + 40, easing: "ease-out" });
+    pulses.set(row, pulse);
+    pulse.onfinish = () => pulses.delete(row);
+  }
+  const rows = new MutationObserver(changes => {
+    for (const { target } of changes) {
+      if (target.classList.contains("active")) retire(target);
+      else cue(target);
+    }
+  });
+  const cards = signs.querySelectorAll(".sign-card");
+  cards.forEach(row => rows.observe(row, { attributes: true, attributeFilter: ["class"] }));
+  // On the return trip the sticky header covers the top of the viewport.
+  // Re-measure only when its height changes, never on every scroll.
+  let keys, inset;
+  function observeKeys() {
+    const top = header?.offsetHeight || 0;
+    if (top === inset) return;
+    inset = top;
+    keys?.disconnect();
+    keys = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        const row = entry.target.closest(".sign-card");
+        if (entry.intersectionRatio >= .999) cue(row);
+        else if (pulses.has(row)) retire(row);
+      }
+    }, { rootMargin: "-" + top + "px 0px 0px", threshold: [0, .999] });
+    cards.forEach(row => keys.observe(row.querySelector(".cf73-key")));
+  }
+  observeKeys();
+  if (header && window.ResizeObserver) new ResizeObserver(observeKeys).observe(header);
+  for (const type of ["focusin", "pointerdown"]) {
+    signs.addEventListener(type, event => {
+      const row = event.target.closest(".sign-card");
+      if (row) retire(row);
+    }, { passive: true });
+  }
+
+  // Share one decoded four-season image. A slow or failed decode never blocks
+  // a tab switch or hides the fallback. No requests while scrolling above it.
+  const selected = () => guide.querySelector(".season-content.active .cf73-scene");
+  let current = selected();
+  let frame, started = false, loaded = document.readyState === "complete";
+  const near = new Set();
+  const approach = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (entry.isIntersecting) near.add(entry.target);
+      else near.delete(entry.target);
+    }
+    updateArt();
+  }, { rootMargin: "240px 0px" });
+  function updateArt() {
+    if (!current || !loaded || covered() || forced.matches || navigator.connection?.saveData) return;
+    if (frame) {
+      const model = current.querySelector(".cf73-model");
+      if (frame.parentElement === model) return;
+      frame.parentElement?.classList.remove("cf73-has-art");
+      model.append(frame);
+      model.classList.add("cf73-has-art");
+      return;
+    }
+    if (started || !near.has(current) || !HTMLImageElement.prototype.decode) return;
+    started = true;
+    approach.disconnect();
+    near.clear();
+    const art = new Image();
+    art.alt = "";
+    art.draggable = false;
+    art.decoding = "async";
+    art.width = 1536;
+    art.height = 1024;
+    art.src = "/assets/cleanflow-seasons.avif";
+    art.decode().then(() => {
+      if (art.naturalWidth !== 1536 || art.naturalHeight !== 1024) return;
+      frame = document.createElement("span");
+      frame.className = "cf73-photo-frame";
+      frame.append(art);
+      updateArt();
+    }, () => { /* Keep the inline illustration. */ });
+  }
+  guide.querySelectorAll(".cf73-scene").forEach(scene => approach.observe(scene));
+  if (!loaded) window.addEventListener("load", () => { loaded = true; updateArt(); }, { once: true });
+
+  // Observe only the final active panel after the existing tab handler finishes.
+  const panels = new MutationObserver(() => {
+    const next = selected();
+    if (next === current) return;
+    current?.classList.remove("cf73-change");
+    current = next;
+    updateArt();
+    if (current && !still() && visible(current)) current.classList.add("cf73-change");
+  });
+  guide.querySelectorAll(".season-content").forEach(panel =>
+    panels.observe(panel, { attributes: true, attributeFilter: ["class"] }));
+  guide.addEventListener("animationend", event => {
+    if (event.animationName === "cf73-settle") event.target.closest(".cf73-scene")?.classList.remove("cf73-change");
+  });
+
+  function sync() {
+    if (still()) {
+      for (const row of pulses.keys()) retire(row);
+      current?.classList.remove("cf73-change");
+    }
+    updateArt();
+  }
+  const overlays = new MutationObserver(sync);
+  overlays.observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  document.querySelectorAll("dialog").forEach(dialog =>
+    overlays.observe(dialog, { attributes: true, attributeFilter: ["open"] }));
+  reduced.addEventListener?.("change", sync);
+  forced.addEventListener?.("change", sync);
+  navigator.connection?.addEventListener?.("change", updateArt);
+  document.addEventListener("visibilitychange", sync);
+  window.addEventListener("pageshow", sync);
+})();
