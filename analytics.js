@@ -67,13 +67,19 @@
         });
       }, { once: true });
     }
-    // Clone 71: count each Services wheel opened from the floating button.
-    // No parameters: GA adds the page itself, and nothing about the visitor.
-    document.addEventListener("cleanflow:wheelopen", event => {
-      if (event.target.matches?.(".floating-service-trigger")) {
+    // Clone 71: count each Services wheel a visitor opens from the floating
+    // button. script.js keeps the running total, so a tap that lands before
+    // this file has loaded is still sent. The event adds no parameters of its
+    // own; GA4 still records its standard page and device details.
+    let wheelOpensSent = 0;
+    function sendWheelOpens() {
+      while (wheelOpensSent < (window.cleanflowWheelOpens || 0)) {
+        wheelOpensSent++;
         gtag("event", "services_wheel_open");
       }
-    });
+    }
+    document.addEventListener("cleanflow:wheelopen", sendWheelOpens);
+    sendWheelOpens();
 
     const tag = document.createElement("script");
     tag.async = true;

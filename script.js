@@ -491,9 +491,13 @@
         "radial-menu-open"
       );
 
-      // Clone 71: tell analytics.js a visitor opened the wheel. The signal
-      // carries no details; analytics.js decides whether to count it.
-      if (event && event.currentTarget) {
+      // Clone 71: count a visitor opening the wheel from the floating button.
+      // The running total lives here, so a tap that lands before analytics.js
+      // has loaded is still reported once it does. Only a real tap or key
+      // press counts: a script's click() is untrusted and is ignored.
+      if (event && event.isTrusted &&
+          event.currentTarget?.matches?.(".floating-service-trigger")) {
+        window.cleanflowWheelOpens = (window.cleanflowWheelOpens || 0) + 1;
         event.currentTarget.dispatchEvent(
           new CustomEvent("cleanflow:wheelopen", { bubbles: true })
         );
