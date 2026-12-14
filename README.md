@@ -287,6 +287,19 @@ This project is configured for deployment on Vercel. `vercel.json` provides:
 - On `*.vercel.app` previews only, a `form-action 'none'` content security
   policy, so preview forms cannot post anywhere
 
+Every page loads the shared files at the same address, `style.css?v=N` and
+`script.js?v=N`, so a visitor's browser reuses them from page to page. When
+`style.css` or `script.js` changes, raise its `N` on every page that loads it,
+not only the homepage. Before Clone 72 the inner pages used unversioned
+addresses, so the first inner page after the homepage downloaded both files
+again.
+
+The body font stack is `'Poppins', 'Poppins Fallback', sans-serif`.
+`Poppins Fallback` (top of `style.css`) is Arial or Roboto scaled to Poppins'
+measurements, so text keeps its size while Poppins downloads and nothing jumps
+when it arrives. Keep it if the fonts change; recompute its numbers for a new
+font.
+
 ---
 
 ## Important Business Notes
