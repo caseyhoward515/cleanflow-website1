@@ -515,3 +515,161 @@
   document.addEventListener("visibilitychange", sync);
   window.addEventListener("pageshow", sync);
 })();
+
+/* Clone 74 • Plants Growing. Observe the existing toggle without owning its state. */
+(() => {
+  const signs = document.querySelector("main[data-home-motion] #signs");
+  const row = signs?.querySelector('.sign-card[data-plant="B"]');
+  const button = row?.querySelector('.sign-toggle[aria-controls="sign-content-2"]');
+  const icon = button?.querySelector("i.fa-seedling");
+  const link = row?.querySelector(".cf73-next");
+  if (!icon || !link || !window.IntersectionObserver || !window.MutationObserver || !window.matchMedia) return;
+
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const forced = matchMedia("(forced-colors: active)");
+  const saving = () => !!navigator.connection?.saveData;
+  const covered = () => document.hidden || document.body.matches(".menu-open, .radial-menu-open") ||
+    !!document.querySelector("dialog[open]");
+  const quiet = () => reduced.matches || forced.matches || saving() || covered();
+  const native = window.CSS && CSS.supports("animation-timeline:view()") &&
+    CSS.supports("view-timeline-name:--cf-plant-entry") && CSS.supports("view-timeline-inset:45% 15%") &&
+    CSS.supports("animation-range:entry-crossing 50% exit-crossing 50%");
+  const secondTick = location.hostname.endsWith(".vercel.app") &&
+    new URLSearchParams(location.search).get("cf74tick") === "2";
+  const open = () => button.getAttribute("aria-expanded") === "true";
+  const mark = (name, on) => row.toggleAttribute("data-" + name, !!on);
+  let loaded = document.readyState === "complete";
+  let near = false, started = false, visible = false, played = false;
+  let seen = open(), entered = false, pending = false, shoot, art;
+
+  function growth() {
+    const eligible = shoot && !seen && !quiet();
+    mark("scrub", eligible && native);
+    mark("waiting", eligible && !native && !visible && !played);
+    if (!eligible || !visible) mark("play", false);
+    else if (!native && !played) {
+      played = true;
+      mark("play", true);
+    }
+  }
+  function buzz(ms) {
+    if (quiet() || !visible || !open() || typeof navigator.vibrate !== "function") return false;
+    try { return navigator.vibrate(ms); } catch { return false; }
+  }
+  function endLight() {
+    mark("glint", false);
+    pending = false;
+    document.removeEventListener("pointerdown", endLight, true);
+    document.removeEventListener("keydown", endLight, true);
+  }
+  function stopReveal() {
+    mark("wiping", false);
+    endLight();
+  }
+  function update() {
+    if (!open()) {
+      stopReveal();
+    } else {
+      if (!seen && shoot && visible && !quiet()) {
+        // Preserve the precise pose under the wipe, even on an early tap.
+        shoot.style.transform = getComputedStyle(shoot).transform;
+        mark("wiping", true);
+        mark("glint", true);
+        document.addEventListener("pointerdown", endLight, { capture: true, passive: true });
+        document.addEventListener("keydown", endLight, true);
+      }
+      seen = true;
+      mark("clear", true);
+    }
+    mark("seen", seen);
+    growth();
+  }
+  // The existing inline handler runs first. Never delay the answer for art or a tick.
+  button.addEventListener("click", event => {
+    update();
+    if (event.isTrusted && event.pointerType === "touch" && event.detail > 0 && open()) {
+      pending = !!(buzz(10) && secondTick && row.hasAttribute("data-wiping"));
+    }
+  });
+  new MutationObserver(update).observe(button, { attributes: true, attributeFilter: ["aria-expanded"] });
+
+  function attach(image) {
+    const span = name => {
+      const el = document.createElement("span");
+      el.className = "p74-" + name;
+      return el;
+    };
+    art = span("window");
+    art.setAttribute("aria-hidden", "true");
+    art.style.setProperty("--cf74-sheet", "url(" + JSON.stringify(image.src) + ")");
+    shoot = span("shoot");
+    const cover = span("cover");
+    cover.append(span("clean"));
+    art.append(shoot, cover);
+    cover.addEventListener("transitionend", event => {
+      if (event.target !== cover || event.propertyName !== "transform") return;
+      if (pending) buzz(18);
+      pending = false;
+      mark("wiping", false);
+    });
+    cover.addEventListener("transitioncancel", event => {
+      if (event.target === cover) stopReveal();
+    });
+    const light = span("highlight");
+    light.setAttribute("aria-hidden", "true");
+    for (const type of ["animationend", "animationcancel"]) {
+      light.addEventListener(type, event => {
+        if (event.animationName === "cf74-price-light") endLight();
+      });
+    }
+    link.addEventListener("focus", endLight);
+    link.append(light);
+    icon.append(art);
+    refresh();
+  }
+
+  function refresh() {
+    if (art) art.hidden = saving() || forced.matches;
+    if (!visible || quiet()) stopReveal();
+    growth();
+    if (started || !loaded || !near || covered() || forced.matches || saving() ||
+        !window.HTMLImageElement?.prototype.decode) return;
+    started = true;
+    approach.disconnect();
+    const image = new Image();
+    image.decoding = "async";
+    image.src = "/assets/plant-b74.webp";
+    image.decode().then(() => {
+      if (icon.isConnected && image.naturalWidth === 12 * 216 && image.naturalHeight === 216) attach(image);
+    }, () => {}); // Keep the seedling and the fully functional answer on failure.
+  }
+  const approach = new IntersectionObserver(entries => {
+    near = entries[entries.length - 1].isIntersecting;
+    refresh();
+  }, { rootMargin: "240px 0px" });
+  approach.observe(button);
+  // A close retains the clean plate. Only a full section exit resets a closed row.
+  // The gold rim and first-open effects remain retired for the page visit.
+  const view = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (entry.target === button) visible = entry.isIntersecting;
+      if (entry.target === signs) {
+        if (entered && !entry.isIntersecting && !open()) {
+          if (shoot) shoot.style.transform = "";
+          mark("clear", false);
+        }
+        entered = entry.isIntersecting;
+      }
+    }
+    refresh();
+  });
+  view.observe(button);
+  view.observe(signs);
+  if (!loaded) window.addEventListener("load", () => { loaded = true; refresh(); }, { once: true });
+  document.addEventListener("visibilitychange", refresh);
+  const overlays = new MutationObserver(refresh);
+  overlays.observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  document.querySelectorAll("dialog").forEach(el => overlays.observe(el, { attributes: true, attributeFilter: ["open"] }));
+  for (const signal of [reduced, forced, navigator.connection]) signal?.addEventListener?.("change", refresh);
+  update();
+})();

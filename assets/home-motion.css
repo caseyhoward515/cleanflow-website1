@@ -772,3 +772,134 @@ main[data-home-motion] ~ .floating-service-trigger {
     78% { transform: rotateX(5deg) rotateY(9deg) translateZ(4px); }
     to { transform: rotateX(0deg) rotateY(0deg) translateZ(0); }
 }
+
+/* Clone 74 • Plants Growing only. Reserve space before the optional sheet loads. */
+#signs [data-plant="B"] { --cf74-size: 64px; }
+#signs [data-plant="B"] .sign-toggle.cta-buttons {
+    grid-template-columns: var(--cf74-size) minmax(0, 1fr) 32px;
+    justify-content: normal;
+    padding-top: 9px;
+    padding-bottom: 9px;
+}
+@media (min-width: 750px) {
+    #signs [data-plant="B"] { --cf74-size: 72px; }
+    #signs [data-plant="B"] .sign-toggle.cta-buttons { padding-top: 7px; padding-bottom: 7px; }
+}
+#signs [data-plant="B"] .sign-toggle > i {
+    position: relative;
+    width: var(--cf74-size);
+    height: var(--cf74-size);
+    line-height: var(--cf74-size);
+    border-radius: 14px;
+    overflow: hidden;
+    overflow: clip;
+    pointer-events: none;
+}
+#signs [data-plant="B"]:not([data-seen]) [aria-expanded="false"] .cf73-face {
+    border-color: #eb9c21;
+    box-shadow: 0 0 0 1px #efaa34, 0 3px 0 #b97617, 0 5px 6px #173c6426, inset 0 2px white;
+    background: linear-gradient(160deg, #fff 15%, #fff7e1 45%, #ffebbc);
+}
+#signs .p74-window, #signs .p74-shoot, #signs .p74-cover, #signs .p74-clean {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+#signs .p74-window, #signs .p74-clean, #signs .p74-shoot {
+    background: var(--cf74-sheet) 0 0 / 1200% 100% no-repeat;
+}
+#signs .p74-window, #signs .p74-cover { overflow: hidden; overflow: clip; }
+#signs .p74-window { border-radius: inherit; }
+#signs .p74-window::after {
+    content: "";
+    position: absolute;
+    top: 0; right: 0; bottom: 0; left: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px #102d4740, inset 0 2px 4px #09223a29;
+}
+/* Two fixed plates followed by ten transparent, shadowed poses. Each step moves one cell. */
+#signs .p74-shoot {
+    left: -200%;
+    width: 1200%;
+    background-size: 100% 100%;
+    transform: translateX(-75%);
+}
+#signs .p74-cover { transform: translateX(-101%); }
+#signs .p74-clean { transform: translateX(101%); background-position: 9.09090909% 0; }
+#signs [data-clear] .p74-cover, #signs [data-clear] .p74-clean { transform: translateX(0); }
+#signs .p74-cover::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: 0;
+    width: 12px;
+    background: linear-gradient(to right, transparent, #ffb02542 32%, #ffbe34c4 70%,
+        #fff4ba 86%, #fffef1 93%, #ffb536);
+    opacity: 0;
+}
+/* Clip only the reflection, keeping the existing focus outline, press and chevron. */
+#signs .cf73-next > .p74-highlight {
+    pointer-events: none;
+    position: absolute;
+    z-index: -1;
+    top: 2px; right: 2px; bottom: 2px; left: 2px;
+    border-radius: inherit;
+    overflow: hidden;
+}
+@media (prefers-reduced-motion: no-preference) {
+    #signs [data-wiping] .p74-cover, #signs [data-wiping] .p74-clean {
+        transition: transform 600ms cubic-bezier(.34,.06,.23,1);
+    }
+    #signs [data-wiping] .p74-cover::after { animation: cf74-edge 600ms ease both; }
+    #signs [data-glint] .p74-highlight::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: 45%;
+        background: linear-gradient(110deg, transparent 13%, #ffc23c3b 37%,
+            #ffc44485 49%, #fffce7 54%, #ffcd5363 62%, transparent 80%);
+        animation: cf74-price-light 450ms linear 550ms both;
+    }
+    #signs [data-waiting] .p74-shoot { transform: translateX(0); }
+    #signs [data-play] .p74-shoot { animation: cf74-unfold 920ms steps(9,end) both; }
+    @supports (animation-timeline: view()) and (view-timeline-name: --cf-plant-entry)
+        and (view-timeline-inset: 45% 15%)
+        and (animation-range: entry-crossing 50% exit-crossing 50%) {
+        /* The button's center travels from 85% to 45% of the scrollport.
+           The expanding answer never changes the subject's height. */
+        #signs [data-plant="B"] .sign-toggle {
+            view-timeline-name: --cf-plant-entry;
+            view-timeline-axis: block;
+            view-timeline-inset: 45% 15%;
+        }
+        #signs [data-scrub] .p74-shoot {
+            transform: translateX(0);
+            animation: cf74-unfold 1ms steps(9,end) both;
+            animation-timeline: --cf-plant-entry;
+            animation-range: entry-crossing 50% exit-crossing 50%;
+        }
+    }
+}
+@keyframes cf74-unfold {
+    from { transform: translateX(0); }
+    to { transform: translateX(-75%); }
+}
+@keyframes cf74-edge { 0%, 100% { opacity: 0; } 20%, 72% { opacity: .92; } }
+@keyframes cf74-price-light {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(225%); }
+}
+@media (forced-colors: active) {
+    #signs .p74-window, #signs .p74-highlight { display: none; }
+    #signs [data-plant="B"]:not([data-seen]) [aria-expanded="false"] .cf73-face {
+        border-color: ButtonText;
+        background: ButtonFace;
+        box-shadow: none;
+    }
+}
