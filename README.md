@@ -88,8 +88,14 @@ hosted images**. Where an authentic CleanFlow photograph is not available, the
 page uses a branded media panel (`.brand-media`) rather than a stand-in
 photograph, so nothing on the site implies a job result that did not happen.
 
-Every asset and its ownership or licensing basis is recorded in
-[`assets/README.md`](assets/README.md).
+The brand mark, social-preview images, calculator art and the flow-test
+photographs are recorded, with their ownership or licensing basis, in
+[`assets/README.md`](assets/README.md). Fifteen files are not recorded there
+yet: the photographs in `assets/work/service-cards/` and
+`assets/work/site-photography/`, and two social-preview images
+(`og-seamless-gutter-installation-v2.png`, `og-underground-drainage.png`). Add
+their entries, with the owner's confirmation of where each came from, before
+treating that manifest as complete.
 
 ---
 
@@ -145,8 +151,13 @@ and approved by the owner. Change them only with the owner's approval.
 - **Services heartbeat (homepage).** The floating Services button pulses for
   the whole visit: two gold rings, then a rest, every 6 seconds
   (`services-heartbeat` and `services-heartbeat-ring` in
-  `assets/home-motion.css`). It pauses while pressed and holds still while the
-  house-and-water drain scene is on screen.
+  `assets/home-motion.css`). It pauses while pressed. While at least 30% of
+  the house-and-water drain scene is on screen it finishes its current
+  two-ring beat, then holds still and visible. A ring is never cut off halfway.
+- **One steady shadow on the Services button.** The shadow is the same at rest
+  and mid-pulse (`0 16px 36px`). Clone 69 rested at `0 4px 12px`, jumped to
+  `0 16px 36px` when a pulse began and grew to `0 18px 42px` at its peak;
+  Clone 70 dropped that so the pulse animates only `transform` and `opacity`.
 - **Services cue (other pages).** Other pages play two gold rings once per
   browser tab, and skip them if the homepage was already opened in that tab
   (`initServicesIntro` in `script.js`).
@@ -158,10 +169,19 @@ and approved by the owner. Change them only with the owner's approval.
   a review area is on screen, or when it would cover a link or button
   (`initShortcutClearance` in `script.js`). This keeps eyes and taps on the
   conversion cards.
+- **Services shows at first paint on the homepage.** `assets/home-motion.css`
+  puts the button in its reserved spot at the lower left of the first screen
+  before `script.js` runs. That deliberately overrides the no-JavaScript
+  fallback in `style.css`, so the button never pops in late. Stepping aside
+  starts once `script.js` adds `shortcuts-ready`.
 - **Drain-scene loop (homepage).** After the first pass draws the pipe, water
   runs to the pop-up emitter again about every 4 seconds while at least 70% of
-  the scene is visible. It stops when the scene leaves the screen, the tab is
-  hidden or a menu is open (`assets/home-motion.js`).
+  the scene is in the window. No new run starts once less than 70% is in the
+  window, the tab is hidden or a menu is open. A run already under way finishes
+  (under 2 seconds), because the scene is usually still on screen at that
+  point and the water would otherwise vanish mid-pipe. The 70% is measured
+  against the whole window, so the sticky header can cover part of the scene
+  (`assets/home-motion.js`).
 - **Reduced motion.** With `prefers-reduced-motion: reduce`, none of the above
   animates. The button and the scene stay visible and still.
 
@@ -201,11 +221,12 @@ Events sent on production:
 | --- | --- | --- |
 | Page views | GA4's default page tracking | GA4 defaults |
 | `generate_lead` | Once per form submission that Formspree confirms | `form_name` (`quote`, `checkup` or `gutter_installation`), plus `lead_source: gutter_cleaning_calculator` for estimate requests from the calculator |
-| `services_wheel_open` | Each time a visitor opens the Services wheel from the floating Services button (added in Clone 71) | None |
+| `services_wheel_open` | Each time a visitor opens the Services wheel from the floating Services button by tap, click or key press (added in Clone 71). A script's `click()` is not counted. A tap that lands before `analytics.js` has loaded is counted once it does. | None of its own; GA4 still records its standard page and device details |
 
 No event includes a name, phone number, address, notes or photos. Google
 signals are off (`allow_google_signals: false`). GA4 sets first-party cookies
-(`_ga` and `_ga_6H7V6QZYK5`), which `privacy.html` discloses.
+(`_ga` and `_ga_6H7V6QZYK5`). `privacy.html` describes Google Analytics'
+first-party cookies and names `_ga`.
 
 ---
 
@@ -213,11 +234,11 @@ signals are off (`allow_google_signals: false`). GA4 sets first-party cookies
 
 This is a static website with no backend, database, or build system.
 
-Serve the folder over HTTP so root-relative links such as `/services` behave the
-way they do in production:
+Serve the folder over HTTP so root-relative files such as `/style.css` and
+`/assets/...` load:
 
 ```bash
-python -m http.server 8000
+python3 -m http.server 8000
 ```
 
 Then visit:
@@ -226,15 +247,29 @@ Then visit:
 http://localhost:8000
 ```
 
-Note that clean URLs (`/services`, `/services/gutter-cleaning`) are produced by
-Vercel rewrites. A plain local static server will not rewrite them — use a Vercel
-preview deployment to test routing end to end.
+Clean URLs (`/services`, `/services/gutter-cleaning`) are produced by Vercel
+rewrites, so a plain static server cannot resolve them. Locally, open the
+`.html` files (`/services.html`, `/services/gutter-cleaning.html`), or use a
+Vercel preview deployment to test routing end to end.
+
+**Do not submit a form while testing on `localhost`.** `analytics.js` steps in
+only on production and Vercel previews. On `localhost` the forms post straight
+to the live Formspree endpoint and send a real lead.
 
 Static checks used on this project:
 
 ```bash
 node --check script.js     # JavaScript syntax
-python3 -c "import json"   # JSON-LD blocks are parsed in CI-style scripts
+python3 - <<'PY'           # every JSON-LD block must parse
+import json, pathlib, re
+blocks = 0
+for page in pathlib.Path(".").rglob("*.html"):
+    text = page.read_text(encoding="utf-8")
+    for block in re.findall(r'<script type="application/ld\+json">(.*?)</script>', text, re.S):
+        json.loads(block)
+        blocks += 1
+print(blocks, "JSON-LD blocks parsed")
+PY
 ```
 
 ---
