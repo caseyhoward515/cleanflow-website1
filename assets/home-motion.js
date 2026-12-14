@@ -118,6 +118,7 @@
       active.add(item);
       item.classList.add("cf-arrive");
       setTimeout(() => finish(item), 1900 + delay);
+      if (item === scene) sceneArrived(delay);
     }
   }
 
@@ -216,6 +217,72 @@
     if (event.target.matches(":focus-visible")) resetTilt();
   });
   fine.addEventListener("change", resetTilt);
+
+  // Clone 70: the drain scene keeps the water flowing while it is on screen.
+  // The first pass draws the pipe; each repeat only sends the water to the
+  // pop-up emitter. Meanwhile the Services heartbeat rests, so this card
+  // holds the only moving cue on screen.
+  const scene = home.querySelector(".cf-drain-scene");
+  const trigger = document.querySelector(".floating-service-trigger");
+  const FLOW_EVERY = 4000, FLOW_RUN = 1800, BEAT = 6000, BEAT_RINGS = 3500;
+  let sceneRatio = 0, flowReady = false, flowing = false, flowTimer, flowEnd, restTimer;
+
+  function canFlow() {
+    return flowReady && sceneRatio >= .7 && !reduce.matches && !document.hidden &&
+      !scene.classList.contains("cf-arrive") &&
+      !document.body.matches(".menu-open, .radial-menu-open");
+  }
+
+  // Runs end before the next tick, so adding the class always starts a fresh
+  // animation without forcing a layout.
+  function tick() {
+    if (canFlow()) {
+      scene.classList.add("cf-flow");
+      clearTimeout(flowEnd);
+      flowEnd = setTimeout(() => scene.classList.remove("cf-flow"), FLOW_RUN);
+    }
+    flowTimer = setTimeout(tick, FLOW_EVERY);
+  }
+
+  function sceneArrived(delay) {
+    flowReady = true;
+    if (flowing) {
+      clearTimeout(flowTimer);
+      flowTimer = setTimeout(tick, FLOW_EVERY + delay);
+    }
+  }
+
+  function heartbeat() {
+    return trigger?.getAnimations?.().find(a => a.animationName === "services-heartbeat");
+  }
+
+  // Rest only between rings, so a ring never vanishes halfway out.
+  function restServices(want) {
+    clearTimeout(restTimer);
+    if (!want) {
+      document.body.classList.remove("services-rest");
+      return;
+    }
+    if (document.body.classList.contains("services-rest")) return;
+    const beat = heartbeat();
+    const t = beat && beat.playState === "running" ? beat.currentTime % BEAT : BEAT;
+    if (t >= BEAT_RINGS) document.body.classList.add("services-rest");
+    else restTimer = setTimeout(() => restServices(true), BEAT_RINGS - t + 20);
+  }
+
+  if (scene) {
+    new IntersectionObserver(([entry]) => {
+      sceneRatio = entry.isIntersecting ? entry.intersectionRatio : 0;
+      restServices(sceneRatio >= .3);
+      if (sceneRatio >= .7 && !flowing) {
+        flowing = true;
+        flowTimer = setTimeout(tick, flowReady ? 600 : FLOW_EVERY);
+      } else if (sceneRatio < .7 && flowing) {
+        flowing = false;
+        clearTimeout(flowTimer);
+      }
+    }, { threshold: [0, .3, .7, 1] }).observe(scene);
+  }
 
   function setMotion() {
     if (reduce.matches) {

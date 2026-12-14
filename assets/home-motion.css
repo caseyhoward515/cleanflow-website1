@@ -250,6 +250,34 @@
         transform-origin: 340px 242px;
         animation: cf-outlet 400ms 1300ms ease-out backwards;
     }
+    /* Clone 70: repeat runs keep the pipe drawn and only send the water. */
+    .cf-flow .cf-flow-tip {
+        stroke-dasharray: .065 1;
+        animation: cf-current 1300ms 60ms cubic-bezier(.38,.08,.45,.92);
+    }
+    .cf-flow .cf-outlet-water {
+        transform-origin: 340px 242px;
+        animation: cf-outlet 400ms 1300ms ease-out backwards;
+    }
+    /* Clone 70: the Services shortcut keeps a heartbeat for the whole visit:
+       two rings, then a rest. Longhands leave the existing pause rules
+       (press, obstruction, open menus) in charge of animation-play-state. */
+    body.shortcuts-ready main[data-home-motion] ~ .floating-service-trigger {
+        animation-name: services-heartbeat;
+        animation-duration: 6s;
+        animation-timing-function: ease-in-out;
+        animation-iteration-count: infinite;
+    }
+    body.shortcuts-ready main[data-home-motion] ~ .floating-service-trigger::after {
+        animation-name: services-heartbeat-ring;
+        animation-duration: 6s;
+        animation-iteration-count: infinite;
+    }
+    /* The drain scene holds the stage: the shortcut rests, visible and still. */
+    body.services-rest main[data-home-motion] ~ .floating-service-trigger,
+    body.services-rest main[data-home-motion] ~ .floating-service-trigger::after {
+        animation-name: none;
+    }
     #cleaningCalculatorTitle.cf-arrive .cf-roof-trace { animation: cf-light 1300ms ease-out; }
     #cleaningCalculatorTitle.cf-arrive .cf-gold-stroke {
         stroke-dasharray: 1;
@@ -298,6 +326,19 @@
     100% { transform: scaleX(1); opacity: 0; }
 }
 @keyframes cf-photo { from { transform: scale(1.04); } to { transform: scale(1); } }
+/* 6 s cycle: ring one 0-1.75 s, ring two 1.75-3.5 s, rest 3.5-6 s. */
+@keyframes services-heartbeat {
+    0%, 29.17%, 58.33%, 100% { transform: translateY(0) scale(1); }
+    16.04%, 45.21% { transform: translateY(-2px) scale(1.045); }
+}
+/* Each ring holds full strength while it expands, then fades fast
+   (the same shape as services-ring in style.css, on the 6 s cycle). */
+@keyframes services-heartbeat-ring {
+    0%, 29.17% { opacity: 0; transform: scale(1); animation-timing-function: ease-out; }
+    1.17%, 30.34% { opacity: 1; transform: scale(1.01, 1.03); animation-timing-function: ease-out; }
+    14.58%, 43.75% { opacity: 1; transform: scale(1.15, 1.4); animation-timing-function: ease-in; }
+    19.25%, 29.16%, 48.42%, 100% { opacity: 0; transform: scale(1.19, 1.5); }
+}
 @keyframes cf-trace { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes cf-current {
     from { stroke-dashoffset: .065; opacity: 1; }

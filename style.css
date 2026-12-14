@@ -175,7 +175,22 @@ nav ul li a:hover::after, nav ul li a.active::after { width: 100%; }
     letter-spacing: 0.7px;
     text-transform: uppercase;
     cursor: pointer;
-    box-shadow: 0 4px 12px rgba(30, 60, 114, 0.22);
+    box-shadow: 0 16px 36px rgba(30, 60, 114, 0.35);
+}
+
+/* Clone 70: the pulse ring is a crisp gold outline that expands and fades.
+   A translucent orange spread turned gray over the navy hero. Transform and
+   opacity only, and every pause on the button also pauses the ring. */
+.floating-service-trigger::after {
+    content: "";
+    position: absolute;
+    inset: -2px;
+    border: 2px solid #ffc444;
+    border-radius: inherit;
+    box-shadow: 0 0 12px rgba(255, 196, 68, 0.55);
+    opacity: 0;
+    pointer-events: none;
+    animation-play-state: inherit;
 }
 
 @keyframes reveal-section { from { opacity: .65; } to { opacity: 1; } }
@@ -185,12 +200,26 @@ nav ul li a:hover::after, nav ul li a.active::after { width: 100%; }
     .floating-service-trigger.services-intro {
         animation: services-intro-pulse 1.75s ease 2;
     }
+    /* Longhands keep the inherited pause state on the ring. */
+    .floating-service-trigger.services-intro::after {
+        animation-name: services-ring;
+        animation-duration: 1.75s;
+        animation-iteration-count: 2;
+    }
 }
 
 @keyframes services-intro-pulse {
-    0% { box-shadow: 0 16px 36px rgba(30, 60, 114, 0.35), 0 0 0 0 rgba(243, 156, 18, 0.78); transform: translateY(0) scale(1); }
-    55% { box-shadow: 0 18px 42px rgba(30, 60, 114, 0.38), 0 0 0 24px rgba(243, 156, 18, 0); transform: translateY(-2px) scale(1.045); }
-    100% { box-shadow: 0 16px 36px rgba(30, 60, 114, 0.35), 0 0 0 0 rgba(243, 156, 18, 0); transform: translateY(0) scale(1); }
+    0%, 100% { transform: translateY(0) scale(1); }
+    55% { transform: translateY(-2px) scale(1.045); }
+}
+
+/* Full strength for most of the expansion, then a quick fade: a slowly
+   fading gold over navy passes through olive-gray. */
+@keyframes services-ring {
+    0% { opacity: 0; transform: scale(1); animation-timing-function: ease-out; }
+    4% { opacity: 1; transform: scale(1.01, 1.03); animation-timing-function: ease-out; }
+    50% { opacity: 1; transform: scale(1.15, 1.4); animation-timing-function: ease-in; }
+    66%, 100% { opacity: 0; transform: scale(1.19, 1.5); }
 }
 
 .floating-service-trigger i { color: var(--accent); font-size: 19px; }
@@ -200,6 +229,7 @@ nav ul li a:hover::after, nav ul li a.active::after { width: 100%; }
 
 /* The inline Services link remains available if JS fails before initialization. */
 body:not(.shortcuts-ready) .floating-service-trigger { position: static; margin: 1rem; }
+body:not(.shortcuts-ready) .floating-service-trigger::after { content: none; }
 body:is(.menu-open, .radial-menu-open) :is(.floating-service-trigger, .back-to-top, .gi-mobile-dock),
 body .shortcut-obstructed:is(.floating-service-trigger, .back-to-top, .gi-mobile-dock) {
     visibility: hidden;
