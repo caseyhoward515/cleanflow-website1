@@ -773,19 +773,24 @@ main[data-home-motion] ~ .floating-service-trigger {
     to { transform: rotateX(0deg) rotateY(0deg) translateZ(0); }
 }
 
-/* Clone 74 • Plants Growing only. Reserve space before the optional sheet loads. */
-#signs [data-plant="B"] { --cf74-size: 64px; }
-#signs [data-plant="B"] .sign-toggle.cta-buttons {
+/* Clone 74 • Six Signs scenes. Reserve space before the optional sheet loads. */
+#signs [data-plant="B"],
+#signs [data-cf74] { --cf74-size: 64px; }
+#signs [data-plant="B"] .sign-toggle.cta-buttons,
+#signs [data-cf74] .sign-toggle.cta-buttons {
     grid-template-columns: var(--cf74-size) minmax(0, 1fr) 32px;
     justify-content: normal;
     padding-top: 9px;
     padding-bottom: 9px;
 }
 @media (min-width: 750px) {
-    #signs [data-plant="B"] { --cf74-size: 72px; }
-    #signs [data-plant="B"] .sign-toggle.cta-buttons { padding-top: 7px; padding-bottom: 7px; }
+    #signs [data-plant="B"],
+    #signs [data-cf74] { --cf74-size: 72px; }
+    #signs [data-plant="B"] .sign-toggle.cta-buttons,
+    #signs [data-cf74] .sign-toggle.cta-buttons { padding-top: 7px; padding-bottom: 7px; }
 }
-#signs [data-plant="B"] .sign-toggle > i {
+#signs [data-plant="B"] .sign-toggle > i,
+#signs [data-cf74] .sign-toggle > i {
     position: relative;
     width: var(--cf74-size);
     height: var(--cf74-size);
@@ -795,7 +800,8 @@ main[data-home-motion] ~ .floating-service-trigger {
     overflow: clip;
     pointer-events: none;
 }
-#signs [data-plant="B"]:not([data-seen]) [aria-expanded="false"] .cf73-face {
+#signs [data-plant="B"]:not([data-seen]) [aria-expanded="false"] .cf73-face,
+#signs [data-cf74]:not([data-seen]) [aria-expanded="false"] .cf73-face {
     border-color: #eb9c21;
     box-shadow: 0 0 0 1px #efaa34, 0 3px 0 #b97617, 0 5px 6px #173c6426, inset 0 2px white;
     background: linear-gradient(160deg, #fff 15%, #fff7e1 45%, #ffebbc);
@@ -873,7 +879,8 @@ main[data-home-motion] ~ .floating-service-trigger {
         and (animation-range: entry-crossing 50% exit-crossing 50%) {
         /* The button's center travels from 85% to 45% of the scrollport.
            The expanding answer never changes the subject's height. */
-        #signs [data-plant="B"] .sign-toggle {
+        #signs [data-plant="B"] .sign-toggle,
+        #signs [data-cf74] .sign-toggle {
             view-timeline-name: --cf-plant-entry;
             view-timeline-axis: block;
             view-timeline-inset: 45% 15%;
@@ -897,7 +904,8 @@ main[data-home-motion] ~ .floating-service-trigger {
 }
 @media (forced-colors: active) {
     #signs .p74-window, #signs .p74-highlight { display: none; }
-    #signs [data-plant="B"]:not([data-seen]) [aria-expanded="false"] .cf73-face {
+    #signs [data-plant="B"]:not([data-seen]) [aria-expanded="false"] .cf73-face,
+    #signs [data-cf74]:not([data-seen]) [aria-expanded="false"] .cf73-face {
         border-color: ButtonText;
         background: ButtonFace;
         box-shadow: none;
