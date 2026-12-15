@@ -3400,7 +3400,15 @@
       setProgress(100, "Checkup sent");
     }
 
-    function renderQuestion() {
+    // A new question can put a different answer under the same finger.
+    // Keep only the point that opened this question. Keyboard and assistive
+    // clicks without a pointer, Back, Edit and Reset get no repeat guard.
+    function checkupTap(event) {
+      if (!event.detail && !event.pointerType) return null;
+      return { x: event.clientX, y: event.clientY, at: event.timeStamp };
+    }
+
+    function renderQuestion(previousTap) {
       const route = routeState(answers).route;
 
       if (currentStep > route.length - 1) {
@@ -3479,7 +3487,16 @@
 
           button.addEventListener(
             "click",
-            function () {
+            function (event) {
+              if (!optionsWrap.contains(button) || questionPanel.hidden) return;
+              const tap = checkupTap(event);
+              if (tap && previousTap &&
+                  tap.at - previousTap.at < 320 &&
+                  Math.hypot(tap.x - previousTap.x, tap.y - previousTap.y) <= 22) {
+                previousTap.at = tap.at;
+                return;
+              }
+
               answers[question.id] =
                 option.id;
               if (window.cleanflowSupportsAcceptanceEvent) {
@@ -3501,7 +3518,7 @@
               ) {
                 currentStep += 1;
 
-                renderQuestion();
+                renderQuestion(tap);
                 updateProgress();
               } else {
                 renderQuestion();
@@ -4072,9 +4089,9 @@
 
     startBtn.addEventListener(
       "click",
-      function () {
+      function (event) {
         openCheckup();
-        renderQuestion();
+        renderQuestion(checkupTap(event));
         updateProgress();
       }
     );
