@@ -20,7 +20,7 @@
 #cf76 button:focus-visible { outline:3px solid #0c68c5;outline-offset:3px;box-shadow:0 0 0 3px white }
 #cf76 #card { background:white;border-radius:30px;box-shadow:0 20px 45px -16px #1e47662c;border:1px solid #e0e9f0 }
 #cf76 #card { position:relative;min-width:0 }
-#cf76 #bar { position:sticky;top:0;z-index:10;padding:12px var(--edge) 9px;background:rgba(255,255,255,.985);border-radius:29px 29px 0 0 }
+#cf76 #bar { position:static;top:0;z-index:10;padding:12px var(--edge) 9px;background:rgba(255,255,255,.985);border-radius:29px 29px 0 0 }
 #cf76 .barRow { display:grid;grid-template-columns:1fr auto 1fr }
 #cf76 #back { justify-self:start;grid-column:1;padding-left:0;color:var(--blue);font-size:1rem }
 #cf76 #back svg, #cf76 .kicker svg { margin-right:8px }
@@ -266,7 +266,9 @@
 #cf76 .navy strong, #cf76 .story b:not(.tag) { color:white; }
 #cf76 .result .gold { max-width:100%; }
 @supports (overflow:clip) {
+  /* A hidden-overflow ancestor can pin the bar across the question. */
   #gutter-checkup { overflow:clip; }
+  #cf76 #bar { position:sticky; }
 }
 @media(max-width:680px) {
   #gutter-checkup > .container { padding-inline:10px; }

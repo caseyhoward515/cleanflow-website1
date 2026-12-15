@@ -2,8 +2,7 @@
 (function () {
 'use strict';
 function recommendations(host) {
-  const {questions: QUESTIONS, findOption, routeState, computeRoute, services,
-    AMBIGUITY_MARGIN, CONSERVATIVE_ORDER, SECONDARY_MIN_SHARE, serviceOrder} = host;
+  const {questions: QUESTIONS, findOption, routeState, computeRoute, services} = host;
   const draft = JSON.parse(JSON.stringify(QUESTIONS));
   const copy = {
     o_cleaned: 'Think about the same spot after the gutters were cleaned.',
@@ -32,7 +31,7 @@ function recommendations(host) {
   Object.assign(findOption(draft.dr_airflow,'unknown'),{
     title:'I haven’t noticed', echo:'Exterior airflow: Not observed'
   });
-  const hotWarning = 'If the dryer or laundry area is unusually hot, stop using the dryer and have it inspected by a qualified professional before using it again.';
+  const {hotWarning} = host;
 
   // A path contains only real question and answer IDs. Never infer an answer from a picture.
   function state(input) {
@@ -49,60 +48,17 @@ function recommendations(host) {
   function compare(input) {
     if (!state(input).done) return null;
     const a = prune(input);
-    const before = host.score(a);
-    const scored = before.scores;
-    const s = scored.totals, n = scored.scoredAnswers;
-    const A = a.o_cleaned === 'no_change';
-    const B = !!a.r_condition || a.gu_condition === 'sagging' || a.gu_condition === 'leaking' || a.o_where === 'behind';
-    const C = n < 2;
-    const cosmetic = a.rp_reason === 'unsure' && a.rp_condition === 'look_bad';
-    const raw = CONSERVATIVE_ORDER.slice().sort((x,y)=>s[y]-s[x] || serviceOrder.indexOf(x)-serviceOrder.indexOf(y));
-    const group = CONSERVATIVE_ORDER.filter(k => s[k] > 0 && s[raw[0]]-s[k] <= AMBIGUITY_MARGIN*Math.max(n,1));
-    function alternate(key) {
-      if (CONSERVATIVE_ORDER.indexOf(key)<0) return '';
-      const next = raw.find(k=>k!==key);
-      return s[next] > 0 && s[next]/s[key] >= SECONDARY_MIN_SHARE ? next : '';
-    }
-    function choice(primary, secondary, review) {
-      const neutral = primary === 'general';
-      const selected = services[primary];
-      const text = explain(a,primary);
-      return {
-        primary,secondary,review,neutral,
-        title:neutral ? 'General check' : selected.title,
-        alternate:secondary ? services[secondary].title : '',
-        quote:neutral ? '' : selected.quoteValue,
-        heading:text[0],observation:text[1],advice:text[2],
-        reason:review ? reviewReason(a,C,A,cosmetic,neutral) : ''
-      };
-    }
-
-    // Keep the established service order except where the observation rules apply.
-    let p = before.primary;
-    if (A && p === 'cleaning') {
-      const other = group.find(k=>k!=='cleaning' && s[k]>=s.cleaning);
-      if (other) p = other;
-    }
-    if (B && p === 'cleaning' && group.indexOf('repairs')!==-1) p='repairs';
-    if (C) p='general';
-    if ((A && p === 'cleaning') || a.u_symptom === 'nothing' || cosmetic) p = 'general';
-    const needsClarification = a.d_outlet === 'above_ground' && a.d_rain === 'backs_out';
-    if (needsClarification) p = 'general';
-    let second = p === 'general' ? '' : alternate(p);
-    if (A && second === 'cleaning') second = '';
-    const revised = choice(p, second, before.review || A || C || p === 'general');
-    if (needsClarification) {
-      revised.title = 'Clarify the outlets';
-      revised.reason = 'We’d clarify the outlet details before suggesting a service.';
-    }
+    const decision = host.score(a);
+    const {primary, secondary, needsClarification, neutral} = decision;
+    const [heading, observation, advice] = explain(a,primary);
+    const selected = services[primary];
+    const revised = {
+      ...decision, heading, observation, advice,
+      title: neutral ? (needsClarification ? 'Clarify the outlets' : 'General check') : selected.title,
+      alternate: secondary ? services[secondary].title : '',
+      quote: neutral ? '' : selected.quoteValue
+    };
     return {revised, needsClarification};
-  }
-  function reviewReason(a,C,A,cosmetic,neutral) {
-    if (A) return 'Since cleaning didn’t help, we’d want to see where the water goes before suggesting work.';
-    if (C) return 'One answer alone doesn’t tell us which service would help.';
-    if (neutral && a.u_symptom==='nothing') return 'There’s no specific symptom pointing to a single service.';
-    if (neutral && cosmetic) return 'Appearance alone doesn’t establish that the gutters need replacing.';
-    return 'More than one service could fit. Use this as a starting point for a closer look.';
   }
   function explain(a,p) {
     if (a.start==='dryer') return dryerText(a);
@@ -986,7 +942,12 @@ window.CleanFlowCheckup76 = function mountCheckup(host) {
    }else if(q==='flows'){
     if(['open','buried','splash'].includes(id))go('pool',pt);
     else if(['dry','loose'].includes(id)){delete p.pool;go('visual',pt)}
-    else{delete p.pool;go('start',pt)}
+    else{
+     delete p.pool;
+     if(state.followKey){state.answers={};state.followKey='';clearResolution()}
+     state.correcting=false;
+     go('start',pt);
+    }
    }else if(q==='pool')go('visual',pt);
   }
   function tap(e){

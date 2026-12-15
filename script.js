@@ -3400,9 +3400,11 @@
       setProgress(100, "Checkup sent");
     }
 
+    const hotWarning = 'If the dryer or laundry area is unusually hot, stop using the dryer and have it inspected by a qualified professional before using it again.';
+
     // A new question can put a different answer under the same finger.
     // Keep only the point that opened this question. Keyboard and assistive
-    // clicks without a pointer, Back, Edit and Reset get no repeat guard.
+    // clicks without a pointer are exempt from the repeat guard.
     function checkupTap(event) {
       if (!event.detail && !event.pointerType) return null;
       return { x: event.clientX, y: event.clientY, at: event.timeStamp };
@@ -3430,8 +3432,12 @@
       questionTitle.textContent =
         question.title;
 
-      questionHint.textContent =
-        question.hint;
+      const afterHeat = answers.dr_symptom === "hot" &&
+        ["dr_airflow", "dr_history", "dr_exit"].includes(questionId);
+      const hint = questionId === "dr_airflow"
+        ? "Use only what you already know. No need to run the dryer or go outside."
+        : question.hint;
+      questionHint.textContent = afterHeat ? hotWarning + " " + hint : hint;
 
       optionsWrap.innerHTML = "";
 
@@ -3796,6 +3802,47 @@
       if (!syncingQuote && (guide || openingGuide)) manualQuote = true;
     });
 
+    // Decide once for both the visual guide and the original text questionnaire.
+    // Keep the route, point weights and the original tie breaker intact.
+    function checkupDecision() {
+      const scored = getScores();
+      let primary = getRankedServiceKeys(scored)[0];
+      const totals = scored.totals;
+      const count = scored.scoredAnswers;
+      const noChange = answers.o_cleaned === "no_change";
+      const repairSign = !!answers.r_condition || answers.gu_condition === "sagging" ||
+        answers.gu_condition === "leaking" || answers.o_where === "behind";
+      const appearance = answers.rp_reason === "unsure" && answers.rp_condition === "look_bad";
+      const needsClarification = answers.d_outlet === "above_ground" && answers.d_rain === "backs_out";
+      const ranked = CONSERVATIVE_ORDER.slice().sort((x,y) =>
+        totals[y] - totals[x] || serviceOrder.indexOf(x) - serviceOrder.indexOf(y));
+      const close = CONSERVATIVE_ORDER.filter(key => totals[key] > 0 &&
+        totals[ranked[0]] - totals[key] <= AMBIGUITY_MARGIN * Math.max(count, 1));
+
+      if (noChange && primary === "cleaning") {
+        primary = close.find(key => key !== "cleaning" && totals[key] >= totals.cleaning) || primary;
+      }
+      if (repairSign && primary === "cleaning" && close.includes("repairs")) primary = "repairs";
+      const neutral = count < 2 || (noChange && primary === "cleaning") ||
+        answers.u_symptom === "nothing" || appearance || needsClarification;
+      if (neutral) primary = "general";
+      let secondary = "";
+      if (CONSERVATIVE_ORDER.includes(primary)) {
+        const next = ranked.find(key => key !== primary);
+        if (totals[next] > 0 && totals[next] / totals[primary] >= SECONDARY_MIN_SHARE &&
+            !(noChange && next === "cleaning")) secondary = next;
+      }
+      const review = currentAmbiguous || noChange || neutral;
+      let reason = "";
+      if (needsClarification) reason = "We’d clarify the outlet details before suggesting a service.";
+      else if (noChange) reason = "Since cleaning didn’t help, we’d want to see where the water goes before suggesting work.";
+      else if (count < 2) reason = "One answer alone doesn’t tell us which service would help.";
+      else if (answers.u_symptom === "nothing") reason = "There’s no specific symptom pointing to a single service.";
+      else if (appearance) reason = "Appearance alone doesn’t establish that the gutters need replacing.";
+      else if (review) reason = "More than one service could fit. Use this as a starting point for a closer look.";
+      return {primary, secondary, review, neutral, reason, needsClarification};
+    }
+
     function publishGuideResult(summary) {
       guideSummary = summary;
       const primary = summary && services[summary.primary];
@@ -3892,15 +3939,12 @@
           oldProgress.hidden = questionPanel.hidden = true;
           guide = window.CleanFlowCheckup76({
             root, point, directory, resetCheckup, publishGuideResult,
-            questions: QUESTIONS, services, serviceOrder, findOption,
-            routeState, computeRoute, CONSERVATIVE_ORDER, AMBIGUITY_MARGIN,
-            SECONDARY_MIN_SHARE,
+            questions: QUESTIONS, services, findOption, hotWarning,
+            routeState, computeRoute,
             score(input) {
               Object.keys(answers).forEach(key => delete answers[key]);
               Object.assign(answers, input);
-              const scores = getScores();
-              const primary = getRankedServiceKeys(scores)[0];
-              return { scores, primary, review: currentAmbiguous };
+              return checkupDecision();
             },
             draft() {
               if (window.cleanflowSupportsAcceptanceEvent) {
@@ -3990,45 +4034,27 @@
     }
 
     function renderResult() {
-      const scored = getScores();
-
-      const rankedKeys =
-        getRankedServiceKeys(scored);
-
-      const bestKey = rankedKeys[0];
-      const bestService = services[bestKey];
-
-      if (!bestService) {
-        return;
-      }
-
-      // A secondary is offered only when the answers genuinely support it,
-      // never merely because the panel has a line for one.
-      const secondKey = rankedKeys[1];
-
-      let secondService = null;
-
-      if (
-        secondKey &&
-        services[secondKey] &&
-        scored.normalised[bestKey] > 0 &&
-        scored.normalised[secondKey] > 0 &&
-        scored.normalised[secondKey] /
-          scored.normalised[bestKey] >=
-          SECONDARY_MIN_SHARE
-      ) {
-        secondService = services[secondKey];
-      }
-
-      currentBestService =
-        bestService;
-
-      currentSecondService =
-        secondService;
-
-      preselectQuoteService(
-        bestService
-      );
+      const decision = checkupDecision();
+      const bestService = services[decision.primary] || {
+        title: decision.needsClarification ? "Clarify the outlets" : "General check",
+        icon: "fas fa-clipboard-check",
+        nextStep: decision.reason,
+        quoteValue: ""
+      };
+      const secondService = services[decision.secondary] || null;
+      currentBestService = bestService;
+      currentSecondService = secondService;
+      currentAmbiguous = decision.review;
+      // A neutral result may only clear our own untouched suggestion.
+      preselectQuoteService(bestService);
+      const heat = answers.dr_symptom === "hot";
+      guideSummary = {
+        route: getRouteSummary(),
+        title: bestService.title,
+        confidence: decision.neutral ? "No single service selected. " + decision.reason :
+          decision.review ? decision.reason : "Answers point consistently in one direction.",
+        staff: getAnswerSummary() + (heat ? "\n" + hotWarning : "")
+      };
 
       if (resultIcon) {
         resultIcon.innerHTML =
@@ -4043,7 +4069,9 @@
         bestService.title;
 
       resultSummary.innerHTML =
-        currentAmbiguous
+        decision.neutral
+          ? '<span class="gc-result-service">' + bestService.title + "</span>. " + decision.reason
+          : currentAmbiguous
           ? 'Your answers point in more than one direction, so the safest place to start looks like <span class="gc-result-service">' +
             bestService.title +
             "</span>. Add your contact details and any photos below. We\u2019ll confirm what\u2019s actually needed before any work begins."
@@ -4052,6 +4080,12 @@
             "</span>. Add your contact details and any photos below. We\u2019ll review everything before following up.";
 
       reviewList.innerHTML = "";
+      if (heat) {
+        const warning = document.createElement("li");
+        warning.setAttribute("role", "alert");
+        warning.textContent = hotWarning;
+        reviewList.appendChild(warning);
+      }
 
       const mainItem =
         document.createElement("li");
@@ -4151,6 +4185,7 @@
       copyStatus.textContent = "";
 
       if (guide) publishGuideResult(null);
+      guideSummary = null;
       // Leave the quote form alone except for our own untouched suggestion.
       if (suggestedService && serviceSelect?.value === suggestedService && !serviceSelect.disabled) {
         serviceSelect.value = "";
@@ -4194,7 +4229,6 @@
       }
 
       if (guide) {
-        guideSummary = null;
         guide.reset();
         return;
       }
@@ -4260,7 +4294,7 @@
 
     backBtn.addEventListener(
       "click",
-      function () {
+      function (event) {
         if (currentStep === 0) {
           return;
         }
@@ -4273,7 +4307,7 @@
         // recalculated from what is still on the route.
         pruneAnswers(answers);
 
-        renderQuestion();
+        renderQuestion(checkupTap(event));
         updateProgress();
       }
     );
@@ -4287,7 +4321,7 @@
       if (guide) return guide.edit(checkupTap(event));
       // Reopen the last question. Back still works and the original form stays mounted.
       openCheckup();
-      renderQuestion();
+      renderQuestion(checkupTap(event));
       questionTitle.focus({ preventScroll: true });
     });
 
