@@ -911,3 +911,83 @@ main[data-home-motion] ~ .floating-service-trigger {
         box-shadow: none;
     }
 }
+
+/* Clone 76. Keep the original Checkup content and arrival choreography.
+   The interactive scenes are fetched only on Start. */
+#gutter-checkup #gcInvite {
+    max-width: 850px;
+    margin-inline: auto;
+    grid-template-columns: minmax(0,1fr);
+    gap: 0;
+    padding: 0;
+}
+#gutter-checkup #gcInvite .gc-invite-copy {
+    padding: clamp(22px,4vw,38px) clamp(15px,4vw,36px) 32px;
+    background: linear-gradient(165deg,#fff 32%,#eef7ff 80%,#e5f2fe);
+    text-align: center;
+    align-items: center;
+    border-radius: 29px 29px 20px 20px;
+}
+#gutter-checkup #gcInvite h2 { text-wrap:balance; max-width:630px; font-size:clamp(1.7rem,4.4vw,2.35rem); }
+#gutter-checkup #gcInvite h2::after { left:50%; transform:translateX(-50%); }
+#gutter-checkup #gcInvite .gc-invite-copy p { color:#355672; max-width:610px; text-wrap:pretty; }
+#gutter-checkup #gcInvite .gc-value-line { font-size:1rem; text-wrap:balance; }
+#gutter-checkup #gcStartBtn {
+    min-height:60px; width:min(100%,465px); padding:14px 16px;
+    letter-spacing:normal; text-transform:none; font-size:1.1rem; line-height:1.35;
+    color:#102745; border:1px solid #e49508; border-radius:18px;
+    background:linear-gradient(175deg,#ffda62,#ffb619 72%,#ffa511);
+    box-shadow:inset 0 1px 1px #fff5cd,0 3px 0 #bd7306,0 10px 25px -8px #74572a57;
+    touch-action:manipulation;
+}
+#gutter-checkup #gcStartBtn:active { transform:translateY(2px); }
+#gutter-checkup #gcInvite .gc-invite-card {
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    border-radius:0 0 28px 28px;
+    padding:24px; background:transparent; gap:20px; box-shadow:none;
+}
+#gutter-checkup #gcInvite .gc-mini-step {
+    display:block; background:transparent; padding:0; color:#102f59;
+}
+#gutter-checkup #gcInvite .gc-mini-step span {
+    float:left; width:22px; height:24px; margin-right:6px; color:#165b9e; font-size:1rem;
+}
+#gutter-checkup #gcInvite .gc-mini-step strong { color:#103b70; }
+#gutter-checkup #gcInvite .gc-mini-step p { clear:both; color:#405976; font-size:.9rem; }
+#gutter-checkup .cf76-status { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+@media(max-width:680px) {
+    #gutter-checkup #gcInvite .gc-invite-card { grid-template-columns:minmax(0,1fr); gap:16px; }
+    #gutter-checkup #gcStartBtn { font-size:1rem; padding-inline:10px; }
+}
+#gutter-checkup #gcStartBtn {
+    font-family:inherit;
+    font-weight:700;
+    isolation:isolate;
+}
+#gutter-checkup #gcStartBtn::after {
+    content:"";
+    width:.5em; height:.5em;
+    border-top:2px solid; border-right:2px solid;
+    transform:rotate(45deg); margin-left:.4em;
+    flex:none;
+}
+#gutter-checkup #gcStartBtn[aria-busy=true]::after {
+    border:2px dotted; border-radius:50%; width:.85em; height:.85em;
+}
+#gutter-checkup #gcStartBtn[aria-busy=true] { cursor:progress; }
+@media (prefers-reduced-motion:no-preference) and (forced-colors:none) {
+    #gutter-checkup #gcStartBtn.cf76-cue::before {
+        left:0; width:60%; opacity:0;
+        background:linear-gradient(110deg, transparent 25%, #fff9 50%, transparent 75%);
+        animation:cf76Invite 1.35s ease-in-out .24s both;
+    }
+    #gutter-checkup #gcStartBtn[aria-busy=true]::after {
+        animation:cf76Wait .8s linear 5;
+    }
+    @keyframes cf76Invite {
+        0% { transform:translateX(-105%); opacity:0; }
+        48% { opacity:.9; }
+        100% { transform:translateX(175%); opacity:0; }
+    }
+    @keyframes cf76Wait { to { transform:rotate(405deg); } }
+}

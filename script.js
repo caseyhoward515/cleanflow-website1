@@ -3769,6 +3769,164 @@
       suggestedService = service.quoteValue;
     }
 
+    if ("IntersectionObserver" in window &&
+        !window.matchMedia("(prefers-reduced-motion: reduce), (forced-colors: active)").matches) {
+      const once = new IntersectionObserver(([entry]) => {
+        if (entry.intersectionRatio < 0.95) return;
+        once.disconnect();
+        startBtn.classList.add("cf76-cue");
+        function clearCue(event) {
+          if (event.animationName !== "cf76Invite") return;
+          startBtn.classList.remove("cf76-cue");
+          startBtn.removeEventListener("animationend", clearCue);
+        }
+        startBtn.addEventListener("animationend", clearCue);
+      }, { threshold: 0.95 });
+      once.observe(startBtn);
+    }
+
+    // The visual guide is optional. Keep the original questions available if
+    // either asset is blocked, offline, or too slow to respond.
+    let guide = null;
+    let openingGuide = false;
+    let guideSummary = null;
+    let manualQuote = false;
+    let syncingQuote = false;
+    serviceSelect?.addEventListener("change", () => {
+      if (!syncingQuote && (guide || openingGuide)) manualQuote = true;
+    });
+
+    function publishGuideResult(summary) {
+      guideSummary = summary;
+      const primary = summary && services[summary.primary];
+      const secondary = summary && services[summary.secondary];
+      currentBestService = primary || null;
+      currentSecondService = secondary || null;
+      currentAmbiguous = !!summary?.review;
+      if (serviceSelect && !serviceSelect.disabled && !manualQuote) {
+        syncingQuote = true;
+        try {
+          if (primary && summary.quote) {
+            preselectQuoteService(primary);
+          } else if (suggestedService && serviceSelect.value === suggestedService) {
+            serviceSelect.value = "";
+            serviceSelect.dispatchEvent(new Event("change"));
+          }
+        } finally {
+          syncingQuote = false;
+        }
+      }
+      hiddenMessage.value = summary ? buildMessage() : "";
+      if (!summary) return;
+      if (resultIcon) {
+        const glyph = document.createElement("i");
+        glyph.className = primary?.icon || "fas fa-clipboard-check";
+        glyph.setAttribute("aria-hidden", "true");
+        resultIcon.replaceChildren(glyph);
+      }
+      resultService.textContent = primary?.title || summary.title;
+      resultSummary.replaceChildren(resultService, document.createTextNode(". " + summary.observation));
+      reviewList.textContent = "";
+      for (const line of [
+        secondary && "Also worth checking: " + secondary.title,
+        summary.advice, summary.reason,
+        "Your answers, notes, and photos will help us understand what you’re seeing."
+      ]) {
+        if (!line) continue;
+        const item = document.createElement("li");
+        item.textContent = line;
+        reviewList.appendChild(item);
+      }
+    }
+
+    function beginGuide(event) {
+      if (openingGuide || guide) return;
+      openingGuide = true;
+      const point = checkupTap(event);
+      const directory = "/assets/checkup76/";
+      const sheet = document.createElement("link");
+      const script = document.createElement("script");
+      sheet.rel = "stylesheet";
+      sheet.href = directory + "checkup.css";
+      script.src = directory + "checkup.js";
+      startBtn.setAttribute("aria-busy", "true");
+      startBtn.setAttribute("aria-disabled", "true");
+      const status = document.createElement("span");
+      status.className = "cf76-status";
+      status.setAttribute("role", "status");
+      startBtn.after(status);
+      status.textContent = "Opening your Checkup…";
+      const root = document.createElement("div");
+      root.id = "cf76";
+      const oldProgress = checkup.querySelector(".gc-progress-wrap");
+      let loaded = 0;
+      const timer = setTimeout(fallback, 4200);
+      function finish() {
+        clearTimeout(timer);
+        openingGuide = false;
+        status.remove();
+        startBtn.removeAttribute("aria-busy");
+        startBtn.removeAttribute("aria-disabled");
+        sheet.onload = sheet.onerror = script.onload = script.onerror = null;
+      }
+      function fallback() {
+        if (!openingGuide) return;
+        finish();
+        root.remove();
+        sheet.remove();
+        script.remove();
+        checkup.classList.remove("gc-guided");
+        oldProgress.hidden = false;
+        openCheckup();
+        renderQuestion(point);
+        updateProgress();
+      }
+      function ready() {
+        if (!openingGuide || ++loaded !== 2) return;
+        try {
+          resultPanel.before(root);
+          checkup.hidden = false;
+          invite.classList.add("is-hidden");
+          checkup.classList.add("gc-guided", "gc-tool--questions");
+          startBtn.setAttribute("aria-expanded", "true");
+          oldProgress.hidden = questionPanel.hidden = true;
+          guide = window.CleanFlowCheckup76({
+            root, point, directory, resetCheckup, publishGuideResult,
+            questions: QUESTIONS, services, serviceOrder, findOption,
+            routeState, computeRoute, CONSERVATIVE_ORDER, AMBIGUITY_MARGIN,
+            SECONDARY_MIN_SHARE,
+            score(input) {
+              Object.keys(answers).forEach(key => delete answers[key]);
+              Object.assign(answers, input);
+              const scores = getScores();
+              const primary = getRankedServiceKeys(scores)[0];
+              return { scores, primary, review: currentAmbiguous };
+            },
+            draft() {
+              if (window.cleanflowSupportsAcceptanceEvent) {
+                window.addEventListener("beforeunload", warnAboutDraft);
+              }
+            },
+            view(contact) {
+              questionPanel.hidden = true;
+              root.hidden = contact;
+              resultPanel.hidden = checkupForm.hidden = !contact;
+              checkup.classList.toggle("gc-tool--questions", !contact);
+              checkup.classList.toggle("gc-tool--report", contact);
+              return contact ? document.getElementById("gcResultTitle") : null;
+            }
+          });
+          finish();
+        } catch (error) {
+          fallback();
+        }
+      }
+      sheet.onload = script.onload = ready;
+      sheet.onerror = script.onerror = fallback;
+      document.head.append(sheet, script);
+    }
+
+
     function buildMessage() {
       const name =
         checkupName.value.trim() ||
@@ -3800,12 +3958,12 @@
         "Address or Area: " + address,
         "",
         "Checkup Route:",
-        getRouteSummary(),
+        guideSummary ? guideSummary.route : getRouteSummary(),
         "",
         "Best Starting Point:",
         currentBestService
           ? currentBestService.title
-          : "Not calculated",
+          : guideSummary ? guideSummary.title : "Not calculated",
         "",
         "Also Worth Checking:",
         currentSecondService
@@ -3813,12 +3971,12 @@
           : "None indicated by the answers",
         "",
         "Confidence:",
-        currentAmbiguous
+        guideSummary ? guideSummary.confidence : currentAmbiguous
           ? "Answers point in more than one direction. Confirm on site."
           : "Answers point consistently in one direction.",
         "",
         "Questions Asked And Answered:",
-        getAnswerSummary(),
+        guideSummary ? guideSummary.staff : getAnswerSummary(),
         "",
         "Notes:",
         notes,
@@ -3978,7 +4136,7 @@
     }
 
     function resetCheckup() {
-      const hasDraft = Object.keys(answers).length ||
+      const hasDraft = guide?.dirty() || Object.keys(answers).length ||
         quoteFields.some(([, field]) => field.value.trim()) ||
         checkupPhotos.files.length;
       if (hasDraft && !window.confirm("Start over? This clears your Checkup answers, contact details, notes and selected photos.")) {
@@ -3992,6 +4150,7 @@
       useQuote.hidden = true;
       copyStatus.textContent = "";
 
+      if (guide) publishGuideResult(null);
       // Leave the quote form alone except for our own untouched suggestion.
       if (suggestedService && serviceSelect?.value === suggestedService && !serviceSelect.disabled) {
         serviceSelect.value = "";
@@ -4034,6 +4193,11 @@
           "gc-submit-status";
       }
 
+      if (guide) {
+        guideSummary = null;
+        guide.reset();
+        return;
+      }
       renderQuestion();
       updateProgress();
       questionTitle.focus({ preventScroll: true });
@@ -4090,9 +4254,7 @@
     startBtn.addEventListener(
       "click",
       function (event) {
-        openCheckup();
-        renderQuestion(checkupTap(event));
-        updateProgress();
+        beginGuide(event);
       }
     );
 
@@ -4121,7 +4283,8 @@
       resetCheckup
     );
 
-    document.getElementById("gcEditAnswers").addEventListener("click", () => {
+    document.getElementById("gcEditAnswers").addEventListener("click", (event) => {
+      if (guide) return guide.edit(checkupTap(event));
       // Reopen the last question. Back still works and the original form stays mounted.
       openCheckup();
       renderQuestion();
