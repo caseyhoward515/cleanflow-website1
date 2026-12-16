@@ -3,7 +3,33 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<script src="/script.js?v=76" defer></script>
+<script>
+/* Keep one early tap in memory. No answers in URLs, storage or tracking. */
+(() => {
+  let pending;
+  function first(e) {
+    if(e.target.closest('#quotePhotoHelp a[href="#gutter-checkup"]'))document.getElementById("quotePhotoHelp").dataset.early="1";
+    const b=e.target.closest("#gcInvite [data-go]");
+    if(b && !pending) pending=b.dataset.go;
+    else if(!b) pending=null;
+  }
+  function touch(e) {
+    if(e.target.id==="service") e.target.dataset.cfTouched="1";
+  }
+  document.addEventListener("click",first,true);
+  document.addEventListener("change",touch,true);
+  window.addEventListener("load",()=>{
+    const scope=document.getElementById("gutter-checkup");
+    if(scope && !scope.classList.contains("cf77-ready")) scope.classList.add("gc77-failed");
+  },{once:true});
+  window.addEventListener("cf77:ready",()=>{
+    document.removeEventListener("click",first,true);
+    document.removeEventListener("change",touch,true);
+    if (pending && /^home\.[a-z]+$/.test(pending)) document.querySelector('#gcInvite [data-go="'+pending+'"]')?.click();
+  },{once:true});
+})();
+</script>
+<script src="/assets/checkup77/script.js?v=77" defer></script>
 <script src="/analytics.js?v=71" defer></script>
 
 <title>CleanFlow of Ohio | Professional Gutter Cleaning, Protection &amp; Drainage</title>
@@ -42,6 +68,8 @@
 <link rel="stylesheet" href="style.css?v=72">
 <link rel="stylesheet" href="/assets/site-photography.css">
 <link rel="stylesheet" href="/assets/home-motion.css?v=7601">
+<link rel="stylesheet" href="/assets/checkup77/guide.css?v=77">
+<noscript><style>#gcInvite .gc77-intro,#gcInvite #gcStartBtn{display:none}</style></noscript>
 
 <script type="application/ld+json">
 {
@@ -584,6 +612,10 @@
     <section id="gutter-checkup" class="gc-section section-pad">
         <div class="container">
             <div class="gc-shell">
+                <div class="gc77-top">
+                    <span>Quick CleanFlow Checkup</span>
+                    <a id="gcPhone77" href="tel:9374780689" aria-label="Call CleanFlow at 937-478-0689"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h5l2 5-3 2c1 3 4 6 7 7l2-3 5 2v5C11 22 2 13 3 3Z"/></svg>937-478-0689</a>
+                </div>
                 <div class="gc-invite" id="gcInvite">
                     <div class="gc-invite-copy">
                         <span class="gc-kicker">
@@ -592,6 +624,37 @@
                         </span>
 
                         <h2>Help Us Prepare for Your Estimate</h2>
+                        <p class="gc77-lead">Show us what you’re seeing.</p>
+                        <div class="gc77-intro">
+                            <div id="gcDock">
+                                <div id="cf77">
+                                    <div class="gc77-early">
+                                        <button type="button" data-go="home.gutters">Gutters</button>
+                                        <button type="button" data-go="home.pipe">Downspouts</button>
+                                        <button type="button" data-go="home.land">Yard &amp; drainage</button>
+                                        <button type="button" data-go="home.dryer">Dryer vent</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="gc77-choices">
+                                <div class="gc77-fast">
+                                    <button type="button" data-go="home.water">Gutters &amp; drainage</button>
+                                    <button type="button" data-go="home.vent">Dryer vent</button>
+                                    <button type="button" data-go="home.routine">Routine gutter cleaning</button>
+                                </div>
+                                <p class="gc77-why">Guided Checkup · See your result before sharing contact details. Photos optional.</p>
+                                <div class="gc77-other">
+                                    <button type="button" data-go="home.services">I need routine service</button>
+                                    <button type="button" data-go="home.unsure">I’m not sure</button>
+                                </div>
+                                <button type="button" data-go="home.request" class="gc77-direct">Request My Free Estimate</button>
+                            </div>
+                        </div>
+                        <div id="gc77Fallback">
+                            <a href="#quote">Go directly to the estimate form</a> or
+                            <a href="tel:9374780689">call 937-478-0689</a>
+                        </div>
+
 
                         <p>
                             Answer a few quick questions about what you&rsquo;re seeing and add photos
@@ -605,7 +668,7 @@
                         <button
                             type="button"
                             class="btn btn-accent btn-lg gc-start-btn"
-                            id="gcStartBtn"
+                            id="gcStartBtn" data-go="home.water"
                             aria-expanded="false"
                             aria-controls="cleanFlowCheckup"
                         >
@@ -666,75 +729,9 @@
                     data-cleanflow-checkup
                     hidden
                 >
-                    <div class="gc-progress-wrap">
-                        <div class="gc-progress-top">
-                            <span id="gcStepLabel">Question 1 of 7</span>
-                        </div>
-
-                        <div
-                            class="gc-progress"
-                            role="progressbar"
-                            aria-valuemin="0"
-                            aria-valuemax="100"
-                            aria-valuenow="0"
-                            id="gcProgressBar"
-                            aria-labelledby="gcStepLabel"
-                        >
-                            <div
-                                class="gc-progress-fill"
-                                id="gcProgressFill"
-                            ></div>
-                        </div>
-                    </div>
-
-                    <div class="gc-question-panel" id="gcQuestionPanel">
-                        <div class="gc-question-copy">
-                            <h3 id="gcQuestion" tabindex="-1">
-                                What is the main thing you want checked?
-                            </h3>
-
-                            <p id="gcHint">
-                                Start with the concern that brought you here today.
-                            </p>
-                        </div>
-
-                        <div
-                            class="gc-options"
-                            id="gcOptions"
-                            role="group"
-                            aria-label="CleanFlow checkup answer choices"
-                        ></div>
-
-                        <div class="gc-nav">
-                            <button
-                                type="button"
-                                class="gc-secondary-btn"
-                                id="gcBack"
-                                disabled
-                            >
-                                <i class="fas fa-arrow-left"></i>
-                                Back
-                            </button>
-
-                            <button
-                                type="button"
-                                class="gc-secondary-btn"
-                                id="gcReset"
-                            >
-                                Start Over
-                            </button>
-                        </div>
-
-                        <p class="gc-disclaimer">
-                            Your answers help create a starting point. The final recommendation
-                            depends on what we see on site.
-                        </p>
-                    </div>
-
                     <div
                         class="gc-result-panel"
                         id="gcResult"
-                        aria-live="polite"
                         hidden
                     >
                         <form
@@ -764,49 +761,9 @@
                             >
 
                             <div class="gc-result-ready">
-                                <div class="gc-result-icon" id="gcResultIcon">
-                                    <i class="fas fa-clipboard-check"></i>
-                                </div>
-
-                                <span class="gc-result-label">
-                                    <i class="fas fa-camera"></i>
-                                    CleanFlow Checkup
-                                </span>
-
-                                <h3 id="gcResultTitle" tabindex="-1">Your CleanFlow Checkup is Ready</h3>
-
-                                <p id="gcResultSummary">
-                                    Based on your answers, the best starting point appears to be
-                                    <span
-                                        class="gc-result-service"
-                                        id="gcResultService"
-                                    >
-                                        Gutter Cleaning
-                                    </span>.
-                                </p>
-
-                                <div class="gc-result-block">
-                                    <strong>What your checkup shows</strong>
-
-                                    <ul id="gcReviewList">
-                                        <li>Best starting point</li>
-                                        <li>Helpful photos and notes</li>
-                                        <li>Better follow-up conversation</li>
-                                    </ul>
-                                    <button class="gc-secondary-btn" type="button" id="gcEditAnswers">
-                                        <i class="fas fa-pen" aria-hidden="true"></i>
-                                        Edit answers
-                                    </button>
-                                </div>
-
-                                <div class="gc-result-block gc-result-block-soft">
-                                    <strong>Final step: add your details and photos</strong>
-
-                                    <p>
-                                        Add your contact details below and send the checkup to finish.
-                                        Photos and address are optional, but they can help us better
-                                        understand what you’re seeing before we follow up.
-                                    </p>
+                                <h3 id="gcResultTitle" tabindex="-1">Request My Free Estimate</h3>
+                                <p id="gcResultSummary"><span class="gc-result-service" id="gcResultService"></span></p>
+                                <div class="gc77-copy">
                                     <button class="gc-secondary-btn" type="button" id="gcUseQuote" hidden>
                                         Use my quote details
                                     </button>
@@ -841,6 +798,24 @@
                                     </div>
                                 </div>
 
+                                <div class="gc-result-block gc77-recap">
+                                    <ul id="gcReviewList"></ul>
+                                    <label hidden>When were your gutters last cleaned? (Optional)
+                                        <select id="gcHistoryDate"><option value="">Skip this question</option></select>
+                                    </label>
+                                    <button type="button" id="gcMoreDetails" data-go="form.extra" hidden>Add optional service details</button>
+                                    <button class="gc-secondary-btn" type="button" id="gcEditAnswers" aria-controls="gcEdits" aria-expanded="false">Edit answers</button>
+                                    <div id="gcEdits" hidden></div>
+                                </div>
+                                <div class="gc-result-block gc-result-block-soft">
+                                    <strong>Final step: add your details and photos</strong>
+
+                                    <p>
+                                        Add your contact details below and send the checkup to finish.
+                                        Photos and address are optional, but they can help us better
+                                        understand what you’re seeing before we follow up.
+                                    </p>
+                                </div>
                                 <div class="gc-form-group">
                                     <label for="checkupAddress">
                                         Service Address
@@ -935,6 +910,7 @@
                         </form>
                     </div>
                 </div>
+                <p class="gc-disclaimer" id="gcNotice" hidden>Your answers help create a starting point. The final recommendation depends on what we see on site.</p>
             </div>
         </div>
     </section>
