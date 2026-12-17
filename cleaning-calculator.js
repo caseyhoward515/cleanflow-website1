@@ -133,6 +133,7 @@
 
   const calculatorForms = `
     <form id="cleaningEstimateForm" aria-labelledby="cleaningCalculatorTitle" hidden>
+      <div id="homeInputs">
       <div class="cleaning-fields">
         <div class="form-group">
           <label for="homeSize">About how big is your home?</label>
@@ -155,14 +156,38 @@
       </div>
       <button type="submit" id="showCleaningRange" class="btn btn-primary">Show my price range</button>
 
+      <p class="calc-privacy">No contact details needed to see your range.</p>
+      </div>
       <div id="cleaningResult" tabindex="-1" role="region" aria-labelledby="cleaningResultTitle" hidden>
-        <h3 id="cleaningResultTitle">Your estimated range</h3>
-        <p id="cleaningPrice" aria-live="polite" aria-atomic="true"></p>
-        <button type="button" id="showCleaningQuote" class="btn btn-primary" aria-expanded="false" aria-controls="cleaningQuoteForm">Request my free on-site estimate</button>
-        <p class="cleaning-reassurance">We’ll confirm the price with you before any work begins.</p>
-
+        <div class="calc-line" id="homeReview">
+          <strong id="homeSummary"></strong>
+          <button type="button" class="calc-edit" id="editHome" aria-label="Edit home size and stories">Edit</button>
+        </div>
+        <div class="calc-total">
+          <h3 id="cleaningResultTitle">Your estimated range</h3>
+          <p id="cleaningPrice" aria-live="polite" aria-atomic="true"></p>
+          <p id="cleaningBasis"></p>
+        </div>
+        <button type="button" id="adjustLength" aria-controls="lengthControls" aria-expanded="false">Adjust by gutter length</button>
+        <div id="lengthControls" hidden>
+          <div class="calc-line">
+            <label for="cleaningFeet">Gutter length</label>
+            <button type="button" class="calc-edit" id="useHomeSize">Use home size</button>
+          </div>
+          <div class="calc-line">
+            <button type="button" id="feetMinus" aria-label="Subtract one foot">−</button>
+            <div class="calc-input">
+              <input type="number" id="cleaningFeet" min="50" max="500" step="any" inputmode="decimal" placeholder="50–500" aria-label="Gutter length in linear feet" aria-describedby="cleaningFeetError">
+              <span aria-hidden="true">ft</span>
+            </div>
+            <button type="button" id="feetPlus" aria-label="Add one foot">+</button>
+          </div>
+          <span id="cleaningFeetError" hidden>Enter 50–500 ft, or leave this blank to use your home size.</span>
+          <input type="range" id="feetSlider" min="50" max="500" step="1" aria-label="Adjust gutter length in feet">
+          <div class="calc-line calc-ticks" aria-hidden="true"><span>50 ft</span><span>500 ft</span></div>
+        </div>
         <details class="cleaning-options cleaning-roof-details">
-          <summary>Refine my range</summary>
+          <summary>Roof, access &amp; debris</summary>
           <fieldset class="cleaning-roof-fieldset">
             <legend>From the yard, which picture looks most like the roof above your gutters?</legend>
             <div class="cleaning-roof-options">${roofOptions}
@@ -190,20 +215,10 @@
                 <option value="heavy">Heavy buildup</option>
               </select>
             </div>
-            <div class="form-group">
-              <label for="cleaningFeet">Gutter length, if known</label>
-              <input type="number" id="cleaningFeet" min="50" max="500" step="any" inputmode="decimal" placeholder="50–500 linear ft." aria-describedby="cleaningFeetError">
-              <span id="cleaningFeetError" hidden>Enter 50–500 ft, or leave this blank to use your home size.</span>
-            </div>
-          </div>
-          <p id="cleaningBasis"></p>
-          <button type="button" id="updateCleaningRange" class="btn" aria-controls="refinedResult">Show my updated range</button>
-          <div id="refinedResult" tabindex="-1" role="region" aria-labelledby="refinedResultHeading" aria-describedby="refinedPrice" hidden>
-            <h3 id="refinedResultHeading">Your updated range</h3>
-            <p id="refinedPrice"></p>
-            <button type="button" id="refinedVisit" class="btn btn-primary" aria-expanded="false" aria-controls="cleaningQuoteForm">Request my free on-site estimate</button>
           </div>
         </details>
+        <button type="button" id="showCleaningQuote" class="btn btn-primary" aria-expanded="false" aria-controls="cleaningQuoteForm">Request my free on-site estimate</button>
+        <p class="cleaning-reassurance">We’ll confirm the price with you before any work begins.</p>
       </div>
     </form>
 
@@ -215,6 +230,10 @@
       <input type="hidden" name="lead_source" value="gutter_cleaning_calculator">
       <input type="hidden" name="calculator_estimate">
       <h3 id="cleaningQuoteTitle" tabindex="-1">Where can we reach you?</h3>
+      <div id="cleaningQuoteRange" class="calc-line">
+        <div><span id="cleaningQuoteBasis"></span><strong id="cleaningQuotePrice"></strong></div>
+        <button type="button" id="editEstimate" class="calc-edit">Edit details</button>
+      </div>
       <div class="cleaning-fields">
         <div class="form-group">
           <label for="cleaningQuoteName">Your name</label>
@@ -229,8 +248,8 @@
           <input type="text" id="cleaningQuoteAddress" name="address" autocomplete="street-address" placeholder="Street address and city">
         </div>
       </div>
-      <p id="cleaningQuoteRange">Your estimated range <strong id="cleaningQuotePrice"></strong></p>
       <button type="submit" class="btn btn-primary" aria-describedby="cleaningQuoteRange">Send estimate request</button>
+      <p class="cleaning-reassurance">We’ll confirm the price with you before any work begins.</p>
       <div id="cleaningQuoteStatus" class="form-message" role="status"></div>
     </form>`;
 
@@ -239,156 +258,194 @@
     if (!fallback) return;
     fallback.insertAdjacentHTML("afterend", calculatorForms);
 
-    const form = document.getElementById("cleaningEstimateForm");
-    const size = document.getElementById("homeSize");
-    const stories = document.getElementById("cleaningStories");
-    const feet = document.getElementById("cleaningFeet");
-    const refinements = feet.closest("details");
-    const feetError = document.getElementById("cleaningFeetError");
-    const debris = document.getElementById("cleaningDebris");
-    const access = document.getElementById("cleaningAccess");
-    const accessLabel = document.getElementById("cleaningAccessLabel");
-    const result = document.getElementById("cleaningResult");
-    const price = document.getElementById("cleaningPrice");
-    const basis = document.getElementById("cleaningBasis");
-    const updateButton = document.getElementById("updateCleaningRange");
-    const refinedResult = document.getElementById("refinedResult");
-    const refinedPrice = document.getElementById("refinedPrice");
-    const refinedVisit = document.getElementById("refinedVisit");
-    const showQuote = document.getElementById("showCleaningQuote");
-    const quote = document.getElementById("cleaningQuoteForm");
-    const estimateField = quote.elements.namedItem("calculator_estimate");
-    const quotePrice = document.getElementById("cleaningQuotePrice");
-    const quoteTitle = document.getElementById("cleaningQuoteTitle");
-
-    function updateRange() {
-      if (result.hidden) return;
-      accessLabel.textContent = access.selectedOptions[0].label;
-      feetError.hidden = feet.validity.valid;
-      feet.setAttribute("aria-invalid", String(!feet.validity.valid));
-      showQuote.disabled = !size.validity.valid || !stories.validity.valid || !feet.validity.valid;
-      if (showQuote.disabled) {
-        price.textContent = feet.validity.valid ? "Choose a home size and story count" : "Check your gutter length";
-        basis.textContent = "";
-        estimateField.value = "";
-        resetRefinement();
-        quotePrice.textContent = price.textContent;
-        return;
-      }
-
-      const measured = feet.value !== "";
-      const [shortRun, longRun] = measured
-        ? [feet.valueAsNumber, feet.valueAsNumber]
-        : homeSizeFeet[size.value];
-      const roof = form.elements.namedItem("cleaningRoof").value;
-      const conditions = { stories: stories.value, debris: debris.value, access: access.value, roof };
-      const low = getEstimateRange({ ...conditions, linearFeet: shortRun }).low;
-      const high = getEstimateRange({ ...conditions, linearFeet: longRun }).high;
-      const lengthBasis = measured
-        ? "Based on " + feet.value + " ft of gutter."
-        : "Assumes " + shortRun + "–" + longRun + " ft of gutter.";
-
-      price.textContent = formatMoney(low) + "–" + formatMoney(high);
-      quotePrice.textContent = price.textContent;
-      refinedPrice.textContent = price.textContent;
-      basis.textContent = lengthBasis;
-      const roofLabel = roofChoices.find(([value]) => value === roof)[1];
-      estimateField.value = price.textContent + ". " + size.selectedOptions[0].label +
-        ", " + stories.selectedOptions[0].label + ". " + lengthBasis +
-        " Roof: " + roofLabel + ". Ladder space: " + access.selectedOptions[0].label +
-        ". Debris: " + debris.selectedOptions[0].label + ".";
+    const by = id => document.getElementById(id);
+    const section = by("calculator"), form = by("cleaningEstimateForm"), quote = by("cleaningQuoteForm");
+    const size = by("homeSize"), stories = by("cleaningStories"), feet = by("cleaningFeet");
+    const debris = by("cleaningDebris"), access = by("cleaningAccess"), roof = form.elements.namedItem("cleaningRoof");
+    const result = by("cleaningResult"), price = by("cleaningPrice"), basis = by("cleaningBasis");
+    const slider = by("feetSlider"), adjust = by("adjustLength"), controls = by("lengthControls");
+    const request = by("showCleaningQuote"), quotePrice = by("cleaningQuotePrice");
+    const estimate = quote.elements.namedItem("calculator_estimate");
+    const lowLimit = CALCULATOR_MIN_LINEAR_FEET, highLimit = CALCULATOR_MAX_LINEAR_FEET;
+    const clamp = n => Math.max(lowLimit, Math.min(highLimit, n));
+    const validHome = () => !!(size.value && stories.value);
+    const hasLength = () => feet.value !== "" || !feet.validity.valid;
+    const chosen = select => select.selectedOptions[0].label;
+    const focus = node => node.focus({ preventScroll:true });
+    const card = form.parentNode;
+    function reveal(node) {
+      focus(node);
+      const top = (by("header")?.getBoundingClientRect().bottom || 0) + 12;
+      const rect = card.getBoundingClientRect();
+      const start = section.getBoundingClientRect().top;
+      const y = rect.bottom - start < innerHeight - top ? start : rect.top;
+      if (y < top || rect.bottom > innerHeight - 8)
+        window.scrollBy({top:y - top, behavior:"instant"});
     }
-
-    function resetRefinement() {
-      refinedResult.hidden = true;
-      refinedPrice.textContent = "";
-      updateButton.hidden = false;
-      basis.hidden = false;
+    function homeInputs(edit) {
+      by("homeInputs").hidden = !edit;
+      by("homeReview").hidden = edit;
+      by("showCleaningRange").textContent = edit && !result.hidden ? "Done" : "Show my price range";
     }
-
-    function refreshAnswers() {
-      resetRefinement();
-      updateRange();
+    function measuredMode(active) {
+      adjust.hidden = active;
+      adjust.setAttribute("aria-expanded", String(active));
+      controls.hidden = !active;
+      section.classList.toggle("calc-measuring", active);
+      section.querySelector(".calc-short").hidden = !active;
     }
-
-    function hasRefinements() {
-      return feet.value !== "" || !feet.validity.valid || access.value !== "unknown" ||
-        debris.value !== "medium" || form.elements.namedItem("cleaningRoof").value !== "unknown";
+    let dragStart = null;
+    slider.addEventListener("pointerdown", () => { dragStart = price.textContent; });
+    for (const type of ["pointerup","pointercancel","blur"]) {
+      slider.addEventListener(type, () => { dragStart = null; });
     }
-
-    function showRange() {
-      // Back can restore form controls without restoring the surrounding UI.
-      if ((result.hidden && hasRefinements()) || !feet.validity.valid) refinements.open = true;
-      result.hidden = false;
-      document.getElementById("showCleaningRange").hidden = true;
-      updateRange();
-    }
-
-    function showRefinedRange() {
-      if (!form.reportValidity()) return;
-      updateRange();
-      updateButton.hidden = true;
-      basis.hidden = true;
-      refinedResult.hidden = false;
-      refinedResult.focus({ preventScroll: true });
-      refinedResult.scrollIntoView({ block: "nearest", behavior: "instant" });
-      // The browser can count content behind the sticky header as visible.
-      const headerBottom = document.getElementById("header")?.getBoundingClientRect().bottom || 0;
-      const offset = refinedResult.getBoundingClientRect().top - headerBottom - 12;
-      if (offset < 0) window.scrollBy({ top: offset, behavior: "instant" });
-    }
-
-    form.addEventListener("input", refreshAnswers);
-    form.addEventListener("change", refreshAnswers);
-    // Restored values can arrive after pageshow, without firing input or change.
-    window.addEventListener("pageshow", () => requestAnimationFrame(() => {
-      if (!result.hidden || (size.value && stories.value && hasRefinements())) showRange();
-    }));
-    // Native validation runs before submit. Reveal the field so it can receive focus.
-    feet.addEventListener("invalid", showRange);
-    updateButton.addEventListener("click", showRefinedRange);
-    form.addEventListener("submit", function (event) {
-      event.preventDefault();
-      if (!result.hidden) {
-        if (refinements.open) showRefinedRange();
-        return;
-      }
-      showRange();
-      result.focus({ preventScroll: true });
-      const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
-      result.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+    feet.addEventListener("invalid", () => {
+      if (result.hidden && validHome()) openResult();
+      else if (controls.hidden) measuredMode(true);
     });
-
-    function openQuote() {
-      quote.hidden = false;
-      showQuote.setAttribute("aria-expanded", "true");
-      refinedVisit.setAttribute("aria-expanded", "true");
-      // Focus the heading so opening the form does not summon a phone keyboard.
-      // Scroll only on an explicit request. On short screens prioritize Name.
-      quoteTitle.focus({ preventScroll: true });
-      const header = document.getElementById("header");
-      const available = window.innerHeight - (header?.offsetHeight || 0) - 40;
-      quote.scrollIntoView({
-        block: quote.offsetHeight <= available ? "nearest" : "start",
-        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth"
+    function refresh(event) {
+      if (result.hidden) return;
+      by("cleaningAccessLabel").textContent = chosen(access);
+      const valid = feet.validity.valid;
+      const measured = valid && feet.value !== "";
+      const length = measured ? feet.valueAsNumber : CALCULATOR_TYPICAL_LINEAR_FEET;
+      if (hasLength() && controls.hidden) measuredMode(true);
+      feet.setAttribute("aria-invalid", String(!valid));
+      by("cleaningFeetError").hidden = valid;
+      by("feetMinus").disabled = !valid || !measured || length <= lowLimit;
+      by("feetPlus").disabled = !valid || !measured || length >= highLimit;
+      // The drag control works in whole feet. A typed fraction remains exact until a drag.
+      slider.value = String(Math.round(length));
+      slider.style.setProperty("--position", ((+slider.value - lowLimit) / (highLimit - lowLimit) * 100) + "%");
+      slider.classList.toggle("calc-unset", !measured);
+      slider.setAttribute("aria-valuetext", measured ? feet.value + " feet" : "No measured length. Slide to set feet.");
+      request.disabled = !valid || !validHome();
+      if (request.disabled) {
+        price.textContent = valid ? "Choose a home size and story count" : "Check your gutter length";
+        price.classList.add("calc-error");
+        quotePrice.textContent = basis.textContent = by("cleaningQuoteBasis").textContent = estimate.value = "";
+        return;
+      }
+      price.classList.remove("calc-error");
+      const [shortRun,longRun] = measured ? [length,length] : homeSizeFeet[size.value];
+      const conditions = { stories:stories.value, debris:debris.value, access:access.value, roof:roof.value };
+      const low = getEstimateRange({...conditions,linearFeet:shortRun}).low;
+      const high = getEstimateRange({...conditions,linearFeet:longRun}).high;
+      const range = formatMoney(low) + "–" + formatMoney(high);
+      const lengthBasis = measured ? "Based on " + feet.value + " ft of gutter."
+        : "Assumes " + shortRun + "–" + longRun + " ft of gutter.";
+      const reference = event && event.target === slider && dragStart !== null ? dragStart : price.textContent;
+      const unchanged = event && measured && reference === range &&
+        (event.target === feet || event.target === slider || event.target === by("feetMinus") || event.target === by("feetPlus"));
+      // Ignore duplicate native change events after input. Never count a crossed tier as unchanged.
+      if (range !== price.textContent) price.textContent = range;
+      if (!event || event.type !== "change" || (event.target !== slider && event.target !== feet) || basis.dataset.last !== feet.value) {
+        basis.textContent = !measured ? "Based on your home size" :
+          unchanged ? feet.value + " ft · Same price range" : lengthBasis;
+        basis.dataset.last = feet.value;
+      }
+      by("homeSummary").textContent = chosen(size) + " · " + chosen(stories);
+      by("cleaningQuoteBasis").textContent = "Gutter cleaning · " + (measured ? feet.value + " ft" : chosen(stories));
+      quotePrice.textContent = range;
+      const roofLabel = roofChoices.find(([value]) => value === roof.value)[1];
+      estimate.value = range + ". " + chosen(size) + ", " + chosen(stories) + ". " + lengthBasis +
+        " Roof: " + roofLabel + ". Ladder space: " + chosen(access) + ". Debris: " + chosen(debris) + ".";
+    }
+    function openResult() {
+      result.hidden = false;
+      homeInputs(false);
+      refresh();
+    }
+    function editQuote() {
+      quote.hidden = true;
+      form.hidden = false;
+      request.setAttribute("aria-expanded","false");
+      refresh();
+      if (!validHome()) homeInputs(true);
+      reveal(result);
+    }
+    function change(event) {
+      if (event.target === slider) feet.value = slider.value;
+      refresh(event);
+    }
+    form.addEventListener("input",change);
+    form.addEventListener("change",change);
+    form.addEventListener("submit",event => {
+      event.preventDefault();
+      // Enter on a length is a completed edit, never an estimate submission.
+      openResult();
+      reveal(result);
+    });
+    by("editHome").addEventListener("click",() => {
+      homeInputs(true);
+      reveal(size);
+    });
+    adjust.addEventListener("click",() => {
+      measuredMode(true);
+      refresh();
+      reveal(feet);
+    });
+    by("useHomeSize").addEventListener("click",() => {
+      feet.value = "";
+      measuredMode(false);
+      refresh();
+      reveal(adjust);
+    });
+    for (const [id, amount] of [["feetMinus",-1],["feetPlus",1]]) {
+      by(id).addEventListener("click",event => {
+        if (!feet.value || !feet.validity.valid) return;
+        feet.value = String(clamp(+(feet.valueAsNumber + amount).toFixed(10)));
+        refresh(event);
       });
     }
-    showQuote.addEventListener("click", openQuote);
-    refinedVisit.addEventListener("click", openQuote);
-    quote.addEventListener("submit", function (event) {
-      // Recompute from the current answers before the shared submit handler reads FormData.
-      updateRange();
-      if (estimateField.value) return;
-      event.preventDefault();
-      if (!feet.validity.valid) {
-        refinements.open = true;
-        feet.scrollIntoView({ block: "center", behavior: "instant" });
+    // After editing a filled draft, Send can occupy the spot just tapped.
+    // Match the pointer position and timing, leaving keyboard activation alone.
+    let openedBy = null;
+    quote.querySelector('button[type="submit"]').addEventListener("click", event => {
+      if (!openedBy || !event.detail) return;
+      const elapsed = event.timeStamp - openedBy.time;
+      if (elapsed >= 0 && elapsed < 800 &&
+          Math.hypot(event.clientX - openedBy.x, event.clientY - openedBy.y) <= 22) {
+        event.preventDefault();
       }
+    });
+    request.addEventListener("click",event => {
+      refresh();
+      if (request.disabled) return;
+      openedBy = event.detail ? { time:event.timeStamp, x:event.clientX, y:event.clientY } : null;
+      form.hidden = true;
+      quote.hidden = false;
+      request.setAttribute("aria-expanded","true");
+      reveal(by("cleaningQuoteTitle"));
+    });
+    by("editEstimate").addEventListener("click",editQuote);
+    quote.addEventListener("submit",event => {
+      refresh();
+      if (estimate.value) return;
+      event.preventDefault();
+      editQuote();
       form.reportValidity();
     });
-
+    window.addEventListener("pageshow",() => requestAnimationFrame(() => {
+      if (!result.hidden) {
+        refresh();
+        if (!quote.hidden && !estimate.value) editQuote();
+      } else if (validHome() && (hasLength() || access.value !== "unknown" ||
+          debris.value !== "medium" || roof.value !== "unknown")) openResult();
+    }));
     form.hidden = false;
     fallback.hidden = true;
+    // The homepage already schedules the headline cue. Observe once on the service page.
+    if (!section.classList.contains("cleaning-calculator-home") && window.IntersectionObserver) {
+      const title = by("cleaningCalculatorTitle");
+      const cue = new IntersectionObserver(entries => {
+        if (entries.some(e => e.isIntersecting)) {
+          cue.disconnect();
+          title.classList.add("cf-arrive");
+        }
+      }, {threshold:0.7});
+      cue.observe(title);
+    }
   }
 
   initCleaningEstimate();
