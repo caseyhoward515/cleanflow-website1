@@ -46,7 +46,35 @@ function makeUI(root,media,artActions,options) {
     dryer:'dryer',drywell:'drywell-surface',u_symptom:'house',rp_reason:'seamless'};
   let view,paused=false,enabled=false,manualStill=false,visible=false;
   let playing=false,motionAsked=false,frame=0,sound=null,stopLoad,sizes,near,observer,spent=0;
-  const used=new Set();
+  // One allowance per loaded guide, including Back, Edit and Start over.
+  // Keep the two maps in reserve even on a very long visit. Comparing
+  // pictures always comes before fetching optional motion.
+  const allowance=338000,playLimit=266000;
+  const used=new Set(), cache=new Map();
+  const web=/^https?:$/.test(location.protocol);
+  const canPlay=!!document.createElement('video').canPlayType('video/webm');
+  let playable=false,onDemand=false,unavailable=false;
+  // For HTTP(S), keep each small static file just once. Reuse the same
+  // object URL for later screens and replay, even if caching is disabled.
+  // URLs expire with the document. The offline file mirror loads directly.
+  function asset(name,ready,fail) {
+    if(!web) {ready(base+name);return;}
+    if(!window.fetch || !window.AbortController || !window.URL || !URL.createObjectURL) {fail();return;}
+    if(!cache.has(name)) {
+      const type=name.endsWith('.webp')?'image/webp':name.endsWith('.mp3')?'audio/mpeg':'video/webm';
+      const abort=new AbortController();
+      const timer=setTimeout(()=>abort.abort(),8000);
+      const job=fetch(base+name,{mode:'same-origin',redirect:'error',signal:abort.signal})
+        .then(r=>{if(!r.ok) throw Error();return r.blob();})
+        .then(b=>{
+          if(!b.size || (b.type && b.type!==type && b.type!=='application/octet-stream')) throw Error();
+          return URL.createObjectURL(b.slice(0,b.size,type));
+        })
+        .finally(()=>clearTimeout(timer));
+      cache.set(name,job);
+    }
+    cache.get(name).then(ready,fail);
+  }
   const motion=window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce), (forced-colors: active)');
   const conn=navigator.connection;
   const constrained=()=>!motion || motion.matches || (conn && (conn.saveData||/2g/.test(conn.effectiveType)));
@@ -72,7 +100,7 @@ function makeUI(root,media,artActions,options) {
       const [x,y,l,t,u,v]=pins[key],points=[x,y,u,v,l,t].join(' ');
       const line='<polyline vector-effect="non-scaling-stroke" points="'+points+'"';
       links+=line+' stroke="#123353" stroke-width="3.6"/>'+line+' stroke="#ffe8ae" stroke-width="1.8"/>';
-      const pin='<span class="c77-pin"'+pos(x,y)+'>'+(i+1)+'</span>';
+      const pin='<span aria-hidden="true" class="c77-pin"'+pos(x,y)+'>'+(i+1)+'</span>';
       const name='<span class="c77-label"'+pos(l,t)+'><b>'+(i+1)+'</b>'+esc(c.label)+icon('arrow')+'</span>';
       buttons+=press(c.id,pin+name,'c77-target c77-'+key+selected(c),'aria-label="'+(i+1)+'. '+esc(c.label)+'"');
     });
@@ -118,7 +146,7 @@ function makeUI(root,media,artActions,options) {
   function toolbar(home) {
     const b=(key,text,k,hide)=>'<button type="button" class="c77-tool" data-ui="'+key+'" aria-label="'+text+'" title="'+text+'">'+icon(k||key)+(hide?'':'<span>'+text+'</span>')+'</button>';
     return '<div class="c77-toolbar">'+(home?'':back(view))+
-      '<div class="c77-tools">'+b('stills','Still images')+b('pause','Pause motion','',true)+b('replay','Replay motion','',true)+b('sound','Sound off','mute')+'</div></div>';
+      '<div class="c77-tools" role="group" aria-label="Picture and sound controls">'+b('stills','Still images')+b('pause','Pause motion','',true)+b('replay','Replay motion','',true)+b('sound','Sound off','mute')+'</div></div>';
   }
   function result() {
     const v=view;
@@ -202,7 +230,7 @@ function makeUI(root,media,artActions,options) {
   // the numbered anchors live and put the same buttons in rows beneath the map.
   function fit() {
     const map=one('.c77-map');
-    if(!map || !map.offsetWidth) return;
+    if(!map || !map.offsetWidth || !view || view.screen==='home') return;
     map.classList.remove('c77-list');
     const w=map.offsetWidth;
     map.style.setProperty('--letter',Math.min(w*.039,12.2+Math.max(0,w-320)*.023)+'px');
@@ -225,15 +253,14 @@ function makeUI(root,media,artActions,options) {
     const control=key=>one('[data-ui="'+key+'"]'), pause=control('pause');
     if(!pause || !view) return;
     const still=control('stills'), mute=control('sound'), repeat=control('replay');
-    const has=view.screen==='home' || !!one('[data-clip]');
-    const manual=view.screen==='hood';
-    pause.hidden=repeat.hidden=!has;
-    repeat.title=manual&&!motionAsked?'Play flap examples':'Replay motion';
+    const manual=onDemand&&!motionAsked;
+    pause.hidden=!playable;
+    repeat.hidden=!playable||view.screen==='home';
+    repeat.title=manual?(view.screen==='hood'?'Play flap examples':'Play motion'):'Replay motion';
     repeat.setAttribute('aria-label',repeat.title);
-    repeat.innerHTML=icon(manual&&!motionAsked?'play':'replay');
-    pause.disabled=!!(manual&&!motionAsked);
-    repeat.disabled=stills();
-    if(stills()) pause.disabled=true;
+    repeat.innerHTML=icon(manual?'play':'replay');
+    pause.disabled=manual||unavailable||stills();
+    repeat.disabled=unavailable||stills();
     still.setAttribute('aria-pressed',String(stills()));
     still.setAttribute('aria-disabled',String(!!constrained()));
     pause.innerHTML=icon(paused?'play':'pause');
@@ -261,8 +288,11 @@ function makeUI(root,media,artActions,options) {
     const fail=()=>{if(a===sound){silent();announce('Sound is unavailable.');}};
     a.onerror=fail;
     a.volume=.38;
-    a.src=base+key+'.mp3';
-    try {const p=a.play(); if(p) p.catch(fail);} catch(e) {fail();}
+    asset(key+'.mp3',url=>{
+      if(a!==sound) return;
+      a.src=url;
+      try {const p=a.play(); if(p) p.catch(fail);} catch(e) {fail();}
+    },fail);
   }
   function halt() {
     frame++;
@@ -272,16 +302,43 @@ function makeUI(root,media,artActions,options) {
     all('.c77-trace').forEach(x=>x.remove());
     playing=false;
   }
-  function reserve(assets) {
-    const next=assets.filter(([url])=>!used.has(url));
-    if(spent+next.reduce((sum,a)=>sum+a[1],0)>260000) return false;
-    next.forEach(([url,n])=>{used.add(url);spent+=n;});
+  // Reserve whole comparisons before their controls appear. If a long
+  // exploration exhausts the allowance, retain all captions and answers.
+  function admit(records,clip=false) {
+    const next=new Map();
+    records.forEach(a=>{
+      const file=clip?a.v:a.s;
+      if(!used.has(file)) next.set(file,clip?a.m:a.b);
+    });
+    if(!next.size) return true;
+    const total=spent+Array.from(next.values()).reduce((a,b)=>a+b,0);
+    if(total>(clip?playLimit:allowance)) return false;
+    if(!clip) {
+      next.forEach((bytes,file)=>used.add(file));
+      spent=total;
+    }
     return true;
+  }
+  admit([media.house,media.downspout]);
+  function plan() {
+    for(const tiles of all('.c77-tiles,.c77-duo')) {
+      const items=Array.from(tiles.querySelectorAll('.c77-media'));
+      if(admit(items.map(n=>media[n.dataset.media]))) continue;
+      if(tiles.matches('.c77-examples')) tiles.remove();
+      else items.forEach(n=>n.remove());
+    }
+    all('.c77-media').forEach(n=>{
+      if(!admit([media[n.dataset.media]])) (n.closest('.c77-example')||n).remove();
+    });
+    const clips=all('[data-clip]').map(n=>media[n.dataset.media]);
+    playable=view.screen==='home'||(clips.length>0 && canPlay && admit(clips,true));
+    const fresh=clips.some(a=>!used.has(a.v));
+    onDemand=view.screen==='hood'||(fresh && (view.spot>1 || !/^(gutters|bend|bottom|land|miter|far|along)$/.test(view.screen)));
   }
   // Playback is all or nothing for a comparison. Rejection, buffering or a
   // missing clip puts both stills back, leaving the text and geometry untouched.
   function start() {
-    if(!view || !visible || document.hidden || paused || stills() || playing || (view.screen==='hood' && !motionAsked)) return;
+    if(!view || !visible || document.hidden || !playable || unavailable || paused || stills() || playing || (onDemand && !motionAsked)) return;
     const holder=one('.c77-field .c77-ready');
     if(view.screen==='home' && holder) {
       holder.insertAdjacentHTML('beforeend',trace());
@@ -291,15 +348,15 @@ function makeUI(root,media,artActions,options) {
     const nodes=all('[data-clip]');
     if(!nodes.length || one('.c77-tiles:not(.c77-loaded)') || !nodes.every(n=>n.classList.contains('c77-ready'))) return;
     const clips=nodes.map(n=>media[n.dataset.media]);
-    if(!document.createElement('video').canPlayType('video/webm') || !reserve(clips.map(a=>[a.v,a.m]))) {
-      if(motionAsked) announce('Showing still images for this comparison.');
-      return;
-    }
+    if(!admit(clips,true)) return;
+    for(const a of clips) if(!used.has(a.v)) {used.add(a.v);spent+=a.m;}
     playing=true;
     const token=++frame;
     const fail=()=>{
       if(token!==frame) return;
       halt();
+      unavailable=true;
+      tools();
       announce('Motion unavailable. You can use the pictures and text.');
     };
     const timer=setTimeout(fail,4300);
@@ -330,26 +387,21 @@ function makeUI(root,media,artActions,options) {
       v.onerror=v.onstalled=fail;
       v.onwaiting=()=>{if(started) fail();};
       n.appendChild(v);
-      v.src=base+clips[i].v;
+      asset(clips[i].v,url=>{if(token===frame) v.src=url;},fail);
     });
   }
   function load() {
     if(!view || view.safety || document.hidden) return;
-    const pending=all('.c77-media').filter(n=>!n.querySelector('img').hasAttribute('src'));
+    const pending=all('.c77-media').filter(n=>!n.dataset.requested);
     function failed(n) {
       const map=n.closest('.c77-map');
       if(map) map.classList.add('c77-missing');
       const group=n.closest('.c77-tiles');
       if(group) group.classList.add('c77-incomplete');
       n.classList.add('c77-broken');
+      if(map || group || n.hasAttribute('data-clip')) {unavailable=true;tools();}
       announce('A picture is unavailable. All text choices still work.');
     }
-    // Never suppress a still after exploring another branch. Budget the
-    // automatic clips per observation and account for every still.
-    pending.forEach(n=>{
-      const a=media[n.dataset.media];
-      if(!used.has(a.s)) {used.add(a.s);spent+=a.b;}
-    });
     pending.forEach(n=>{
       const img=n.querySelector('img');
       img.onload=()=>{
@@ -360,7 +412,8 @@ function makeUI(root,media,artActions,options) {
         start();
       };
       img.onerror=()=>{if(root.contains(n)) failed(n);};
-      img.src=base+media[n.dataset.media].s;
+      n.dataset.requested='1';
+      asset(media[n.dataset.media].s,url=>{if(root.contains(n)) img.src=url;},img.onerror);
     });
   }
   function hide() {halt(); hush();}
@@ -394,7 +447,7 @@ function makeUI(root,media,artActions,options) {
       if(document.fonts) document.fonts.ready.then(()=>{if(view===v)fit();});
     }
     const zone=one('.c77-tiles,.c77-field,.c77-example,.c77-spot')||root;
-    if(!window.IntersectionObserver) { load(); return; }
+    if(!window.IntersectionObserver) {visible=true;manualStill=true;tools();load();return;}
     near=new IntersectionObserver(entries=>{
       if(view===v && entries[entries.length-1].isIntersecting) load();
     },{rootMargin:'180px 0px'});
@@ -410,19 +463,15 @@ function makeUI(root,media,artActions,options) {
     const from=view;
     close();
     view=v;
-    motionAsked=false;
+    motionAsked=unavailable=false;
     root.dataset.screen=v.screen;
-    if(v.screen==='home' || from && v.spot>from.spot) {
-      spent=0;
-      used.clear();
-    }
     const home=v.screen==='home', heading='<h3 class="c77-heading" tabindex="-1">'+esc(v.heading)+'</h3>';
     let html;
     if(v.safety) {
       silent();
       html='<div class="c77-stop" role="alert">'+icon('alert')+heading+'<p>'+esc(v.tip)+'</p>'+
         (v.safety==='hot'?v.choices.map(c=>go(c.id,c.label,'c77-alert')).join('')+go('correct','I chose this by mistake'):'')+'</div>';
-    } else if(home) html='<div class="c77-home"><p class="c77-ask">Tap a spot on the house</p>'+house(false)+toolbar(true)+'</div>';
+    } else if(home) html='<div class="c77-home"><p class="c77-ask">Choose an area</p>'+house(false)+toolbar(true)+'</div>';
     else {
       const progress=v.optional?label('Optional service details'):'<div class="c77-track" aria-hidden="true"><span style="width:'+
         (/^(result|review|conflict)$/.test(v.screen)?100:Math.min(94,Math.round(100-100/Math.max(1,v.step))))+'%"></span></div>';
@@ -430,6 +479,7 @@ function makeUI(root,media,artActions,options) {
     }
     root.innerHTML='<div class="'+(home?'c77-intro':'c77-card')+'">'+html+'<div class="c77-status" role="status"></div></div>';
     if(!v.safety) {
+      plan();
       tools();
       observe(v);
       if(from && !home) chime(/^(result|review)$/.test(v.screen)?'resolved':v.screen==='bottom'?'water':'touch');

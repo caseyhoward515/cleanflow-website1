@@ -4,32 +4,72 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script>
-/* Keep one early tap in memory. No answers in URLs, storage or tracking. */
+/* The most recent choice is held in memory only, until the text guide is ready. */
 (() => {
-  let pending;
+  const by = id => document.getElementById(id);
+  let pending, timer, failed = false;
+  function select(button) {
+    if (pending) {
+      pending.removeAttribute("data-pending");
+      pending.removeAttribute("aria-pressed");
+    }
+    pending = button;
+    if (button) {
+      button.dataset.pending = "true";
+      button.setAttribute("aria-pressed","true");
+    }
+  }
   function first(e) {
-    if(e.target.closest('#quotePhotoHelp a[href="#gutter-checkup"]'))document.getElementById("quotePhotoHelp").dataset.early="1";
-    const b=e.target.closest("#gcInvite [data-go]");
-    if(b && !pending) pending=b.dataset.go;
-    else if(!b) pending=null;
+    if (e.target.closest('#quotePhotoHelp a[href="#gutter-checkup"]')) by("quotePhotoHelp").dataset.early = "1";
+    select(e.target.closest("#gcInvite [data-go]"));
   }
   function touch(e) {
-    if(e.target.id==="service") e.target.dataset.cfTouched="1";
+    if (e.target.id === "service") e.target.dataset.cfTouched = "1";
+    if (e.target.closest("#quoteForm")) select(null);
   }
-  document.addEventListener("click",first,true);
-  document.addEventListener("change",touch,true);
-  window.addEventListener("load",()=>{
-    const scope=document.getElementById("gutter-checkup");
-    if(scope && !scope.classList.contains("cf77-ready")) scope.classList.add("gc77-failed");
-  },{once:true});
-  window.addEventListener("cf77:ready",()=>{
-    document.removeEventListener("click",first,true);
-    document.removeEventListener("change",touch,true);
-    if (pending && /^home\.[a-z]+$/.test(pending)) document.querySelector('#gcInvite [data-go="'+pending+'"]')?.click();
-  },{once:true});
+  function stop() {
+    clearTimeout(timer);
+    document.removeEventListener("click", first, true);
+    document.removeEventListener("change", touch, true);
+    document.removeEventListener("focusin", touch, true);
+    window.removeEventListener("load", unavailable);
+  }
+  function unavailable() {
+    stop();
+    const scope = by("gutter-checkup");
+    if (!scope || scope.classList.contains("cf77-ready")) return;
+    failed = true;
+    select(null);
+    scope.classList.add("gc77-failed");
+    by("gcInvite").querySelector(".gc77-intro").hidden = true;
+    by("quoteWithGuide").hidden = true;
+    by("quoteTextOnly").hidden = false;
+  }
+  function watch() {
+    if (document.readyState !== "interactive") return;
+    document.removeEventListener("readystatechange", watch);
+    timer = setTimeout(unavailable, 8000);
+  }
+  document.addEventListener("readystatechange", watch);
+  document.addEventListener("click", first, true);
+  document.addEventListener("change", touch, true);
+  document.addEventListener("focusin", touch, true);
+  window.addEventListener("load", unavailable, {once:true});
+  window.addEventListener("cf77:ready", () => {
+    stop();
+    if (failed) {
+      by("gutter-checkup").classList.remove("gc77-failed");
+      by("gcInvite").querySelector(".gc77-intro").hidden = false;
+      by("quoteWithGuide").hidden = false;
+      by("quoteTextOnly").hidden = true;
+    }
+    const id = pending?.dataset.go;
+    select(null);
+    if (id && /^home\.[a-z]+$/.test(id)) by("gcInvite").querySelector('[data-go="'+id+'"]')?.click();
+  }, {once:true});
 })();
 </script>
-<script src="/assets/checkup77/script.js?v=77" defer></script>
+<script src="/assets/checkup77/script.js?v=78" defer></script>
 <script src="/analytics.js?v=71" defer></script>
 
 <title>CleanFlow of Ohio | Professional Gutter Cleaning, Protection &amp; Drainage</title>
@@ -68,8 +108,8 @@
 <link rel="stylesheet" href="style.css?v=72">
 <link rel="stylesheet" href="/assets/site-photography.css">
 <link rel="stylesheet" href="/assets/home-motion.css?v=7601">
-<link rel="stylesheet" href="/assets/checkup77/guide.css?v=77">
-<noscript><style>#gcInvite .gc77-intro,#gcInvite #gcStartBtn{display:none}</style></noscript>
+<link rel="stylesheet" href="/assets/checkup77/guide.css?v=78">
+<noscript><style>#gcInvite .gc77-intro,#quoteWithGuide{display:none!important}#quoteTextOnly[hidden]{display:inline!important}</style></noscript>
 
 <script type="application/ld+json">
 {
@@ -482,8 +522,9 @@
                     ></textarea>
 
                     <p class="form-helper" id="quotePhotoHelp">
-                        If photos would help, use the
-                        <a href="#gutter-checkup">CleanFlow Checkup</a> below or text photos to us at
+                        <span id="quoteWithGuide">If photos would help, use the
+                        <a href="#gutter-checkup">CleanFlow Checkup</a> below or text photos to us at</span>
+                        <span id="quoteTextOnly" hidden>You can text photos to</span>
                         <a href="sms:9374780689">937-478-0689</a>.
                     </p>
                 </div>
@@ -628,53 +669,42 @@
                         <div class="gc77-intro">
                             <div id="gcDock">
                                 <div id="cf77">
-                                    <div class="gc77-early">
-                                        <button type="button" data-go="home.gutters">Gutters</button>
-                                        <button type="button" data-go="home.pipe">Downspouts</button>
-                                        <button type="button" data-go="home.land">Yard &amp; drainage</button>
-                                        <button type="button" data-go="home.dryer">Dryer vent</button>
+                                    <div class="c77-home">
+                                        <p class="c77-ask">Choose an area</p>
+                                        <div class="c77-map">
+                                            <div class="c77-field" aria-hidden="true"></div>
+                                            <button type="button" class="c77-target c77-gutters" data-go="home.gutters" aria-label="1. Gutters"><span class="c77-pin" aria-hidden="true">1</span><span class="c77-label"><b aria-hidden="true">1</b>Gutters</span></button>
+                                            <button type="button" class="c77-target c77-pipe" data-go="home.pipe" aria-label="2. Downspouts"><span class="c77-pin" aria-hidden="true">2</span><span class="c77-label"><b aria-hidden="true">2</b>Downspouts</span></button>
+                                            <button type="button" class="c77-target c77-land" data-go="home.land" aria-label="3. Yard &amp; drainage"><span class="c77-pin" aria-hidden="true">3</span><span class="c77-label"><b aria-hidden="true">3</b>Yard &amp; drainage</span></button>
+                                            <button type="button" class="c77-target c77-dryer" data-go="home.dryer" aria-label="4. Dryer vent"><span class="c77-pin" aria-hidden="true">4</span><span class="c77-label"><b aria-hidden="true">4</b>Dryer vent</span></button>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
                             <div class="gc77-choices">
-                                <div class="gc77-fast">
-                                    <button type="button" data-go="home.water">Gutters &amp; drainage</button>
-                                    <button type="button" data-go="home.vent">Dryer vent</button>
-                                    <button type="button" data-go="home.routine">Routine gutter cleaning</button>
-                                </div>
-                                <p class="gc77-why">Guided Checkup · See your result before sharing contact details. Photos optional.</p>
+                                <button type="button" class="gc77-fast" data-go="home.routine">Routine gutter cleaning</button>
                                 <div class="gc77-other">
-                                    <button type="button" data-go="home.services">I need routine service</button>
+                                    <button type="button" data-go="home.services">Other services</button>
                                     <button type="button" data-go="home.unsure">I’m not sure</button>
                                 </div>
+                                <p class="gc77-why">Guided Checkup · See your result before sharing contact details. Photos optional.</p>
                                 <button type="button" data-go="home.request" class="gc77-direct">Request My Free Estimate</button>
                             </div>
                         </div>
-                        <div id="gc77Fallback">
-                            <a href="#quote">Go directly to the estimate form</a> or
-                            <a href="tel:9374780689">call 937-478-0689</a>
+                        <div class="gc78-help">
+                            <div id="gc77Fallback">
+                                <a href="#quote">Go directly to the estimate form</a> or
+                                <a href="tel:9374780689">call 937-478-0689</a>
+                            </div>
+                            <p>
+                                Answer a few quick questions about what you&rsquo;re seeing and add photos
+                                if you have them. We&rsquo;ll review everything before we follow up.
+                            </p>
                         </div>
-
-
-                        <p>
-                            Answer a few quick questions about what you&rsquo;re seeing and add photos
-                            if you have them. We&rsquo;ll review everything before we follow up.
-                        </p>
 
                         <p class="gc-value-line">
                             Less back-and-forth. A clearer starting point. Better-prepared service.
                         </p>
-
-                        <button
-                            type="button"
-                            class="btn btn-accent btn-lg gc-start-btn"
-                            id="gcStartBtn" data-go="home.water"
-                            aria-expanded="false"
-                            aria-controls="cleanFlowCheckup"
-                        >
-                            <i class="fas fa-play-circle" aria-hidden="true"></i>
-                            Start the Quick Checkup
-                        </button>
                     </div>
 
                     <div class="gc-invite-card" aria-label="CleanFlow Checkup benefits">

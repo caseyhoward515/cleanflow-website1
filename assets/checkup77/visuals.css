@@ -87,7 +87,8 @@
 #cf77:not(.gc77-text) .c77-shortcut { border-color:transparent; box-shadow:none; width:fit-content; min-height:46px; margin:12px auto 0; padding:8px; }
 #cf77:not(.gc77-text) .c77-nav { display:flex; flex-wrap:wrap; gap:0 24px; align-items:center; justify-content:center; border-top:1px solid #dfebf2; margin:14px auto 0; padding-top:8px; font-size:.9rem; }
 #cf77:not(.gc77-text) summary { line-height:44px; }
-#cf77:not(.gc77-text) details[open] { width:100%; }
+#cf77:not(.gc77-text) .c77-nav details { flex:0 0 100%; min-width:0; margin:0; }
+#cf77:not(.gc77-text) .c77-nav summary { width:fit-content; max-width:100%; margin:0 auto; }
 #cf77:not(.gc77-text) .c77-edit { display:block; line-height:1.5; margin-bottom:8px; }
 #cf77:not(.gc77-text) .c77-edit strong,#cf77:not(.gc77-text) .c77-edit small { display:block; margin:4px auto; }
 #cf77:not(.gc77-text) .c77-edit small { color:#405970; font-weight:500; }
@@ -179,6 +180,19 @@
   #cf77:not(.gc77-text) .c77-target:focus .c77-label { outline:4px solid Highlight; }
 }
 #cf77:not(.gc77-text) .c77-incomplete .c77-ready img { opacity:0; }
+#cf77:not(.gc77-text) .c77-media.c77-broken:after,
+#cf77:not(.gc77-text) .c77-incomplete .c77-media:after {
+  content:"Picture unavailable"; position:absolute; left:0; right:0; top:0; bottom:0;
+  display:flex; align-items:center; justify-content:center; padding:6px;
+  text-align:center; font-size:.85rem; line-height:1.3; font-weight:500; color:#345578;
+}
+#cf77:not(.gc77-text) .c77-map .c77-media.c77-broken:after,
+#cf77:not(.gc77-text) .c77-corner .c77-media.c77-broken:after,
+#cf77:not(.gc77-text) .c77-chosen .c77-media.c77-broken:after { display:none; }
+#cf77:not(.gc77-text) .c77-intro .c77-status {
+  position:absolute; width:1px; height:1px; padding:0; margin:0; overflow:hidden;
+  clip:rect(0,0,0,0); clip-path:inset(50%); white-space:nowrap;
+}
 #cf77:not(.gc77-text) .c77-tile { display:flex; flex-direction:column; align-items:stretch; justify-content:flex-start; gap:0; }
 #cf77:not(.gc77-text) .c77-tile .c77-name { flex:1; }
 #cf77:not(.gc77-text) .c77-map { margin-bottom:14px; }
@@ -209,7 +223,7 @@
 #cf77:not(.gc77-text) .c77-nav { gap:0; }
 #cf77:not(.gc77-text) .c77-nav>* { margin:0 10px; }
 #cf77:not(.gc77-text) .c77-tool { flex:none; }
-#cf77:not(.gc77-text) .c77-n2 { grid-auto-rows:1fr; }
+#cf77:not(.gc77-text) .c77-n2 { grid-auto-rows:1fr; grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr)); }
 @media(max-width:360px) {
  #cf77:not(.gc77-text) .c77-tool[data-ui=stills] { padding:0 6px; }
  #cf77:not(.gc77-text) .c77-card .c77-tool { font-size:.74rem; }

@@ -1,22 +1,19 @@
-#gutter-checkup [hidden],.cf77-ready #gc77Fallback{display:none!important}
+#gutter-checkup [hidden]{display:none!important}
 #gutter-checkup #gcInvite{max-width:1060px}
 #gutter-checkup #gcInvite .gc-invite-copy{padding:clamp(15px,2vw,30px) clamp(8px,2vw,26px)}
 #gutter-checkup #gcInvite .gc-invite-copy h2{font-size:clamp(1.52rem,4vw,2.18rem);line-height:1.18;margin:10px 0 9px;max-width:760px;padding-bottom:0}
 #gutter-checkup #gcInvite h2:after{display:none}
 #gutter-checkup #gcInvite .gc-invite-copy p.gc77-lead{font-size:clamp(1rem,2vw,1.19rem);line-height:1.32;margin:0 0 15px}
-.gc77-intro{display:grid;grid-template-columns:minmax(0,1.48fr) minmax(290px,1fr);gap:20px;align-items:center;width:100%;margin-bottom:20px}
-.gc77-intro button,#gc77Fallback a,#gcStartBtn,#gcHistoryDate,#gcEdits button,#gcMoreDetails{font-family:inherit;line-height:1.3;touch-action:manipulation}
-.gc77-choices,.gc77-fast,.gc77-other,.gc77-early{display:grid;gap:9px}
-.gc77-fast button,.gc77-other button,.gc77-direct,.gc77-early button,#gcEdits button,#gcMoreDetails{display:flex;justify-content:space-between;align-items:center;gap:5px;cursor:pointer;text-align:left;background:white;border:1px solid #bed4e7;border-radius:14px;padding:11px 14px;font-weight:700;font-size:1rem;color:#143e67;min-height:48px}
-.gc77-fast button:after,.gc77-other button:after,.gc77-direct:after{content:"";width:.43em;height:.43em;flex:none;transform:rotate(45deg);border-top:solid 2px currentColor;border-right:solid 2px currentColor}
-.gc77-fast button{color:white;background:#123f70;border:1px solid #123f70;box-shadow:0 2px 4px #23446715}
-.gc77-fast button:after{color:#ffcb46}
-.gc77-fast button:last-child,.gc77-direct{background:linear-gradient(170deg,#ffdb70,#ffbb2b);border-color:#eeae26;color:#0c2d51}
-.gc77-fast button:last-child:after{color:inherit}
-.gc77-other{grid-template-columns:1.36fr 1fr}
+.gc77-intro{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(290px,1fr);gap:22px;align-items:center;width:100%;margin-bottom:20px}
+.gc77-intro button,#gc77Fallback a,#gcHistoryDate,#gcEdits button,#gcMoreDetails{font-family:inherit;line-height:1.3;touch-action:manipulation}
+.gc77-choices,.gc77-other{display:grid;gap:10px;min-width:0}
+.gc77-other{grid-template-columns:repeat(auto-fit,minmax(min(100%,8.25rem),1fr))}
+.gc77-choices button,#gcEdits button,#gcMoreDetails{display:flex;align-items:center;justify-content:space-between;gap:5px;cursor:pointer;background:white;color:#143e67;border:1px solid #bed4e7;border-radius:14px;padding:11px 14px;min-height:48px;font-size:1rem;font-weight:700;text-align:left}
+.gc77-choices button:after{content:"";width:.43em;height:.43em;flex:none;transform:rotate(45deg);border-top:solid 2px currentColor;border-right:solid 2px currentColor}
+.gc77-choices .gc77-fast{background:#123f70;color:white;border-color:#123f70}
+.gc77-choices .gc77-fast:after{color:#ffcb46}
 .gc77-other button{font-size:.88rem;min-height:44px;padding:7px 10px}
-.gc77-direct{background:transparent;color:#154578;border:none;text-decoration:underline;justify-content:center}
-.gc77-direct:after{margin-left:4px}
+.gc77-choices .gc77-direct{background:linear-gradient(170deg,#ffdb70,#ffbb2b);border-color:#eeae26;color:#0c2d51;justify-content:center;gap:14px;min-height:52px}
 .gc77-choices button:focus,.gc77-choices button:hover{outline:3px solid #2f86b8;outline-offset:2px}
 #gutter-checkup #gcInvite p.gc77-why{font-size:.9rem;line-height:1.43;margin:3px auto 1px;max-width:350px}
 #gcPhone77{display:flex;align-items:center;justify-content:center;min-height:44px;padding:8px 13px;background:#154f87;color:white;gap:6px;font-weight:700;font-size:.88rem;border-radius:32px}
@@ -24,6 +21,10 @@
 .gc77-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;max-width:800px;margin:0 auto 10px;color:#174776;font-weight:700;text-transform:uppercase;font-size:.8rem;letter-spacing:.04em}
 .gc77-top a{letter-spacing:0}
 #gcInvite .gc-kicker{display:none}
+.gc78-help{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center}
+.gc78-help>*{grid-area:1/1;align-self:center}
+.gc78-help p,.cf77-ready #gc77Fallback{visibility:hidden;pointer-events:none}
+.cf77-ready .gc78-help p{visibility:visible;pointer-events:auto}
 #gc77Fallback{line-height:2;margin-bottom:1em}
 #gc77Fallback a{text-decoration:underline;font-weight:700}
 #cleanFlowCheckup{max-width:800px;margin:auto;animation:none}
@@ -42,13 +43,12 @@
 #gcResult .gc77-recap label{display:block;color:white;font-size:.92rem}
 #gcHistoryDate{display:block;width:100%;border-radius:10px;padding:9px;margin:5px 0 6px;font-size:1rem;min-height:44px;color:#103155;background:white}
 #gcResult button:focus{outline:3px solid #ffcd54;outline-offset:2px}
+#gutter-checkup #gcEditAnswers{transform:none}
 @media(max-width:840px){
  .gc77-intro{grid-template-columns:minmax(0,1fr);gap:12px;max-width:610px}
  #gutter-checkup #gcInvite{max-width:660px}
- .gc77-fast{grid-template-columns:1.4fr 1fr}
- .gc77-fast button:last-child{grid-column:1/-1}
- .gc77-fast button{font-size:.9rem;padding:9px}
- .gc77-choices,.gc77-fast,.gc77-other{gap:6px}
+ .gc77-choices,.gc77-other{gap:7px}
+ .gc77-choices .gc77-fast{font-size:.96rem;padding:9px 13px}
  #gutter-checkup #gcInvite .gc-invite-copy p.gc77-why{font-size:.82rem}
  #gutter-checkup #gcInvite .gc-invite-copy h2{margin-top:0}
 }
@@ -56,12 +56,12 @@
  #gutter-checkup{padding-top:14px}
  #gutter-checkup>.container{padding:0 8px}
  #gutter-checkup #gcInvite .gc-invite-copy{padding-inline:6px}
- .gc77-fast button,.gc77-other button{font-size:.82rem;padding:8px}
+ .gc77-other button{font-size:.84rem;padding:8px}
  .gc77-top{font-size:.66rem;letter-spacing:0;gap:2px;margin-bottom:6px}
  #gcPhone77{font-size:.8rem;padding-inline:9px}
  #gcInvite.gc-invite{border-radius:22px}
 }
-@media(max-width:355px){.gc77-top{justify-content:center}.gc77-top span{font-size:.66rem}.gc77-fast button{font-size:.78rem}}
+@media(max-width:355px){.gc77-top{justify-content:center}.gc77-top span{font-size:.66rem}}
 /* Equivalent to the site's shortcut collision rule for older engines without :is(). */
 body .floating-service-trigger.shortcut-obstructed,body .back-to-top.shortcut-obstructed{visibility:hidden;pointer-events:none;transition:none}
 #gutter-checkup #gcInvite{margin-left:auto;margin-right:auto}
@@ -74,11 +74,62 @@ body .floating-service-trigger.shortcut-obstructed,body .back-to-top.shortcut-ob
 .gc77-text p{color:#2d4c68}
 .gc77-text h3{font-size:1.45rem}
 .gc77-text button:focus{outline:3px solid #2374bd}
-.gc77-failed #gcStartBtn,.gc77-failed .gc77-intro{display:none!important}
+.gc77-failed .gc77-intro{display:none!important}
 .gc77-copy{margin:10px 0}
 #cf77[data-screen=fire],#cf77[data-screen=hot]{min-height:90vh}
-#gcDock .gc77-text,#gcDock .gc77-early{min-height:clamp(298px,68vw,454px)}
-#gcDock .gc77-text{display:flex;flex-direction:column;justify-content:center}
-#gcDock .gc77-text button{margin:4px 0}
-#gcDock{min-width:0}
+/* The home map has the same geometry in HTML, plain mode and enhanced mode.
+   Only its picture, leader lines and media controls need to arrive later. */
+#gcDock{min-width:0;container:cfhome / inline-size}
+#gcDock #cf77{background:none;border:0;padding:0;font-size:1rem;line-height:1.42}
+#gcDock #cf77 .c77-home{padding:8px;background:linear-gradient(160deg,#f4faff,#eaf5fb);border:1px solid #d4e6f2;border-radius:22px;position:relative}
+#gutter-checkup #gcInvite #gcDock .c77-ask{font-size:1rem;font-weight:700;text-align:center;color:#164e81;line-height:1.35;margin:0 auto 8px}
+#gcDock #cf77 .c77-map{position:relative;isolation:isolate;margin:0 0 54px}
+#gcDock #cf77 .c77-field{position:relative;background:linear-gradient(150deg,#edf7fd,#dfedf6);border-radius:16px}
+#gcDock #cf77 .c77-field:before{content:"";display:block;padding-top:66.146%}
+#gcDock #cf77 .c77-field .c77-media{position:absolute;top:0;left:0;width:100%;height:100%}
+#gcDock #cf77 .c77-toolbar{position:absolute;bottom:7px;left:8px;right:8px;margin:0;padding:0;justify-content:center}
+#gcDock #cf77 .c77-tools{flex-wrap:nowrap;gap:3px}
+#gcDock #cf77 .c77-tool{height:44px;padding:0 7px;font-size:min(.81rem,15px)}
+#gcDock #cf77 .c77-tool .c77-icon{height:17px;width:17px}
+#gcDock #cf77 .c77-target{position:absolute;top:0;left:0;display:block;background:none;pointer-events:none;padding:0;margin:0;border:0;width:100%;height:100%;font:inherit;outline:0}
+#gcDock #cf77 .c77-pin,#gcDock #cf77 .c77-label{position:absolute;display:flex;align-items:center;justify-content:center;transform:translate(-50%,-50%);pointer-events:auto;color:white;font-weight:700;line-height:1.2;cursor:pointer;text-align:center}
+#gcDock #cf77 .c77-label{padding:.57em .65em;background:linear-gradient(115deg,#113f71,#0a315b);border-radius:36px;border:2px solid white;font-size:clamp(.72rem,3.4vw,1.12rem);white-space:nowrap;box-shadow:0 3px 10px #102c4f4a;gap:0}
+#gcDock #cf77 .c77-label b,#gcDock #cf77 .c77-label .c77-icon{display:none}
+#gcDock #cf77 .c77-label:after{content:"";margin:0 .1em 0 .46em;width:.47em;height:.47em;border:solid #ffcb46;border-width:2px 2px 0 0;transform:rotate(45deg);flex:none}
+#gcDock #cf77 .c77-pin,#gcDock #cf77 .c77-label b{font-size:clamp(12px,3.5vw,16px);color:#082f57;background:#ffbf24;border-radius:50%;width:1.78em;height:1.78em;border:2px solid white;box-shadow:0 0 0 1px #173d63,0 1px 4px #19324667}
+#gcDock #cf77 .c77-pin:before,#gcDock #cf77 .c77-label:before{content:"";position:absolute;left:50%;top:50%;height:44px;width:100%;min-width:44px;transform:translate(-50%,-50%)}
+#gcDock #cf77 .c77-dryer .c77-pin:before{transform:translate(-73%,-50%)}
+#gcDock #cf77 .c77-pipe .c77-pin:before{transform:translate(-27%,-50%)}
+#gcDock #cf77 .c77-gutters .c77-pin{left:48.5%;top:39%;--y:25.7969%}
+#gcDock #cf77 .c77-gutters .c77-label{left:75%;top:16%}
+#gcDock #cf77 .c77-pipe .c77-pin{left:33.1%;top:63.6%;--y:42.0688%}
+#gcDock #cf77 .c77-pipe .c77-label{left:61%;top:56%}
+#gcDock #cf77 .c77-land .c77-pin{left:61.5%;top:79.2%;--y:52.3875%}
+#gcDock #cf77 .c77-land .c77-label{left:73%;top:95%;transform:translate(-50%,-56%)}
+#gcDock #cf77 .c77-dryer .c77-pin{left:23.7%;top:62.8%;--y:41.5396%}
+#gcDock #cf77 .c77-dryer .c77-label{left:19.5%;top:46%}
+#gcDock #cf77 .c77-target:focus .c77-label,#gcDock #cf77 .c77-target:active .c77-label,#gcDock #cf77 [data-pending] .c77-label{color:#092e56;background:#ffbf24;box-shadow:0 0 0 3px #133f6c}
+#gcDock #cf77 .c77-target:focus .c77-label:after,#gcDock #cf77 [data-pending] .c77-label:after{border-color:currentColor}
+#gcDock #cf77 .c77-missing .c77-pin{visibility:hidden}
+.gc77-choices button[data-pending]{outline:3px solid #1d75a7;outline-offset:2px}
+#gcDock.gc78-list #cf77 .c77-target{position:static;margin-top:8px;height:auto}
+#gcDock.gc78-list #cf77 .c77-label{position:static;transform:none;width:100%;justify-content:space-between;white-space:normal;font-size:.9rem;padding:.55em .4em;border-radius:12px;min-height:46px;text-align:left;overflow-wrap:anywhere}
+#gcDock.gc78-list #cf77 .c77-label b{display:flex;align-items:center;justify-content:center;flex:none;margin-right:.45em}
+#gcDock.gc78-list #cf77 .c77-pin{top:0!important;margin-top:var(--y)}
+#gcDock.gc78-list #cf77 .c77-wires,#gcDock.gc78-list #cf77 .c77-label:before{display:none}
+#gcDock.gc78-list #cf77 .c77-tool span{display:none}
+/* Before the core script runs, keep large-print labels in the same readable rows. */
+@container cfhome (width < 18rem){
+#gcDock #cf77 .c77-target{position:static;margin-top:8px;height:auto}
+#gcDock #cf77 .c77-target .c77-label{position:static;transform:none;width:100%;justify-content:space-between;white-space:normal;font-size:.9rem;padding:.55em .4em;border-radius:12px;min-height:46px;text-align:left;overflow-wrap:anywhere}
+#gcDock #cf77 .c77-label b{display:flex;align-items:center;justify-content:center;flex:none;margin-right:.45em}
+#gcDock #cf77 .c77-pin{top:0!important;margin-top:var(--y)}
+#gcDock #cf77 .c77-wires,#gcDock #cf77 .c77-label:before{display:none}
+#gcDock #cf77 .c77-tool span{display:none}
+}
+@media(min-width:841px) and (max-width:1040px){
+ #gcDock #cf77 .c77-label{font-size:clamp(.73rem,1.6vw,1.03rem)}
+}
+@media(max-width:365px){#gcDock #cf77 .c77-tool[data-ui=sound] span{display:none}}
+@media(forced-colors:active){#gcDock #cf77 .c77-target:focus .c77-label{outline:4px solid Highlight}}
 #gcResult::before,#gcResult::after{pointer-events:none}
