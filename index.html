@@ -105,7 +105,7 @@
 
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
 
-<link rel="stylesheet" href="style.css?v=72">
+<link rel="stylesheet" href="style.css?v=80">
 <link rel="stylesheet" href="/assets/site-photography.css">
 <link rel="stylesheet" href="/assets/home-motion.css?v=7601">
 <link rel="stylesheet" href="/assets/checkup77/guide.css?v=78">
@@ -403,7 +403,7 @@
                     </a>
 
                     <a href="#calculator" class="btn btn-accent btn-lg">
-                        <i class="fas fa-calculator"></i>
+                        <i class="fas fa-calculator" aria-hidden="true"></i>
                         Free Cost Calculator
                     </a>
                 </div>
@@ -1568,11 +1568,11 @@ For all your gutter needs, go with CleanFlow!</blockquote>
     </section>
 
     <section id="calculator" class="cleaning-calculator cleaning-calculator-home" aria-labelledby="cleaningCalculatorTitle">
-      <h2 id="cleaningCalculatorTitle">What would it cost to clean my gutters?<svg class="cf-roof-trace" aria-hidden="true" focusable="false" width="0" height="0" viewBox="0 0 218 102" preserveAspectRatio="xMaxYMid meet">
-          <defs><path id="cf-gold-line" d="m9 52 109 11v10l-6 4v14" pathLength="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/></defs>
-          <use href="#cf-gold-line" stroke="#5c7d9a" stroke-width="3.4"/>
-          <use class="cf-gold-stroke" href="#cf-gold-line" stroke="#ffcd66" stroke-width="4"/>
-      </svg></h2>
+      <div class="calc-head">
+        <span class="calc-kicker">Free Cost Calculator</span>
+        <h2 id="cleaningCalculatorTitle">What would it cost to clean my gutters?</h2>
+        <span class="calc-short" hidden>Gutter cleaning</span>
+      </div>
       <div class="cleaning-calculator-card">
         <p id="cleaningEstimateFallback"><a href="tel:9374780689">Call</a> or <a href="sms:9374780689">text 937-478-0689</a> for your free estimate.</p>
       </div>
@@ -2482,7 +2482,7 @@ For all your gutter needs, go with CleanFlow!</blockquote>
 </button>
 
 
-<script src="/cleaning-calculator.js?v=63" defer></script>
+<script src="/cleaning-calculator.js?v=80" defer></script>
 <script src="/assets/home-motion.js?v=7302" defer></script>
 </body>
 </html>
