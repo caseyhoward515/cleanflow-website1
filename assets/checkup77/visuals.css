@@ -61,7 +61,7 @@
 #cf77:not(.gc77-text) .c77-home .c77-pin { font-size:clamp(.74rem,1.15vw,.88rem); }
 #cf77:not(.gc77-text) .c77-rows,#cf77:not(.gc77-text) .c77-tiles,#cf77:not(.gc77-text) .c77-warn,#cf77:not(.gc77-text) .c77-pair { display:grid; gap:12px; grid-template-columns:repeat(2,minmax(0,1fr)); margin-top:14px; }
 #cf77:not(.gc77-text) .c77-rows .c77-row:last-child:nth-child(odd) { grid-column:1/-1; }
-#cf77:not(.gc77-text) .c77-row,#cf77:not(.gc77-text) .c77-tile,#cf77:not(.gc77-text) .c77-edit { background:#fff; border:1px solid var(--edge); border-radius:14px; padding:14px; min-height:56px; width:100%; box-shadow:0 2px 5px #12335106; }
+#cf77:not(.gc77-text) .c77-row,#cf77:not(.gc77-text) .c77-tile,#cf77:not(.gc77-text) .c77-edit,#cf77:not(.gc77-text) .c77-comparison { background:#fff; border:1px solid var(--edge); border-radius:14px; padding:14px; min-height:56px; width:100%; box-shadow:0 2px 5px #12335106; }
 #cf77:not(.gc77-text) .c77-name { display:flex; align-items:center; justify-content:space-between; gap:7px; line-height:1.38; width:100%; }
 #cf77:not(.gc77-text) .c77-next { flex:none; display:flex; align-items:center; justify-content:center; }
 #cf77:not(.gc77-text) .c77-next svg { width:1em; height:1em; }

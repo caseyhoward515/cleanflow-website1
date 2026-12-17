@@ -203,7 +203,7 @@ function makeUI(root,media,artActions,options) {
       far:'This example shows water coming out at a lawn cap.', miter:'Look underneath the corner where the two gutter runs meet.'};
     let html=(sub[scene]?'<p class="c77-sub">'+sub[scene]+'</p>':'') + urgent(v);
     if(map) html+=house(scene==='pipe');
-    if(scene==='conflict') html+='<div class="c77-pair">'+v.pair.map((t,i)=>press('edit:'+v.pairIndices[i],esc(t)+'<strong>Edit</strong>','c77-edit')).join('')+'</div>';
+    if(scene==='conflict') html+='<div class="c77-pair">'+v.pair.map(t=>'<div class="c77-comparison">'+esc(t)+'</div>').join('')+'</div>';
     if(/^(along|valley|wallpath|settle|seam|far|exit|scope|intent|timing_house|timing|destination)$/.test(scene)) html+=carry();
     html+=examplesFor(v);
     const available=v.choices.filter(c=> !/^(areas\.(gutters|pipe|land|dryer)|pipe\.(bend|seam|bottom)|dryer\.(hot|fire))$/.test(c.id));

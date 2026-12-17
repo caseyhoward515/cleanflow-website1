@@ -24,21 +24,38 @@
     select(e.target.closest("#gcInvite [data-go]"));
   }
   function touch(e) {
-    if (e.target.id === "service") e.target.dataset.cfTouched = "1";
+    if (e.target.id === "service") {
+      e.target.dataset.cfTouched = "1";
+      if (e.type === "change") e.target.dataset.cfChosen = e.target.value;
+    }
     if (e.target.closest("#quoteForm")) select(null);
   }
   function stop() {
     clearTimeout(timer);
     document.removeEventListener("click", first, true);
-    document.removeEventListener("change", touch, true);
     document.removeEventListener("focusin", touch, true);
     window.removeEventListener("load", unavailable);
+  }
+  function signLinks(restore) {
+    const links = restore ? '#signs a[data-guide-link]' : '#signs a[href="#gutter-checkup"]';
+    document.querySelectorAll(links).forEach(link => {
+      link.toggleAttribute("data-guide-link", !restore);
+      link.setAttribute("href", restore ? "#gutter-checkup" : "#quote");
+      // Preserve any animation or focus children already attached to the link.
+      link.firstChild.nodeValue = restore ? "Go to Quick Checkup" : "Request Your Free Quote";
+    });
   }
   function unavailable() {
     stop();
     const scope = by("gutter-checkup");
     if (!scope || scope.classList.contains("cf77-ready")) return;
     failed = true;
+    signLinks(false);
+    // A missing site script also removes the disclosure buttons' normal handler.
+    if (!window.toggleSign) window.toggleSign = button => {
+      const open = button.closest(".sign-card").classList.toggle("active");
+      button.setAttribute("aria-expanded", String(open));
+    };
     select(null);
     scope.classList.add("gc77-failed");
     by("gcInvite").querySelector(".gc77-intro").hidden = true;
@@ -57,7 +74,9 @@
   window.addEventListener("load", unavailable, {once:true});
   window.addEventListener("cf77:ready", () => {
     stop();
+    document.removeEventListener("change", touch, true);
     if (failed) {
+      signLinks(true);
       by("gutter-checkup").classList.remove("gc77-failed");
       by("gcInvite").querySelector(".gc77-intro").hidden = false;
       by("quoteWithGuide").hidden = false;
@@ -69,7 +88,7 @@
   }, {once:true});
 })();
 </script>
-<script src="/assets/checkup77/script.js?v=78" defer></script>
+<script src="/assets/checkup77/script.js?v=79" defer></script>
 <script src="/analytics.js?v=71" defer></script>
 
 <title>CleanFlow of Ohio | Professional Gutter Cleaning, Protection &amp; Drainage</title>
@@ -109,7 +128,13 @@
 <link rel="stylesheet" href="/assets/site-photography.css">
 <link rel="stylesheet" href="/assets/home-motion.css?v=7601">
 <link rel="stylesheet" href="/assets/checkup77/guide.css?v=78">
-<noscript><style>#gcInvite .gc77-intro,#quoteWithGuide{display:none!important}#quoteTextOnly[hidden]{display:inline!important}</style></noscript>
+<noscript><style>#gcInvite .gc77-intro,#quoteWithGuide,#signs a[href="#gutter-checkup"]{display:none!important}#quoteTextOnly[hidden]{display:inline!important}
+#signs .sign-content{display:block;visibility:visible;max-height:none}
+#signs .sign-card .cf73-next{visibility:visible!important;transform:none!important}
+#signs .cf73-key{display:none}
+#signs .sign-toggle{pointer-events:none}
+#signs .section-header p{display:none}
+</style></noscript>
 
 <script type="application/ld+json">
 {

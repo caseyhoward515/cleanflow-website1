@@ -1959,8 +1959,14 @@ function makeModel() {
     const svc = all.filter(x => !x.spot);
     for (const x of all) {
       const p = x.bits;
+      // d_outlet and d_rain describe one service outlet. Scope a distinction
+      // to this observation only. A second spot or a timing issue is independent.
+      const separate = p.connection === 'open' && svc.some(row =>
+        ['buried_known','buried_unknown'].includes(row.bits.detail_outlet) &&
+        s.answers[x.key + '|' + row.key] === 'conflict.different');
       for (const y of svc) {
         const d = y.bits;
+        if (separate && d.detail_rain === 'backs_out') continue;
         const timing = ((p.time === 'soon' || p.house_time === 'soon') && d.detail_rain === 'never_drains') ||
           (p.settled === 'away' && (d.detail_discharge === 'pools' || d.flow_answer === 'pools_base' || d.detail_rain === 'never_drains'));
         const structural = (p.connection === 'buried' && (d.detail_outlet === 'above_ground' || d.detail_discharge === 'onto_ground')) ||
@@ -2035,7 +2041,13 @@ function makeModel() {
       flags.join(' / ') || 'No conflict flagged'].join(' | ')];
     for (const item of spots) {
       if (spots.length > 1) lines.push('Spot ' + item.number + ' · ' + item.area);
-      lines.push(...item.facts);
+      // Keep the selected wording on screen. Use neutral descriptions in the staff note.
+      for (const fact of item.facts) {
+        if (fact === 'I only noticed a wet spot at the house.') lines.push('Only a wet spot was noticed at the house.');
+        else if (fact === 'I saw no water at the house.') lines.push('No water was seen at the house.');
+        else if (fact === 'Connection · I recognize the feature only. Connection unknown.') lines.push('Connection · Feature recognized. Connection unknown.');
+        else lines.push(fact);
+      }
     }
     if (details.length) lines.push('Additional details',...details);
     if (!request) lines.push(spots.length ? 'Review observations.' :
@@ -2247,7 +2259,7 @@ function plain(root) {
       const b=line("button",label); b.type="button"; b.className="c77-btn"; b.dataset.go=id;
       if(id===v.selected)b.setAttribute("aria-current","true");
     }
-    v.pair.forEach((x,i)=>add("edit:"+v.pairIndices[i],x+" · Edit"));
+    v.pair.forEach(x=>line("p",x)); // Deliberate edits stay in Edit answers.
     const nav=controls(v);
     if(v.mode==="dryer" && !v.safety && h)h.insertAdjacentHTML("afterend",nav);
     v.choices.forEach(a=>add(a.id,a.label));
@@ -2531,6 +2543,8 @@ function initCleanFlowCheckup() {
       (checkupPhotos.files.length || quoteFields.some(([,el])=>el.value.trim()))) window.addEventListener("beforeunload",warnAboutDraft);
     hiddenMessage.value = onForm() && !view.safety ? [
       model.note(validateCheckupPhotos() ? 0 : checkupPhotos.files.length),
+      ...(chosenQuote && service.value === chosenQuote
+        ? ["Separate Quote selection · " + service.selectedOptions[0].textContent.trim()] : []),
       "", "Customer", "Name: "+checkupName.value.trim(), "Phone: "+checkupPhone.value.trim(),
       "Address or Area: "+(checkupAddress.value.trim() || "Not provided"), "",
       "Notes", checkupNotes.value.trim() || "None provided"
@@ -2610,10 +2624,10 @@ function initCleanFlowCheckup() {
     if(watcher)watcher.disconnect();
     const css=document.createElement("link"), code=document.createElement("script");
     css.rel="stylesheet";
-    css.href="assets/checkup77/visuals.css?v=78";
+    css.href="assets/checkup77/visuals.css?v=79";
     css.onload=()=>{styleReady=true;arrived();};
     root.addEventListener("cf77:art",e=>{factory=e.detail;arrived();},{once:true});
-    code.src="assets/checkup77/visuals.js?v=78";
+    code.src="assets/checkup77/visuals.js?v=79";
     document.head.append(css,code);
   }
   let started=false, watcher;
@@ -2627,7 +2641,17 @@ function initCleanFlowCheckup() {
   const quoteValues = {clean:"Gutter Cleaning", repair:"Gutter Repairs", guards:"Gutter Guards",
     replace:"Gutter Installation", dryer:"Dryer Vent Cleaning", drainage:"Underground Drainage / Downspout Extensions"};
   let owned = "", syncing = false, touched = !!service?.value || !!service?.dataset.cfTouched;
-  function manual() { if (!syncing) { touched=true; owned=""; } }
+  let chosenQuote = service?.dataset.cfChosen || "";
+  function manual(event) {
+    if (syncing) return;
+    touched = true;
+    owned = "";
+    // A pointerdown, focus or arrow key alone never records a separate request.
+    if (event && (event.type === "change" || event.type === "input")) {
+      chosenQuote = service.value;
+      refreshMessage();
+    }
+  }
   function syncService() {
     if (!service || touched || service.disabled) return;
     if (service.value !== owned) return manual();
@@ -2805,8 +2829,10 @@ function initCleanFlowCheckup() {
     busy=true;
     try {
       if (!apply(b.dataset.go)) return;
-      remember(e);
       const next = model.state();
+      // Consecutive clarifications can put a different answer in the
+      // same place. Also protect the review reached by skipping a repeat.
+      remember(e,view.screen==="conflict" || next.screen==="conflict" ? 800 : 320);
       if (next.safety || (!next.history.length && !checkupPhotos.files.length && !quoteFields.some(([,el])=>el.value.trim()))) clearDraftWarning();
       else if (window.cleanflowSupportsAcceptanceEvent) {
         window.addEventListener("beforeunload",warnAboutDraft);
