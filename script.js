@@ -856,10 +856,11 @@
   // Visibility keeps its footprint measurable without leaving a tab or touch target.
   function initShortcutClearance() {
     const trigger = document.querySelector(".floating-service-trigger");
-    const controls = document.querySelectorAll(".floating-service-trigger, .back-to-top, .gi-mobile-dock");
+    const controlSelector = ".floating-service-trigger, .back-to-top, .gi-mobile-dock";
+    let controls = document.querySelectorAll(controlSelector);
     if (!controls.length) return;
     const zones = document.querySelectorAll("#quoteForm, #gutter-quote, #calculator, #gutter-checkup, #gutter-planner, [data-review-area]");
-    const actions = document.querySelectorAll("main a, main button, main summary, footer a, .trust-bar, .hero-content, .services-hero-content, #dryer-hero");
+    const actions = document.querySelectorAll("main a, main button, main summary, footer a, .trust-bar, .hero-content, .services-hero-content, #dryer-hero, #service-selector .section-header, .resource-hub-intro, .about-story-copy > h2, .about-story-copy > p");
     const nearby = new Set();
     let frame;
 
@@ -991,6 +992,14 @@
     if ("ResizeObserver" in window) new ResizeObserver(schedule).observe(document.body);
     document.body.classList.add("shortcuts-ready");
     update();
+    // The installation page adds its bottom bar in a later deferred script.
+    // DOMContentLoaded fires after both, so include the bar from then on.
+    if (document.readyState !== "complete") {
+      document.addEventListener("DOMContentLoaded", () => {
+        controls = document.querySelectorAll(controlSelector);
+        schedule();
+      }, { once: true });
+    }
   }
 
   function initServicesIntro() {

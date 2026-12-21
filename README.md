@@ -167,7 +167,8 @@ and approved by the owner. Change them only with the owner's approval.
   special offer or the contact section reaches the middle of the screen, or
   when it would cover a call, estimate or review control. On other pages it
   hides while a quote form, the calculator, the Checkup, the gutter planner or
-  a review area is on screen, or when it would cover a link or button
+  a review area is on screen, or when it would cover a link, a button, the
+  Services or Resources introduction, or the About story
   (`initShortcutClearance` in `script.js`). This keeps eyes and taps on the
   conversion cards.
 - **Services shows at first paint on the homepage.** `assets/home-motion.css`

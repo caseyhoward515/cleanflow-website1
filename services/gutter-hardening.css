@@ -57,3 +57,7 @@
   .gutter-install-page .back-to-top { bottom: 80px; }
   .gutter-install-page footer { padding-bottom: 104px; }
 }
+
+/* The "Sending" message made Chrome scroll the page to hold its place, which
+   slid the phone link under a second tap on the button. Hold still while sending. */
+html:has(#giQuoteForm button[aria-busy="true"]) { overflow-anchor: none; }
