@@ -240,24 +240,24 @@
     }
     .cf-arrive .cf-flow-route {
         stroke-dasharray: 1;
-        animation: cf-trace 1300ms 60ms cubic-bezier(.38,.08,.45,.92) backwards;
+        animation: cf-trace 1800ms 60ms cubic-bezier(.38,.08,.45,.92) backwards;
     }
     .cf-arrive .cf-flow-tip {
         stroke-dasharray: .065 1;
-        animation: cf-current 1300ms 60ms cubic-bezier(.38,.08,.45,.92);
+        animation: cf-current 1800ms 60ms cubic-bezier(.38,.08,.45,.92);
     }
     .cf-arrive .cf-outlet-water {
         transform-origin: 340px 242px;
-        animation: cf-outlet 400ms 1300ms ease-out backwards;
+        animation: cf-outlet 400ms 1780ms ease-out backwards;
     }
     /* Clone 70: repeat runs keep the pipe drawn and only send the water. */
     .cf-flow .cf-flow-tip {
         stroke-dasharray: .065 1;
-        animation: cf-current 1300ms 60ms cubic-bezier(.38,.08,.45,.92);
+        animation: cf-current 1800ms 60ms cubic-bezier(.38,.08,.45,.92);
     }
     .cf-flow .cf-outlet-water {
         transform-origin: 340px 242px;
-        animation: cf-outlet 400ms 1300ms ease-out backwards;
+        animation: cf-outlet 400ms 1780ms ease-out backwards;
     }
     /* Clone 70: the Services shortcut keeps a heartbeat for the whole visit:
        two rings, then a rest. Longhands leave the existing pause rules

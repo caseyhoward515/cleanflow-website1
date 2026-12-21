@@ -179,7 +179,7 @@ and approved by the owner. Change them only with the owner's approval.
   runs to the pop-up emitter again about every 4 seconds while at least 70% of
   the scene is in the window. No new run starts once less than 70% is in the
   window, the tab is hidden or a menu is open. A run already under way finishes
-  (under 2 seconds), because the scene is usually still on screen at that
+  (just over 2 seconds), because the scene is usually still on screen at that
   point and the water would otherwise vanish mid-pipe. The 70% is measured
   against the whole window, so the sticky header can cover part of the scene
   (`assets/home-motion.js`).

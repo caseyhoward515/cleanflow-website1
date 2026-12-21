@@ -117,7 +117,7 @@
       if (delay || row !== item) item.style.setProperty("--cf-delay", delay + "ms");
       active.add(item);
       item.classList.add("cf-arrive");
-      setTimeout(() => finish(item), 1900 + delay);
+      setTimeout(() => finish(item), (item === scene ? 2300 : 1900) + delay);
       if (item === scene) sceneArrived(delay);
     }
   }
@@ -224,7 +224,7 @@
   // holds the only moving cue on screen.
   const scene = home.querySelector(".cf-drain-scene");
   const trigger = document.querySelector(".floating-service-trigger");
-  const FLOW_EVERY = 4000, FLOW_RUN = 1800, BEAT = 6000, BEAT_RINGS = 3500;
+  const FLOW_EVERY = 4000, FLOW_RUN = 2300, BEAT = 6000, BEAT_RINGS = 3500;
   let sceneRatio = 0, flowReady = false, flowing = false, flowTimer, flowEnd, restTimer;
 
   function canFlow() {
