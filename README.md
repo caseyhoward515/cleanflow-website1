@@ -66,6 +66,7 @@ cleanflow-website1/
 │   ├── home-motion.css / .js     Homepage only: card entrances, drain scene, Services heartbeat
 │   ├── services-motion.css / .js Services page only: desktop photo reveal
 │   ├── site-photography.css
+│   ├── polish.css               Design polish (Clone 84): loaded last on every page except privacy
 │   ├── brand/                    Logo, mascot, favicon master, hero pattern, OG image source
 │   ├── work/                     CleanFlow job photography (WebP)
 │   ├── og-*.png, og-*.jpg        Social sharing images
@@ -182,6 +183,13 @@ and approved by the owner. Change them only with the owner's approval.
   point and the water would otherwise vanish mid-pipe. The 70% is measured
   against the whole window, so the sticky header can cover part of the scene
   (`assets/home-motion.js`).
+- **Design polish layer (Clone 84).** `assets/polish.css` loads after every
+  other stylesheet on every page except `privacy.html`. It sets the shared type
+  scale, spacing, corner radii, shadows, buttons and card layouts, and restyles
+  How It Works, Benefits, What You Get and the dryer vent special. It holds
+  appearance only, no content. Removing its `<link>` from a page returns that
+  page to its Clone 83 look. When it changes, raise `polish.css?v=N` on every
+  page that loads it.
 - **Reduced motion.** With `prefers-reduced-motion: reduce`, none of the above
   animates. The button and the scene stay visible and still.
 

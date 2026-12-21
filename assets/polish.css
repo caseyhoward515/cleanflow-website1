@@ -1,0 +1,465 @@
+/* ============================================================
+   CLONE 84: DESIGN POLISH
+   Loaded last on every page except privacy.html. Appearance only:
+   no wording, headings, links or schema live here. Remove the one
+   <link> to this file on a page and that page returns to Clone 83.
+
+   Rules of the system
+   - Navy carries structure. Gold is for the action and the check mark.
+   - Cards 16px, controls 10px, buttons and chips fully round.
+   - One border and one soft navy shadow for every raised surface.
+   - Section spacing comes from --pol-section.
+   ============================================================ */
+
+:root {
+    --pol-ink: #172b4d;
+    --pol-text: #42526a;
+    --pol-line: #dde5ef;
+    --pol-tint: #edf3fa;
+    --pol-r-card: 16px;
+    --pol-r-control: 10px;
+    --pol-shadow: 0 1px 2px rgba(23, 43, 77, .05), 0 8px 24px rgba(23, 43, 77, .06);
+    --pol-shadow-up: 0 2px 4px rgba(23, 43, 77, .06), 0 14px 32px rgba(23, 43, 77, .11);
+    --pol-section: clamp(56px, 7.5vw, 92px);
+}
+
+/* ---------- Type ---------- */
+body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+h1, h2, h3 { text-wrap: balance; }
+h1 { line-height: 1.14; letter-spacing: -.022em; }
+h2 { font-size: clamp(1.7rem, 1.35rem + 1.5vw, 2.3rem); line-height: 1.2; letter-spacing: -.018em; padding-bottom: 18px; }
+h2::after { width: 56px; height: 3px; border-radius: 3px; }
+h3 { line-height: 1.3; letter-spacing: -.01em; }
+.resource-hero h1 { text-wrap: wrap; }
+.hero-content h1 { line-height: 1.12; }
+.section-header.text-center { margin-bottom: clamp(28px, 4vw, 44px); }
+.section-header.text-center > p:last-child { margin-bottom: 0; }
+.section-header.text-center > p { max-width: 720px; margin-inline: auto; text-wrap: balance; }
+#drainage-overview .section-header { margin-bottom: 14px; }
+.services-hero-content.section-header { margin-bottom: 0; }
+main .section-header:not(.services-hero-content) > p:not([style]) { color: var(--pol-text); }
+
+/* ---------- Rhythm ---------- */
+.section-pad, .benefits-section { padding-block: var(--pol-section); }
+#warning { padding-block: clamp(44px, 6vw, 72px); }
+#about-hero { padding-block: clamp(76px, 8vw, 104px) clamp(40px, 5vw, 64px); }
+.section-header + .grid, .section-header + .benefits-grid,
+.section-header + .process, .section-header + .mt-4 { margin-top: 0; }
+
+/* ---------- Header ---------- */
+.topbar a { color: #fff; text-underline-offset: 3px; text-decoration-color: rgba(255, 255, 255, .45); }
+.topbar a:hover { color: #ffd08a; }
+header { box-shadow: 0 1px 0 rgba(23, 43, 77, .08), 0 4px 16px rgba(23, 43, 77, .05); }
+.phone-btn, .phone-btn:hover { color: #fff; }
+.phone-btn i { color: #ffb53d; }
+
+/* ---------- Buttons ---------- */
+/* Submit buttons fell back to Arial; every button now uses the site font.
+   Icons and words are centred together with one even gap. The calculator
+   buttons keep their own approved styling. */
+.btn { font-family: inherit; }
+.btn.btn:where(:not([href="#calculator"], #calculator *, .gc-shell *)) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .55em;
+    text-transform: none;
+    letter-spacing: 0;
+    font-size: 1rem;
+    line-height: 1.35;
+}
+.btn:where(:not([href="#calculator"], #calculator *, .gc-shell *)) { box-shadow: 0 1px 2px rgba(23, 43, 77, .16), 0 6px 16px rgba(23, 43, 77, .12); }
+@media (max-width: 767.98px) { .cta-buttons .btn.btn-lg, .bottom-cta .btn { min-height: 50px; } }
+.btn-primary:hover, .btn-accent:hover { transform: translateY(-2px); }
+.hero-main-cta, .hero-call-cta { border-radius: 50px; }
+.hero-main-cta, .hero-main-cta:hover { background: var(--accent); box-shadow: 0 10px 24px rgba(8, 22, 48, .24); }
+.hero-call-cta { border: 1px solid rgba(255, 255, 255, .55); }
+/* A blue button on the blue closing band disappeared. Give it an edge. */
+:is(.bottom-cta, .cta-section) .btn-primary,
+:is(.bottom-cta, .cta-section) .btn-primary:hover {
+    background: rgba(255, 255, 255, .08);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .6);
+}
+:is(.bottom-cta, .cta-section) .btn-primary:hover { background: rgba(255, 255, 255, .16); }
+
+/* ---------- Focus ---------- */
+:is(a, button, summary):focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+/* ---------- Surfaces ---------- */
+.service-card, .benefit-card, .premium-service-card, .calculator-card,
+.service-detail-content, .site-photo-figure {
+    border: 1px solid var(--pol-line);
+    border-radius: var(--pol-r-card);
+    box-shadow: var(--pol-shadow);
+}
+.service-detail-image { border-radius: var(--pol-r-card); box-shadow: var(--pol-shadow); }
+.service-detail-content p { color: var(--pol-text); }
+.accordion-item { border-color: var(--pol-line); border-radius: 12px; box-shadow: none; margin-bottom: 10px; }
+.accordion-header { padding: 18px 22px; gap: 16px; }
+.accordion-header.active { background: var(--pol-tint); }
+.accordion-header.active :is(h3, span, i), .accordion-header.active { color: var(--primary-dark); }
+.accordion-content.active { padding: 6px 22px 20px; }
+.badge-item { border: 1px solid var(--pol-line); border-radius: 14px; box-shadow: none; }
+.badge-item:hover { transform: none; box-shadow: none; }
+.badge-icon { font-size: 28px; }
+/* A small lift, not a jump. The icon no longer spins. */
+.service-card:hover, .benefit-card:hover, .premium-service-card:hover { transform: translateY(-3px); box-shadow: var(--pol-shadow-up); }
+.benefit-card:hover .benefit-icon { transform: none; background: var(--pol-tint); }
+.service-card:hover .service-image img { transform: scale(1.03); }
+
+/* Photos: keep the label readable without dimming the whole picture. */
+.service-photo-media::after {
+    background: linear-gradient(180deg, rgba(13, 27, 54, 0) 48%, rgba(13, 27, 54, .3) 70%, rgba(13, 27, 54, .8) 100%);
+}
+.service-photo-overlay, .premium-service-media.service-photo-media .service-photo-overlay {
+    text-transform: none;
+    letter-spacing: 0;
+    font-weight: 600;
+    font-size: 1rem;
+}
+.service-content { padding: 24px 26px 26px; }
+.service-content h3 { font-size: 1.3rem; margin-bottom: 10px; }
+.service-content p { color: var(--pol-text); font-size: 1rem; line-height: 1.65; }
+
+/* ---------- Icon tiles ---------- */
+.benefit-icon {
+    width: 56px; height: 56px;
+    border-radius: 14px;
+    background: var(--pol-tint);
+    color: var(--primary);
+    font-size: 23px;
+}
+.service-icon { box-shadow: none; border-radius: 14px; width: 56px; height: 56px; font-size: 23px; }
+
+/* Icon + heading + text cards: one left-aligned layout everywhere. */
+.benefit-card, .section-pad article.service-card, .sign-card:not([data-cf74], [data-plant]) {
+    padding: 26px !important;
+    text-align: left !important;
+}
+.benefit-icon { margin: 0 0 18px; }
+.benefit-title { font-size: 1.2rem; margin-bottom: 8px; }
+.benefit-card p, .section-pad .grid article.service-card > p {
+    color: var(--pol-text);
+    font-size: 1rem;
+    line-height: 1.65;
+    margin-bottom: 0;
+}
+.section-pad .grid article.service-card > h3, .sign-card:not([data-cf74], [data-plant]) > h3 { font-size: 1.2rem; margin-bottom: 8px; }
+.sign-card:not([data-cf74], [data-plant]) { border: 1px solid var(--pol-line); border-radius: var(--pol-r-card); box-shadow: var(--pol-shadow); }
+.sign-card:not([data-cf74], [data-plant]):hover { transform: translateY(-3px); box-shadow: var(--pol-shadow-up); }
+.sign-card:not([data-cf74], [data-plant]) > i { color: var(--accent) !important; }
+.sign-card:not([data-cf74], [data-plant]) > p { color: var(--pol-text); font-size: 1rem; line-height: 1.65; margin-bottom: 0; }
+/* The fire-risk tile keeps its red, in the same quiet key as the others. */
+.benefit-icon[style*="e74c3c"] { background: #fdecea !important; color: #c0392b; }
+@media (min-width: 992px) { .benefits-grid:has(> :nth-child(5)) { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+:is(article.service-card, .sign-card:not([data-cf74], [data-plant])) > i:first-child { font-size: 28px !important; margin-bottom: 16px !important; }
+article.service-card > .service-btn { margin-top: 14px; }
+
+@media (max-width: 767.98px) {
+    /* Icon beside the words: the same content in far less scrolling. */
+    .benefits-grid { gap: 14px; }
+    .grid:has(> article.service-card), .signs-grid:has(> .sign-card:not([data-cf74], [data-plant])) { gap: 14px; }
+    .benefit-card, .section-pad article.service-card, .sign-card:not([data-cf74], [data-plant]) {
+        display: grid;
+        grid-template-columns: 44px minmax(0, 1fr);
+        column-gap: 16px;
+        align-content: start;
+        padding: 20px 18px !important;
+    }
+    .benefit-card > *, article.service-card > *, .sign-card:not([data-cf74], [data-plant]) > * { grid-column: 2; }
+    .benefit-card > .benefit-icon, :is(article.service-card, .sign-card:not([data-cf74], [data-plant])) > i:first-child {
+        grid-column: 1;
+        grid-row: 1 / span 4;
+        margin: 0 !important;
+    }
+    .benefit-icon { width: 44px; height: 44px; border-radius: 12px; font-size: 19px; }
+    :is(article.service-card, .sign-card:not([data-cf74], [data-plant])) > i:first-child { justify-self: center; line-height: 1.1; font-size: 26px !important; }
+    article.service-card > .service-btn { justify-self: start; }
+}
+
+/* ---------- Home: quote form ---------- */
+.lead-form { border-radius: var(--pol-r-card); box-shadow: 0 2px 6px rgba(23, 43, 77, .06), 0 20px 48px rgba(23, 43, 77, .14); }
+.lead-form h2, .lead-form h3 { color: var(--primary-dark); }
+.form-group label { color: var(--pol-ink); }
+.form-group input, .form-group select, .form-group textarea { border-color: #b9c6d8; border-radius: var(--pol-r-control); }
+.form-group ::placeholder { color: #66758b; opacity: 1; }
+.form-group label .form-optional { text-transform: none; letter-spacing: 0; font-weight: 500; }
+#quoteForm :is(input, select) { min-height: 48px; }
+#quoteForm button[type="submit"] { min-height: 52px; padding-inline: 40px; }
+@media (max-width: 575.98px) {
+    .lead-form { padding: 26px 18px; }
+    #quoteForm button[type="submit"] { width: 100%; }
+}
+@media (min-width: 768px) {
+    .lead-form { max-width: 920px; margin-inline: auto; padding: 36px 40px; }
+    #quoteForm { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; }
+    #quoteForm > :not(.form-group), #quoteForm > .form-group:has(textarea) { grid-column: 1 / -1; }
+}
+
+/* ---------- Home: field photo ---------- */
+.site-photo-kicker, .service-eyebrow { letter-spacing: .04em; }
+.home-field-photo-copy p { color: var(--pol-text); }
+.home-field-photo-note {
+    border: 1px solid var(--pol-line);
+    border-radius: 14px;
+    box-shadow: none;
+}
+.home-field-photo img { aspect-ratio: 4 / 5; object-position: center 62%; }
+@media (min-width: 768px) and (max-width: 991.98px) {
+    .home-field-photo { width: 100%; }
+    .home-field-photo img { aspect-ratio: 16 / 10; object-position: center 56%; }
+}
+
+/* ---------- Notices ---------- */
+.warning-box { border-width: 1px; border-radius: var(--pol-r-card); margin: 0 auto 28px; max-width: 940px; padding: 28px 32px; background: #fff8e8; border-color: #f0d392; }
+.warning-box::before { top: 28px; left: 30px; color: #c77700; }
+* + .warning-box { margin-top: clamp(28px, 4vw, 40px); }
+.warning-content { margin-left: 46px; font-size: 1.05rem; line-height: 1.65; color: var(--pol-ink); }
+/* Tinted notices already open with their own icon, so they carry one, not two. */
+.warning-box[style]::before { content: none; }
+.warning-box[style] .warning-content { margin-left: 0; }
+.warning-box[style] strong { font-size: 1.2rem; }
+.price-highlight { font-size: 1.12rem; line-height: 1.5; }
+@media (max-width: 575.98px) {
+    .warning-box { padding: 60px 22px 24px; }
+    .warning-box[style] { padding-top: 24px; }
+    .warning-box::before { top: 20px; left: 22px; }
+    .warning-content { margin-left: 0; }
+}
+
+/* ---------- Home: How It Works ---------- */
+/* The four steps really are a sequence, so one line runs through them the way
+   water runs down a system: across on wide screens, down on phones. */
+.process { gap: 0 28px; margin-top: 0; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.step, .step:hover { position: relative; padding: 0; background: none; box-shadow: none; border-radius: 0; text-align: left; transform: none; }
+.step i {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 56px; height: 56px;
+    margin-bottom: 18px;
+    border-radius: 50%;
+    background: var(--primary-dark);
+    box-shadow: 0 0 0 8px #fff;
+    color: #ffb53d;
+    font-size: 21px;
+}
+.step::before { content: ""; position: absolute; left: 0; right: -28px; top: 27px; height: 3px; background: #c9d9ec; }
+.step:last-child::before { right: auto; width: 28px; }
+.step h3 { font-size: 1.2rem; margin-bottom: 6px; }
+.step p { margin: 0; color: var(--pol-text); font-size: 1rem; line-height: 1.6; }
+@media (max-width: 991.98px) {
+    .process { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .step, .step:hover { display: grid; grid-template-columns: 56px minmax(0, 1fr); column-gap: 20px; padding-bottom: 30px; }
+    .step:last-child { padding-bottom: 0; }
+    .step i { grid-row: 1 / span 2; margin: 0; box-shadow: none; }
+    .step h3 { align-self: end; padding-top: 2px; margin-bottom: 4px; }
+    .step::before, .step:last-child::before { left: 27px; right: auto; top: 0; bottom: 0; width: 3px; height: auto; }
+    .step:last-child::before { display: none; }
+}
+.process + .text-center { margin-top: clamp(32px, 4vw, 48px); }
+
+/* ---------- Trust bars ---------- */
+.trust-bar--light { box-shadow: none; border-color: var(--pol-line); }
+@media (max-width: 991.98px) {
+    .trust-bar--light { border-radius: 20px; gap: 8px 22px; }
+    .trust-bar--light .trust-sep { display: none; }
+}
+
+/* ---------- Home: Benefits ---------- */
+/* One panel with four quiet cells instead of four floating boxes. */
+#benefits { background: #fff; }
+#benefits .benefits-grid {
+    gap: 0;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border: 1px solid var(--pol-line);
+    border-radius: 20px;
+    overflow: hidden;
+}
+#benefits .benefit-card, #benefits .benefit-card:hover {
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr);
+    column-gap: 20px;
+    align-content: start;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    transform: none;
+    padding: clamp(22px, 3vw, 36px) !important;
+}
+#benefits .benefit-card > * { grid-column: 2; }
+#benefits .benefit-card > .benefit-icon { grid-column: 1; grid-row: 1 / span 2; margin: 0; }
+#benefits .benefit-title { align-self: end; }
+#benefits .benefit-card:nth-child(n + 3) { border-top: 1px solid var(--pol-line); }
+#benefits .benefit-card:nth-child(odd) { border-right: 1px solid var(--pol-line); }
+@media (max-width: 767.98px) {
+    #benefits .benefits-grid { grid-template-columns: minmax(0, 1fr); }
+    #benefits .benefit-card, #benefits .benefit-card:hover { grid-template-columns: 44px minmax(0, 1fr); column-gap: 16px; padding: 22px 18px !important; }
+    #benefits .benefit-card:nth-child(n) { border-right: 0; }
+    #benefits .benefit-card:nth-child(n + 2) { border-top: 1px solid var(--pol-line); }
+}
+
+/* ---------- Check lists ---------- */
+#what-you-get { background: var(--pol-tint); }
+#what-you-get .grid, main .section-header + .grid-2:has(> div > .checkmark-list) {
+    gap: 0 clamp(28px, 5vw, 64px);
+    max-width: 1100px;
+    margin-inline: auto;
+}
+#what-you-get .grid {
+    padding: clamp(12px, 2.4vw, 28px) clamp(20px, 4vw, 48px);
+    border: 1px solid var(--pol-line);
+    border-radius: 20px;
+    background: #fff;
+    box-shadow: var(--pol-shadow);
+}
+@media (max-width: 767.98px) {
+    /* City lists read as two short columns instead of one long one. */
+    main .section-header + .grid-2[style*="max-width"]:has(> div > .checkmark-list) { gap: 22px; }
+    .grid-2[style*="max-width"] .checkmark-list { columns: 2; column-gap: 16px; }
+    .grid-2[style*="max-width"] .checkmark-list li { break-inside: avoid; padding-left: 26px; margin-bottom: 10px; }
+}
+#what-you-get .checkmark-list { margin: 0; }
+#what-you-get .checkmark-list li { margin: 0; padding-block: 17px; font-weight: 500; color: var(--pol-ink); }
+#what-you-get .checkmark-list li::before { top: 17px; }
+#what-you-get .checkmark-list li + li { border-top: 1px solid var(--pol-line); }
+@media (max-width: 767.98px) { #what-you-get .grid > div + div li:first-child { border-top: 1px solid var(--pol-line); } }
+
+/* ---------- Home: seasonal offer ---------- */
+/* A printed voucher: the terms on the left, the price on the tear-off stub. */
+#special-offer { padding-block: var(--pol-section); background: #fff; }
+.special-offer {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 0;
+    border: 1px solid var(--pol-line);
+    border-radius: 20px;
+    background: #fff;
+    box-shadow: var(--pol-shadow-up);
+    color: var(--pol-text);
+    text-align: left;
+    overflow: hidden;
+}
+.special-offer .offer-title { margin: 0; color: var(--primary-dark); font-size: clamp(1.35rem, 1.1rem + 1.1vw, 1.75rem); font-weight: 700; line-height: 1.25; letter-spacing: -.015em; text-wrap: balance; }
+.special-offer .offer-title i { margin-right: .25em; color: var(--accent); font-size: .86em; }
+.special-offer .offer-text { margin: 0; font-size: 1.05rem; line-height: 1.6; }
+.special-offer > div:nth-child(3) { margin: 0 !important; color: #fff; font-size: clamp(1.7rem, 1.3rem + 1.7vw, 2.25rem) !important; line-height: 1.12; letter-spacing: -.02em; text-wrap: balance; }
+.special-offer > div:nth-child(4) { margin: 0 !important; color: #dce7f6; font-size: .98rem !important; line-height: 1.6; }
+.special-offer > div:nth-child(5) { margin-block: 0 !important; max-width: none !important; font-size: .9rem !important; line-height: 1.6; }
+@media (min-width: 992px) { .special-offer .btn { margin: 0 !important; } }
+@media (min-width: 992px) {
+    .special-offer {
+        --stub: 330px;
+        display: grid;
+        grid-template-columns: auto auto minmax(0, 1fr) var(--stub);
+        gap: 16px 12px;
+        padding: 40px 0 40px 44px;
+        background: linear-gradient(135deg, #24497f, var(--primary-dark)) right / var(--stub) 100% no-repeat #fff;
+    }
+    .special-offer > .offer-title, .special-offer > .offer-text, .special-offer > div:nth-child(5) { grid-column: 1 / 4; padding-right: 40px; }
+    .special-offer > .offer-title { grid-row: 1; }
+    .special-offer > .offer-text { grid-row: 2; }
+    .special-offer > div:nth-child(5) { grid-row: 3; }
+    .special-offer > .btn { grid-row: 4; margin-top: 8px !important; }
+    .special-offer > .btn:nth-of-type(1) { grid-column: 1; }
+    .special-offer > .btn:nth-of-type(2) { grid-column: 2; }
+    .special-offer > div:nth-child(3) { grid-column: 4; grid-row: 1 / 3; align-self: end; padding-inline: 36px 30px; }
+    .special-offer > div:nth-child(4) { grid-column: 4; grid-row: 3 / 5; padding-inline: 36px 30px; }
+}
+@media (max-width: 991.98px) {
+    .special-offer { display: flex; flex-direction: column; padding: 28px 0 26px; }
+    .special-offer > :is(div, .btn):nth-child(n) { margin-inline: clamp(20px, 5vw, 36px) !important; }
+    .special-offer > .offer-text { margin-block: 10px 24px !important; }
+    .special-offer > .offer-title ~ div:nth-child(3), .special-offer > .offer-title ~ div:nth-child(4) { margin-inline: 0 !important; padding-inline: clamp(20px, 5vw, 36px); background: var(--primary-dark); }
+    .special-offer > div:nth-child(3) { padding-top: 24px; }
+    .special-offer > div:nth-child(4) { padding-block: 8px 24px; }
+    .special-offer > div.offer-title ~ div:nth-child(5) { margin-block: 20px !important; }
+    .special-offer .btn { max-width: none; }
+    .special-offer .btn + .btn { margin-top: 12px !important; }
+}
+/* The second action steps back so the first one leads. */
+.special-offer .btn + .btn, .special-offer .btn + .btn:hover { background: #fff; color: var(--primary-dark); box-shadow: inset 0 0 0 1.5px #a9bcd6; }
+
+/* ---------- Service heroes ---------- */
+.service-hero-badges span { font-weight: 500; }
+@media (max-width: 575.98px) {
+    /* Four stacked pills become a tidy two by two. */
+    .service-hero-badges { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; width: 100%; align-items: stretch; grid-auto-rows: 1fr; }
+    .service-hero-badges span { justify-content: center; padding: 9px 10px; font-size: .84rem; line-height: 1.3; text-align: left; }
+}
+
+/* ---------- Service detail rows ---------- */
+.service-detail { gap: clamp(20px, 3vw, 38px); margin-bottom: 0; }
+.service-detail-section { padding-block: clamp(26px, 3.2vw, 40px); background: var(--light); }
+.service-card-showcase-section + .service-detail-section { padding-top: var(--pol-section); }
+#additional-services { padding-bottom: var(--pol-section); }
+@media (min-width: 992px) {
+    /* The photo fills the height of its card instead of floating beside it. */
+    .service-detail { align-items: stretch; }
+    .service-detail-image, .service-detail-image.site-job-photo { height: 100%; }
+    .service-detail-image.brand-media { max-height: 440px; align-self: start; position: sticky; top: 110px; }
+    .service-detail-image.site-job-photo { position: relative; min-height: 330px; }
+    .service-detail-image.site-job-photo img { position: absolute; inset: 0; height: 100%; }
+}
+
+/* ---------- Checkup title bar lines up with its card ---------- */
+@media (min-width: 992px) { .gc77-top { max-width: 1020px; } }
+
+/* ---------- Installation page ---------- */
+.services-hero-content.section-header > p { max-width: 800px; }
+/* One line on wide screens, so the last item no longer sits on the form card. */
+@media (min-width: 1200px) {
+    .gutter-install-page .gi-local-proof-item { font-size: .86rem; font-weight: 600; gap: 6px; }
+    .gutter-install-page .gi-local-proof-inner { gap: 10px 12px; flex-wrap: nowrap; white-space: nowrap; }
+}
+.gi-hero-planner-link { margin-inline: auto !important; }
+.gutter-install-page .gi-mobile-dock a { text-transform: none; letter-spacing: 0; font-size: .95rem; border-radius: 50px; }
+.gutter-install-page .gi-mobile-dock .gi-mobile-estimate { background: var(--accent); }
+
+/* ---------- About ---------- */
+.about-story-copy > div[style] { justify-content: flex-start !important; gap: 10px !important; margin-top: 28px !important; }
+.about-story-copy > div[style] > div { padding: 10px 18px !important; border: 1px solid var(--pol-line); }
+.about-story-copy > div[style] i { font-size: 17px !important; }
+.about-story-copy p { color: var(--pol-text); }
+
+/* ---------- Dryer vent page ---------- */
+#dryer-hero .container > div > div:first-of-type {
+    background: #fff !important;
+    border-radius: var(--pol-r-card) !important;
+    box-shadow: 0 16px 40px rgba(8, 22, 48, .22);
+    color: var(--pol-ink);
+}
+.page-content:has(#dryer-hero) .calculator-card > div:first-child { background: var(--primary-dark) !important; color: #fff !important; border-radius: 15px 15px 0 0 !important; }
+#dryer-hero .container > div > div:first-of-type > div:first-child,
+.page-content:has(#dryer-hero) .calculator-card > div:first-child > div:first-child { text-transform: none !important; letter-spacing: 0 !important; font-weight: 600; }
+#dryer-hero .container > div > div:first-of-type > div:nth-child(2),
+.page-content:has(#dryer-hero) .calculator-card > div:first-child > div:nth-child(2) { line-height: 1.15; letter-spacing: -.03em; }
+.page-content:has(#dryer-hero) .calculator-card > div[style*="fff3cd"] { background: #fff8e8 !important; border: 1px solid #f0d392 !important; border-radius: 12px !important; }
+
+/* ---------- Resources ---------- */
+.resource-article section { padding-block: clamp(26px, 3.4vw, 40px); }
+.resource-article section:first-of-type { padding-top: 0; }
+.resource-hub-intro h2::after, .text-center > h2::after, div[style*="text-align: center"] > h2::after { left: 50%; transform: translateX(-50%); }
+
+/* ---------- Footer ---------- */
+footer { border-top: 1px solid var(--pol-line); padding-top: clamp(44px, 5vw, 64px); }
+.footer-top { border-color: var(--pol-line); }
+.footer-contact-item i { flex: none; width: 20px; text-align: center; font-size: 16px; margin-top: 6px; }
+.footer-contact-item { gap: 12px; margin-bottom: 10px; }
+.footer-links h3, .footer-links h4 { margin-bottom: 12px; }
+.footer-links ul li { margin-bottom: 0; }
+/* The gold arrows sat above the text line. Clean links, taller tap area. */
+.footer-links ul li a { display: inline-block; padding: 7px 0; }
+.footer-links ul li a::before { content: none; }
+.footer-links ul li a:hover { padding-left: 0; color: var(--primary); text-decoration: underline; text-underline-offset: 3px; }
+.footer-bottom p { font-size: .9rem; }
+@media (max-width: 767.98px) {
+    .footer-top { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 20px; }
+    .footer-top > :first-child { grid-column: 1 / -1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .service-card:hover, .benefit-card:hover, .premium-service-card:hover,
+    .btn-primary:hover, .btn-accent:hover { transform: none; }
+}
