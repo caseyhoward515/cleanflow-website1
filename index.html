@@ -4,6 +4,33 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script>
+// Protect a fresh receipt before deferred analytics.js can handle repeat Send taps.
+// Read only. Leave receipt consumption and lead counting to analytics.js.
+((formId) => {
+  if (!location.search || !["www.cleanflowohio.com", "cleanflowohio.com"].includes(location.hostname)) return;
+
+  const matches = receipt => receipt?.formId === formId && receipt.url === location.href;
+  const saved = history.state?.cleanflowReceipt;
+  if (!(saved?.fresh === true && matches(saved))) {
+    try {
+      if (!matches(JSON.parse(sessionStorage.getItem("cleanflow.confirmedLead")))) return;
+    } catch {
+      return;
+    }
+  }
+
+  // A busy browser may deliver a first-second tap after a timer has expired.
+  // Use the input timestamp and leave keyboard activation alone.
+  document.addEventListener("click", event => {
+    const tappedAt = event.timeStamp || performance.now();
+    if (event.detail > 0 && tappedAt < 1000 &&
+        event.target.closest('a[href^="tel:"], a[href^="sms:"]')) {
+      event.preventDefault();
+    }
+  }, true);
+})("dryerVentForm");
+</script>
+<script>
 /* The most recent choice is held in memory only, until the text guide is ready. */
 (() => {
   const by = id => document.getElementById(id);
