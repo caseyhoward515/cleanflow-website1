@@ -123,10 +123,14 @@
     } catch {
       // Restricted storage: use the current history entry. Give the event
       // time to dispatch without letting an analytics blocker delay the visit.
+      // The event is queued below, but Back also needs a receipt if the
+      // visitor leaves before the callback or its timeout.
+      if (needsTapGuard(formId)) request.returnUrl = destination.href;
       let navigating = false;
       const navigate = () => {
         if (navigating || request !== pending) return;
         navigating = true;
+        request.returnUrl = null;
         rememberReceipt(formId, destination.href, needsTapGuard(formId));
         notifyAccepted();
         location.reload();
@@ -263,9 +267,11 @@
       if (tapGuard) {
         // Only a confirmed request can be counted if the visitor leaves
         // during this wait. Normal navigation counts it on the receipt page.
+        request.returnUrl = destination.href;
         request.leadDuringGuard = leadParameters(details, body.get("lead_source"));
         await tapGuard;
         request.leadDuringGuard = null;
+        request.returnUrl = null;
       }
       if (request === pending) accepted(request, destination, body.get("lead_source"));
     } catch {
@@ -285,14 +291,24 @@
 
   // Going Back to a page restored from the browser cache must never strand a
   // locked form or let a late network response trigger a second navigation.
-  window.addEventListener("pagehide", () => {
+  window.addEventListener("pagehide", event => {
     if (!pending) return;
-    const lead = pending.leadDuringGuard;
+    const { form, returnUrl, leadDuringGuard } = pending;
     pending.controller.abort();
     pending.restore();
     pending.status.style.display = "none";
     pending = null;
-    if (lead) gtag("event", "generate_lead", lead);
+    if (leadDuringGuard) gtag("event", "generate_lead", leadDuringGuard);
+    if (!returnUrl) return;
+
+    // The normal redirect was interrupted after confirmation. Keep only the
+    // receipt in this history entry. A cached document still has the old UI.
+    rememberReceipt(form.id, returnUrl);
+    if (event.persisted) {
+      window.addEventListener("pageshow", show => {
+        if (show.persisted) location.reload();
+      }, { once: true });
+    }
   });
 
   // A stale submission script cannot dismiss a newer Checkup leave warning.
