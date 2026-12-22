@@ -1056,15 +1056,36 @@
     const form = document.getElementById("dryerVentForm");
     if (!open || !close || !form) return;
     const panel = document.getElementById("winterPanel");
+    const status = document.getElementById("dvFormMessage");
+    const header = document.getElementById("header");
+    const headerInset = () => (header?.getBoundingClientRect().bottom || 0) + 12;
     function show(scheduling) {
+      // The status sits outside the form. Dismiss it without resetting the draft.
+      if (!scheduling && !status.classList.contains("success")) {
+        status.classList.remove("active", "error", "submitting");
+        status.style.removeProperty("display");
+        status.textContent = "";
+      }
       form.hidden = !scheduling;
       panel.classList.toggle("is-scheduling", scheduling);
       (scheduling ? document.getElementById("dryerVentTitle") : open).focus({ preventScroll: true });
-      const top = panel.getBoundingClientRect().top;
-      if (top < 80 || panel.getBoundingClientRect().bottom > innerHeight) {
-        panel.scrollIntoView({ behavior: scrollBehaviour(), block: "start" });
+      // The snowy scene clips the panel's scroll margin. Move the page by
+      // the measured distance so the entire close button clears the header.
+      const { top, bottom } = panel.getBoundingClientRect();
+      const inset = headerInset();
+      if (top < inset || bottom > innerHeight) {
+        window.scrollBy({ top: top - inset, behavior: scrollBehaviour() });
       }
     }
+    // Tabbing back from a failed request can land behind the fixed header.
+    form.addEventListener("focusin", ({ target }) => {
+      if (!target.matches("input:focus-visible, button:focus-visible")) return;
+      requestAnimationFrame(() => {
+        if (document.activeElement !== target) return;
+        const delta = target.getBoundingClientRect().top - headerInset();
+        if (delta < 0) window.scrollBy({ top: delta, behavior: "instant" });
+      });
+    });
     open.addEventListener("click", () => show(true));
     close.addEventListener("click", () => show(false));
   }

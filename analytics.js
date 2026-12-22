@@ -128,6 +128,10 @@
     const phone = form.elements.namedItem("phone");
     name.value = name.value.trim();
     phone.value = phone.value.trim();
+    if (form.id === "dryerVentForm") {
+      const address = form.elements.namedItem("address");
+      address.value = address.value.trim();
+    }
     const number = phone.value.replace(/\s*(?:ext\.?|x|#)\s*\d+$/i, "").replace(/[\s().‐-―-]/g, "");
     name.setCustomValidity(name.value ? "" : "Please enter your name.");
     phone.setCustomValidity(/^\+?\d{7,15}$/.test(number) ? "" : "Please enter a phone number with an area code.");
