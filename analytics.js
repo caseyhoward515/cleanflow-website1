@@ -27,8 +27,25 @@
   let confirmedForm;
   window.cleanflowHasReceipt = formId => confirmedForm === formId;
 
-  function rememberReceipt(formId, url) {
-    history.replaceState({ ...history.state, cleanflowReceipt: { formId, url } }, "", url);
+  function rememberReceipt(formId, url, fresh = false) {
+    history.replaceState({ ...history.state, cleanflowReceipt: { formId, url, fresh } }, "", url);
+  }
+
+  const needsTapGuard = id => id === "giQuoteForm" || id === "dryerVentForm";
+
+  // A second tap can land on Call or Text after the page moves. Leave keyboard
+  // activation and Send retries alone. The deadline is relative to navigation.
+  function guardContactTaps(until) {
+    const remaining = until - performance.now();
+    if (remaining <= 0) return;
+    function guard(event) {
+      if (event.detail > 0 && performance.now() < until &&
+          event.target.closest('a[href^="tel:"], a[href^="sms:"]')) {
+        event.preventDefault();
+      }
+    }
+    document.addEventListener("click", guard, true);
+    setTimeout(() => document.removeEventListener("click", guard, true), remaining);
   }
 
   if (!preview) {
@@ -38,7 +55,14 @@
     gtag("config", measurementId, { allow_google_signals: false });
 
     const saved = history.state?.cleanflowReceipt;
-    if (saved?.url === location.href) confirmedForm = saved.formId;
+    if (saved?.url === location.href) {
+      confirmedForm = saved.formId;
+      // Storage-disabled submissions reload with a one-use history receipt.
+      if (saved.fresh) {
+        guardContactTaps(1000);
+        rememberReceipt(confirmedForm, saved.url);
+      }
+    }
     try {
       const receipt = JSON.parse(sessionStorage.getItem(receiptKey));
       if (receipt) {
@@ -46,6 +70,7 @@
         const details = forms.get(receipt.formId);
         if (details && receipt.url === location.href) {
           confirmedForm = receipt.formId;
+          if (needsTapGuard(confirmedForm)) guardContactTaps(1000);
           gtag("event", "generate_lead", leadParameters(details, receipt.leadSource));
           rememberReceipt(confirmedForm, receipt.url);
         }
@@ -102,7 +127,7 @@
       const navigate = () => {
         if (navigating || request !== pending) return;
         navigating = true;
-        rememberReceipt(formId, destination.href);
+        rememberReceipt(formId, destination.href, needsTapGuard(formId));
         notifyAccepted();
         location.reload();
       };
@@ -211,7 +236,8 @@
     pending = request;
     // A fast reply can move Call under a second tap or re-enable Send too soon.
     // Start the request now, but keep the installation and dryer vent forms still for 500 ms.
-    const tapGuard = ["giQuoteForm", "dryerVentForm"].includes(form.id)
+    const sentAt = performance.now();
+    const tapGuard = needsTapGuard(form.id)
       ? new Promise(resolve => setTimeout(resolve, 500))
       : null;
     const timeout = setTimeout(() => controller.abort(), body.get("photos")?.size ? 120000 : 45000);
@@ -245,6 +271,7 @@
     } catch {
       if (tapGuard) await tapGuard;
       if (request !== pending) return;
+      if (tapGuard) guardContactTaps(sentAt + 1000);
       restore();
       pending = null;
       showStatus(status, "We couldn’t confirm your request. Your entries are still here. You can retry or call or text 937-478-0689.", true);
