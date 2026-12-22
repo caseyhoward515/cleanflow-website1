@@ -843,7 +843,7 @@
     let frame;
 
     const home = trigger && document.querySelector("main[data-home-motion]");
-    const cards = home && home.querySelectorAll("#quoteForm, #gutter-checkup .gc-shell, #calculator, .special-offer, #contact");
+    const cards = home && home.querySelectorAll("#quoteForm, #gutter-checkup .gc-shell, #calculator, #special-offer, #contact");
     const priorityActions = home && home.querySelectorAll(".hero-btns a, .cta-buttons, #calendar a[href^='tel:'], .rc-controls");
     const header = document.getElementById("header");
     let settling;
@@ -1049,18 +1049,24 @@
     observer.observe(trigger);
   }
 
-  // The closing section's Request button opens the dryer vent form in place.
+  // Schedule turns the winter offer into the request form, in the same spot.
   function initDryerRequest() {
-    const button = document.getElementById("dryerRequestOpen");
+    const open = document.getElementById("dryerRequestOpen");
+    const close = document.getElementById("dryerRequestClose");
     const form = document.getElementById("dryerVentForm");
-    if (!button || !form) return;
-    button.addEventListener("click", () => {
-      form.hidden = !form.hidden;
-      button.setAttribute("aria-expanded", String(!form.hidden));
-      if (form.hidden) return;
-      document.getElementById("dryerVentTitle").focus({ preventScroll: true });
-      form.scrollIntoView({ behavior: scrollBehaviour(), block: "start" });
-    });
+    if (!open || !close || !form) return;
+    const panel = document.getElementById("winterPanel");
+    function show(scheduling) {
+      form.hidden = !scheduling;
+      panel.classList.toggle("is-scheduling", scheduling);
+      (scheduling ? document.getElementById("dryerVentTitle") : open).focus({ preventScroll: true });
+      const top = panel.getBoundingClientRect().top;
+      if (top < 80 || panel.getBoundingClientRect().bottom > innerHeight) {
+        panel.scrollIntoView({ behavior: scrollBehaviour(), block: "start" });
+      }
+    }
+    open.addEventListener("click", () => show(true));
+    close.addEventListener("click", () => show(false));
   }
 
   function initQuoteFormStatus() {

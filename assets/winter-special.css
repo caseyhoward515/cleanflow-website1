@@ -1,8 +1,9 @@
+
 /* ============================================================
-   CLONE 87: WINTER SPECIAL (homepage #special-offer only)
-   A snow-covered home at dusk behind the dryer vent offer. Loads after
-   polish.css. The next season swaps the scene, the colors here and the words
-   in index.html. The offer ends March 19, 2027, the last day of winter.
+   CLONE 87: WINTER SPECIAL (homepage #special-offer and #contact)
+   One snowy evening. Schedule turns the offer into the request form in the
+   same spot. Loads after polish.css. The next season swaps the scene, the
+   colors here and the words in index.html. The offer ends March 19, 2027.
    ============================================================ */
 #special-offer {
     --ice: #d9e8fb;
@@ -10,65 +11,12 @@
     isolation: isolate;
     overflow: hidden;
     padding: 0;
-    background: #0a1c3c;
-}
-.winter-scene, .winter-scene img { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
-.winter-scene { z-index: -1; }
-.winter-scene img { object-fit: cover; object-position: 100% 100%; }
-.winter-scene::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(7, 20, 45, .9) 0%, rgba(7, 20, 45, .74) 30%, rgba(7, 20, 45, .28) 50%, rgba(7, 20, 45, 0) 64%); }
-
-#special-offer .special-offer {
-    display: flex;
-    flex-flow: row wrap;
-    align-content: center;
-    gap: 0 12px;
-    max-width: none;
-    min-height: clamp(560px, 46vw, 700px);
-    padding: 72px max(0px, calc(100% - 590px)) 72px 0;
-    border: 0;
-    border-radius: 0;
-    background: none;
-    box-shadow: none;
-    overflow: visible;
+    background: linear-gradient(180deg, #081833 0%, #0c2550 45%, #2c4f86 100%);
     color: var(--ice);
-    text-align: left;
 }
-#special-offer .special-offer > div { flex: 0 0 100%; padding: 0; background: none; }
-#special-offer .special-offer > .offer-title { margin: 0 !important; color: #fff; font-size: clamp(1.45rem, 1.1rem + 1.3vw, 2rem); line-height: 1.22; }
-#special-offer .offer-title i { margin-right: .3em; color: #a9d2ff; font-size: .82em; }
-#special-offer .special-offer > .offer-text { margin: 12px 0 0 !important; color: var(--ice); font-size: 1.06rem; }
-#special-offer .special-offer > .offer-title ~ div:nth-child(3) {
-    display: flex;
-    align-items: baseline;
-    flex-wrap: wrap;
-    gap: 0 16px;
-    margin: 20px 0 0 !important;
-    padding: 0;
-    color: #fff;
-    font-size: clamp(1.3rem, 1.1rem + .8vw, 1.6rem) !important;
-    font-weight: 600 !important;
-    letter-spacing: -.01em;
-}
-.winter-price {
-    font-size: clamp(5rem, 3.6rem + 5vw, 7.6rem);
-    font-weight: 700;
-    line-height: 1;
-    letter-spacing: -.055em;
-    padding-right: .05em;
-    color: #fff;
-    background: linear-gradient(180deg, #fff 38%, #b5d6fb 92%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-    filter: drop-shadow(0 6px 26px rgba(125, 180, 255, .38));
-}
-#special-offer .special-offer > .offer-title ~ div:nth-child(4) { margin: 10px 0 24px !important; padding: 0; color: #fff; font-size: 1rem !important; font-weight: 500; }
-/* The terms follow the buttons on screen. */
-#special-offer .special-offer > div.offer-title ~ div:nth-child(5) { order: 3; margin: 22px 0 0 !important; padding: 0; color: #c3d5ed; font-size: .86rem !important; }
-#special-offer .special-offer > .btn.btn { width: auto; margin: 0 !important; padding: 15px 25px; white-space: nowrap; }
-#special-offer .btn-accent { box-shadow: 0 10px 28px rgba(0, 8, 28, .4); }
-#special-offer .btn-primary, #special-offer .btn-primary:hover { background: rgba(214, 232, 255, .14); color: #fff; box-shadow: inset 0 0 0 1.5px rgba(214, 232, 255, .62); }
-#special-offer .btn-primary:hover { background: rgba(214, 232, 255, .24); }
+.winter-scene { position: absolute; z-index: -1; inset: 0; }
+.winter-scene img { position: absolute; right: 0; bottom: 0; display: block; width: 100%; height: 100%; object-fit: cover; object-position: 100% 100%; }
+.winter-scene::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(7, 20, 45, .86) 0%, rgba(7, 20, 45, .66) 30%, rgba(7, 20, 45, .16) 50%, rgba(7, 20, 45, 0) 62%); }
 
 /* Two quiet layers of snow. Each moves exactly one tile, so the loop never jumps. */
 #special-offer::before, #special-offer::after { content: ""; position: absolute; z-index: 0; inset: -620px -620px 0 0; pointer-events: none; }
@@ -91,40 +39,86 @@
 @keyframes winter-snow-far { to { transform: translate3d(-430px, 430px, 0); } }
 @keyframes winter-snow-near { to { transform: translate3d(-620px, 620px, 0); } }
 
-/* Phones and the open Fold: the offer sits in the night sky, the house glows below. */
-@media (max-width: 1099.98px) {
-    .winter-scene { inset: auto 0 0; height: auto; aspect-ratio: 960 / 1000; }
-    .winter-scene::after { background: linear-gradient(180deg, #0a1c3c 0%, rgba(10, 28, 60, .72) 24%, rgba(10, 28, 60, 0) 50%); }
-    #special-offer .special-offer { min-height: 0; padding: 60px 0 66vw; }
-    #special-offer .special-offer > .offer-title ~ div:nth-child(5) { max-width: 640px !important; }
+/* ---------- The offer ---------- */
+.winter-panel { display: flex; flex-direction: column; justify-content: center; max-width: 430px; min-height: 520px; padding: 44px 0; scroll-margin-top: 6rem; }
+.winter-panel.is-scheduling > .winter-offer,
+.winter-panel:has(> #dvFormMessage.success) > .winter-offer { display: none; }
+.winter-offer h2 { margin: 0; padding: 0; color: #fff; font-size: clamp(1.75rem, 1.45rem + 1.3vw, 2.35rem); font-weight: 700; line-height: 1.15; letter-spacing: -.025em; text-align: left; }
+.winter-offer h2::after { content: none; }
+.winter-offer h2 span { display: block; margin-bottom: 6px; color: #a9d2ff; font-size: 1.05rem; font-weight: 600; letter-spacing: 0; }
+.winter-offer h2 i { margin-right: .3em; font-size: .92em; }
+.winter-prices { display: flex; align-items: center; gap: 18px; margin: 14px 0 22px; }
+.winter-prices strong {
+    font-size: clamp(5rem, 4.2rem + 3vw, 6.6rem);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -.055em;
+    padding-right: .05em;
+    color: #fff;
+    background: linear-gradient(180deg, #fff 38%, #b5d6fb 92%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 6px 26px rgba(125, 180, 255, .4));
 }
-@media (min-width: 576px) and (max-width: 1099.98px) { #special-offer .special-offer { padding-bottom: 57vw; } }
-@media (max-width: 575.98px) {
-    #special-offer .special-offer > .btn.btn { flex: 0 0 100%; min-height: 54px; }
-    #special-offer .special-offer > .btn + .btn { margin-top: 12px !important; }
+.winter-prices span { color: var(--ice); font-size: 1rem; line-height: 1.4; }
+.winter-prices b { display: block; color: #ffc766; font-size: 1.2rem; font-weight: 700; }
+#special-offer .btn.btn { display: flex; width: 100%; min-height: 62px; margin: 0; padding: 14px 20px; font-size: 1.14rem; box-shadow: 0 0 0 1px rgba(255, 214, 140, .35), 0 12px 38px rgba(243, 156, 18, .38); }
+.winter-call { margin: 14px 0 0; color: var(--ice); font-size: 1.02rem; text-align: center; }
+.winter-call a { display: inline-block; padding: 8px 4px; color: #fff; font-weight: 600; text-decoration: underline; text-decoration-color: rgba(214, 232, 255, .55); text-underline-offset: 4px; }
+.winter-terms { margin: 10px 0 0; color: #b9cde8; font-size: .8rem; line-height: 1.5; }
+
+/* ---------- The form it turns into ---------- */
+#dryerVentForm { position: relative; padding: 24px 24px 20px; border-radius: 20px; background: linear-gradient(180deg, #e9f3ff 0%, #fff 130px); box-shadow: 0 26px 70px rgba(2, 10, 30, .5); color: var(--pol-ink); }
+#dryerVentForm[hidden] { display: none; }
+#dryerVentForm h3 { margin: 0 44px 2px 0; color: var(--primary-dark); font-size: 1.4rem; line-height: 1.25; }
+#dryerVentForm h3:focus { outline: none; }
+.winter-form-offer { margin: 0 0 16px; color: #42546f; font-size: .95rem; }
+.winter-form-offer strong { color: var(--primary-dark); }
+#dryerVentForm .form-group { margin-bottom: 12px; }
+#dryerVentForm label { margin-bottom: 4px; font-size: .92rem; }
+#dryerVentForm label span { color: #5a6b84; font-weight: 400; }
+#dryerVentForm input { min-height: 48px; padding-block: 8px; background: #fff; }
+#dryerVentForm .btn.btn { min-height: 56px; margin-top: 18px; box-shadow: 0 8px 22px rgba(243, 156, 18, .3); }
+.winter-form-next { margin: 10px 0 0; color: #42546f; font-size: .9rem; text-align: center; }
+#dryerRequestClose { position: absolute; top: 12px; right: 12px; width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; color: #42546f; font-size: 1.1rem; cursor: pointer; }
+#dryerRequestClose:hover { background: rgba(30, 60, 114, .08); }
+#dvFormMessage { margin-top: 18px; border-radius: 14px; scroll-margin-top: 7rem; }
+
+/* The open Fold and tablets: a smaller house beside the offer. */
+@media (min-width: 700px) and (max-width: 1099.98px) {
+    #special-offer > .container { max-width: none; padding-inline: clamp(28px, 4.5vw, 56px); }
+    .winter-panel { max-width: 43%; min-height: 500px; }
+    .winter-panel.is-scheduling { max-width: 400px; padding-block: 28px; }
+    #dryerVentForm h3 { font-size: 1.3rem; }
+    .winter-scene img { left: auto; width: 106%; height: auto; -webkit-mask-image: linear-gradient(180deg, transparent, #000 34%); mask-image: linear-gradient(180deg, transparent, #000 34%); }
+}
+@media (min-width: 1100px) {
+    .winter-panel.is-scheduling { max-width: 480px; }
+    #dryerVentForm:not([hidden]) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 14px; }
+    #dryerVentForm > :not(.form-group), #dryerVentForm > .form-group:nth-of-type(n + 3) { grid-column: 1 / -1; }
+    #dryerVentForm > #dryerRequestClose { grid-column: auto; }
+}
+/* Phones: the offer sits in the night sky and the house glows below. */
+@media (max-width: 699.98px) {
+    .winter-scene { inset: auto 0 -9vw; height: auto; aspect-ratio: 960 / 1000; -webkit-mask-image: linear-gradient(180deg, transparent, #000 34%); mask-image: linear-gradient(180deg, transparent, #000 34%); }
+    .winter-scene::after { background: linear-gradient(180deg, #0b2149 0%, rgba(11, 33, 73, .7) 24%, rgba(11, 33, 73, 0) 48%); }
+    #special-offer { background: linear-gradient(180deg, #081833 0%, #0b2149 60%); }
+    .winter-panel { max-width: 460px; min-height: 0; margin-inline: auto; padding: 38px 0 58vw; }
 }
 
-/* The closing section is the same snowy evening. Pines stand behind
-   a snowbank that settles into the pale footer. */
-#contact {
-    position: relative;
-    padding: 64px 0 190px;
-    background: linear-gradient(180deg, #41598a 0%, #25427a 34%, #132c59 100%);
-}
+/* ---------- The closing line ---------- */
+#contact { position: relative; padding: 36px 0 128px; background: linear-gradient(180deg, #41598a 0%, #25427a 40%, #132c59 100%); }
 #contact::before, #contact::after { content: ""; position: absolute; inset: auto 0 -1px; pointer-events: none; }
 #contact::before {
-    height: 170px;
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 620 120'%3E%3Cpath fill='%230b1f45' d='M21 50l8 24h-17zM21 64l10 24h-21zM21 78l13 24h-25zM21 92l15 24h-29zM76 50l8 24h-17zM76 64l11 24h-21zM76 78l13 24h-25zM76 92l15 24h-30zM146 29l11 31h-22zM146 47l14 31h-27zM146 65l16 31h-33zM146 84l19 31h-38zM197 57l8 22h-15zM197 69l9 22h-19zM197 82l11 22h-23zM197 95l13 22h-27zM246 60l7 20h-14zM246 72l9 20h-18zM246 84l11 20h-22zM246 96l13 20h-25zM315 27l11 32h-22zM315 45l14 32h-28zM315 64l17 32h-33zM315 83l20 32h-39zM360 55l8 22h-16zM360 68l10 22h-19zM360 81l12 22h-23zM360 94l14 22h-27zM426 24l11 33h-23zM426 43l14 33h-29zM426 62l17 33h-34zM426 82l20 33h-40zM471 38l10 28h-19zM471 54l12 28h-24zM471 71l15 28h-29zM471 87l17 28h-34zM535 62l7 20h-14zM535 74l9 20h-17zM535 85l10 20h-21zM535 97l12 20h-24zM584 20l12 34h-24zM584 40l15 34h-30zM584 60l18 34h-36zM584 80l21 34h-42z'/%3E%3C/svg%3E") 0 100% / auto 128px repeat-x, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 470 120'%3E%3Cpath fill='%231c3a6e' d='M15 75l5 15h-11zM15 84l7 15h-13zM15 93l8 15h-16zM15 102l10 15h-19zM45 61l7 20h-14zM45 73l9 20h-18zM45 85l11 20h-21zM45 96l12 20h-25zM82 59l7 21h-14zM82 71l9 21h-18zM82 83l11 21h-22zM82 96l13 21h-26zM118 66l6 18h-13zM118 76l8 18h-16zM118 87l10 18h-20zM118 98l11 18h-23zM161 52l8 23h-16zM161 66l10 23h-20zM161 79l12 23h-24zM161 93l14 23h-28zM194 76l5 15h-10zM194 85l7 15h-13zM194 93l8 15h-16zM194 102l9 15h-19zM242 58l7 21h-15zM242 70l9 21h-19zM242 83l11 21h-22zM242 95l13 21h-26zM269 52l8 23h-16zM269 65l10 23h-20zM269 79l12 23h-25zM269 93l14 23h-29zM346 52l8 23h-16zM346 66l10 23h-20zM346 79l12 23h-24zM346 93l14 23h-28zM372 70l6 17h-12zM372 80l7 17h-15zM372 90l9 17h-18zM372 100l11 17h-21zM411 49l8 24h-17zM411 63l11 24h-21zM411 78l13 24h-25zM411 92l15 24h-30zM458 47l9 25h-17zM458 61l11 25h-22zM458 76l13 25h-26zM458 91l15 25h-31z'/%3E%3C/svg%3E") 90px 100% / auto 150px repeat-x;
+    height: 118px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 620 120'%3E%3Cpath fill='%230b1f45' d='M21 50l8 24h-17zM21 64l10 24h-21zM21 78l13 24h-25zM21 92l15 24h-29zM76 50l8 24h-17zM76 64l11 24h-21zM76 78l13 24h-25zM76 92l15 24h-30zM146 29l11 31h-22zM146 47l14 31h-27zM146 65l16 31h-33zM146 84l19 31h-38zM197 57l8 22h-15zM197 69l9 22h-19zM197 82l11 22h-23zM197 95l13 22h-27zM246 60l7 20h-14zM246 72l9 20h-18zM246 84l11 20h-22zM246 96l13 20h-25zM315 27l11 32h-22zM315 45l14 32h-28zM315 64l17 32h-33zM315 83l20 32h-39zM360 55l8 22h-16zM360 68l10 22h-19zM360 81l12 22h-23zM360 94l14 22h-27zM426 24l11 33h-23zM426 43l14 33h-29zM426 62l17 33h-34zM426 82l20 33h-40zM471 38l10 28h-19zM471 54l12 28h-24zM471 71l15 28h-29zM471 87l17 28h-34zM535 62l7 20h-14zM535 74l9 20h-17zM535 85l10 20h-21zM535 97l12 20h-24zM584 20l12 34h-24zM584 40l15 34h-30zM584 60l18 34h-36zM584 80l21 34h-42z'/%3E%3C/svg%3E") 0 100% / auto 92px repeat-x, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 470 120'%3E%3Cpath fill='%231c3a6e' d='M15 75l5 15h-11zM15 84l7 15h-13zM15 93l8 15h-16zM15 102l10 15h-19zM45 61l7 20h-14zM45 73l9 20h-18zM45 85l11 20h-21zM45 96l12 20h-25zM82 59l7 21h-14zM82 71l9 21h-18zM82 83l11 21h-22zM82 96l13 21h-26zM118 66l6 18h-13zM118 76l8 18h-16zM118 87l10 18h-20zM118 98l11 18h-23zM161 52l8 23h-16zM161 66l10 23h-20zM161 79l12 23h-24zM161 93l14 23h-28zM194 76l5 15h-10zM194 85l7 15h-13zM194 93l8 15h-16zM194 102l9 15h-19zM242 58l7 21h-15zM242 70l9 21h-19zM242 83l11 21h-22zM242 95l13 21h-26zM269 52l8 23h-16zM269 65l10 23h-20zM269 79l12 23h-25zM269 93l14 23h-29zM346 52l8 23h-16zM346 66l10 23h-20zM346 79l12 23h-24zM346 93l14 23h-28zM372 70l6 17h-12zM372 80l7 17h-15zM372 90l9 17h-18zM372 100l11 17h-21zM411 49l8 24h-17zM411 63l11 24h-21zM411 78l13 24h-25zM411 92l15 24h-30zM458 47l9 25h-17zM458 61l11 25h-22zM458 76l13 25h-26zM458 91l15 25h-31z'/%3E%3C/svg%3E") 90px 100% / auto 108px repeat-x;
 }
 #contact::after {
-    height: 62px;
+    height: 44px;
     background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 62' preserveAspectRatio='none'%3E%3Cpath fill='%23cfdef2' d='M0 30C150 6 330 4 520 22s330 20 480 2 300-22 440-2v40H0z'/%3E%3Cpath fill='%23f8f9fa' d='M0 44c160-18 300-14 470-2s320 8 500-8 320-10 470 6v22H0z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
 }
 #contact .container { position: relative; z-index: 1; }
-#contact h2 { margin-bottom: 12px; padding-bottom: 0; }
-#contact p { color: #e6effc; }
-#contact .schedule-actions .btn-primary { background: rgba(214, 232, 255, .12); box-shadow: inset 0 0 0 1.5px rgba(214, 232, 255, .62); }
-#dryerVentForm { border: 1px solid #d3e3f7; background: linear-gradient(180deg, #edf5ff 0%, #fff 120px); box-shadow: 0 24px 60px rgba(4, 14, 38, .38); }
-#dryerVentForm p { color: #42546f; }
-#dryerVentForm .schedule-offer strong { color: var(--primary-dark); }
-#dryerVentForm h3::before { content: "\f2dc"; display: block; margin-bottom: 6px; color: #6ea6e6; font: 900 1.35rem/1 "Font Awesome 6 Free"; }
+#contact h2 { margin: 0 0 4px; padding: 0; font-size: 1.4rem; }
+#contact p { margin: 0 auto 16px; color: #e6effc; font-size: 1.02rem; }
+#contact .btn-primary { background: rgba(214, 232, 255, .12); box-shadow: inset 0 0 0 1.5px rgba(214, 232, 255, .62); }

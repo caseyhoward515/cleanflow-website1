@@ -201,8 +201,8 @@ and approved by the owner. Change them only with the owner's approval.
   the price, date and scene in `index.html` and every mention in
   `services/dryer-vent-cleaning.html`, including its `Offer` schema. Also change
   the offer line and hidden `offer` field in `#dryerVentForm`.
-- **Dryer vent request (homepage closing section, Clone 87).** The Request
-  button opens `#dryerVentForm` in place. It uses the same Formspree address as
+- **Dryer vent request (homepage winter special, Clone 87).** Schedule turns
+  the offer into `#dryerVentForm` in the same spot. It uses the same Formspree address as
   the quote form, with its own subject, **New Dryer Vent Cleaning Request**, and
   is counted as `dryer_vent`. To send it to a separate Formspree form, change
   the form's `action`.
