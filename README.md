@@ -168,11 +168,13 @@ and approved by the owner. Change them only with the owner's approval.
   homepage it also hides when the quote form, the Checkup, the calculator, the
   special offer or the contact section reaches the middle of the screen, or
   when it would cover a call, estimate or review control. On other pages it
-  hides while a quote form, the calculator, the Checkup, the gutter planner or
-  a review area is on screen, or when it would cover a link, a button, the
-  Services or Resources introduction, or the About story
-  (`initShortcutClearance` in `script.js`). This keeps eyes and taps on the
-  conversion cards.
+  shares the clearance rules in `initShortcutClearance` with Back to Top and
+  the installation dock. They hide while a quote form, calculator, Checkup,
+  gutter planner or review area (including installation reviews) is on screen.
+  They also step aside for links, buttons, inline contact panels, hero and
+  trust content, the Services, Resources and drainage introductions, the
+  article introduction and photo caption, the About story, the dryer vent
+  warning and the installation page’s local business highlights.
 - **Services shows at first paint on the homepage.** `assets/home-motion.css`
   puts the button in its reserved spot at the lower left of the first screen
   before `script.js` runs. That deliberately overrides the no-JavaScript
@@ -246,6 +248,18 @@ Events sent on production:
 | Page views | GA4's default page tracking | GA4 defaults |
 | `generate_lead` | Once per form submission that Formspree confirms | `form_name` (`quote`, `checkup`, `gutter_installation` or `dryer_vent`), plus `lead_source: gutter_cleaning_calculator` for estimate requests from the calculator |
 | `services_wheel_open` | Each time a visitor opens the Services wheel from the floating Services button by tap, click or key press (added in Clone 71). A script's `click()` is not counted. A tap that lands before `analytics.js` has loaded is counted once it does. | None of its own; GA4 still records its standard page and device details |
+
+The installation and dryer vent forms send immediately and hold the Send
+button steady for at least half a second. On a fresh thank-you page, taps on
+Call or Text are ignored for the first second after navigation starts. If a
+send fails, the same protection ends one second after Send. Keyboard calls
+and retries are unaffected. Refreshing a receipt does not restart the guard.
+
+If a visitor leaves after confirmation during the half-second wait, the page
+records the lead and saves the receipt in that history entry. When storage
+is blocked and the lead is already queued, leaving during the callback wait
+saves only the receipt. Back shows the thank-you. A page restored from memory
+reloads once to display it. Neither Back nor refresh counts another lead.
 
 No event includes a name, phone number, address, notes or photos. Google
 signals are off (`allow_google_signals: false`). GA4 sets first-party cookies
