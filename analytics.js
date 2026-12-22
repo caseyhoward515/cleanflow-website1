@@ -8,7 +8,8 @@
     ["quoteForm", { name: "quote", message: "formMessage" }],
     ["cleaningQuoteForm", { name: "quote", message: "cleaningQuoteStatus", scope: "calculator" }],
     ["checkupForm", { name: "checkup", message: "gcSubmitStatus", scope: "gutter-checkup" }],
-    ["giQuoteForm", { name: "gutter_installation", message: "giFormMessage", extra: "gutter-planner" }]
+    ["giQuoteForm", { name: "gutter_installation", message: "giFormMessage", extra: "gutter-planner" }],
+    ["dryerVentForm", { name: "dryer_vent", message: "dvFormMessage" }]
   ]);
 
   function gtag() { window.dataLayer.push(arguments); }
@@ -59,7 +60,7 @@
         requestAnimationFrame(() => {
           const message = document.querySelector(confirmedForm === "checkupForm"
             ? "#gcResult > .gc-result-ready h3"
-            : "#formMessage.success, #giFormMessage.success");
+            : "#formMessage.success, #giFormMessage.success, #dvFormMessage.success");
           if (!message || (document.activeElement !== document.body && document.activeElement !== message)) return;
           message.tabIndex = -1;
           message.focus({ preventScroll: true });
@@ -205,8 +206,8 @@
     const request = { form, status, controller, restore };
     pending = request;
     // A fast reply can move Call under a second tap or re-enable Send too soon.
-    // Start the request now, but keep the installation form still for 500 ms.
-    const tapGuard = form.id === "giQuoteForm"
+    // Start the request now, but keep the installation and dryer vent forms still for 500 ms.
+    const tapGuard = ["giQuoteForm", "dryerVentForm"].includes(form.id)
       ? new Promise(resolve => setTimeout(resolve, 500))
       : null;
     const timeout = setTimeout(() => controller.abort(), body.get("photos")?.size ? 120000 : 45000);

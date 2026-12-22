@@ -103,3 +103,28 @@
     #special-offer .special-offer > .btn.btn { flex: 0 0 100%; min-height: 54px; }
     #special-offer .special-offer > .btn + .btn { margin-top: 12px !important; }
 }
+
+/* The closing section is the same snowy evening. Pines stand behind
+   a snowbank that settles into the pale footer. */
+#contact {
+    position: relative;
+    padding: 64px 0 190px;
+    background: linear-gradient(180deg, #41598a 0%, #25427a 34%, #132c59 100%);
+}
+#contact::before, #contact::after { content: ""; position: absolute; inset: auto 0 -1px; pointer-events: none; }
+#contact::before {
+    height: 170px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 620 120'%3E%3Cpath fill='%230b1f45' d='M21 50l8 24h-17zM21 64l10 24h-21zM21 78l13 24h-25zM21 92l15 24h-29zM76 50l8 24h-17zM76 64l11 24h-21zM76 78l13 24h-25zM76 92l15 24h-30zM146 29l11 31h-22zM146 47l14 31h-27zM146 65l16 31h-33zM146 84l19 31h-38zM197 57l8 22h-15zM197 69l9 22h-19zM197 82l11 22h-23zM197 95l13 22h-27zM246 60l7 20h-14zM246 72l9 20h-18zM246 84l11 20h-22zM246 96l13 20h-25zM315 27l11 32h-22zM315 45l14 32h-28zM315 64l17 32h-33zM315 83l20 32h-39zM360 55l8 22h-16zM360 68l10 22h-19zM360 81l12 22h-23zM360 94l14 22h-27zM426 24l11 33h-23zM426 43l14 33h-29zM426 62l17 33h-34zM426 82l20 33h-40zM471 38l10 28h-19zM471 54l12 28h-24zM471 71l15 28h-29zM471 87l17 28h-34zM535 62l7 20h-14zM535 74l9 20h-17zM535 85l10 20h-21zM535 97l12 20h-24zM584 20l12 34h-24zM584 40l15 34h-30zM584 60l18 34h-36zM584 80l21 34h-42z'/%3E%3C/svg%3E") 0 100% / auto 128px repeat-x, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 470 120'%3E%3Cpath fill='%231c3a6e' d='M15 75l5 15h-11zM15 84l7 15h-13zM15 93l8 15h-16zM15 102l10 15h-19zM45 61l7 20h-14zM45 73l9 20h-18zM45 85l11 20h-21zM45 96l12 20h-25zM82 59l7 21h-14zM82 71l9 21h-18zM82 83l11 21h-22zM82 96l13 21h-26zM118 66l6 18h-13zM118 76l8 18h-16zM118 87l10 18h-20zM118 98l11 18h-23zM161 52l8 23h-16zM161 66l10 23h-20zM161 79l12 23h-24zM161 93l14 23h-28zM194 76l5 15h-10zM194 85l7 15h-13zM194 93l8 15h-16zM194 102l9 15h-19zM242 58l7 21h-15zM242 70l9 21h-19zM242 83l11 21h-22zM242 95l13 21h-26zM269 52l8 23h-16zM269 65l10 23h-20zM269 79l12 23h-25zM269 93l14 23h-29zM346 52l8 23h-16zM346 66l10 23h-20zM346 79l12 23h-24zM346 93l14 23h-28zM372 70l6 17h-12zM372 80l7 17h-15zM372 90l9 17h-18zM372 100l11 17h-21zM411 49l8 24h-17zM411 63l11 24h-21zM411 78l13 24h-25zM411 92l15 24h-30zM458 47l9 25h-17zM458 61l11 25h-22zM458 76l13 25h-26zM458 91l15 25h-31z'/%3E%3C/svg%3E") 90px 100% / auto 150px repeat-x;
+}
+#contact::after {
+    height: 62px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 62' preserveAspectRatio='none'%3E%3Cpath fill='%23cfdef2' d='M0 30C150 6 330 4 520 22s330 20 480 2 300-22 440-2v40H0z'/%3E%3Cpath fill='%23f8f9fa' d='M0 44c160-18 300-14 470-2s320 8 500-8 320-10 470 6v22H0z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
+#contact .container { position: relative; z-index: 1; }
+#contact h2 { margin-bottom: 12px; padding-bottom: 0; }
+#contact p { color: #e6effc; }
+#contact .schedule-actions .btn-primary { background: rgba(214, 232, 255, .12); box-shadow: inset 0 0 0 1.5px rgba(214, 232, 255, .62); }
+#dryerVentForm { border: 1px solid #d3e3f7; background: linear-gradient(180deg, #edf5ff 0%, #fff 120px); box-shadow: 0 24px 60px rgba(4, 14, 38, .38); }
+#dryerVentForm p { color: #42546f; }
+#dryerVentForm .schedule-offer strong { color: var(--primary-dark); }
+#dryerVentForm h3::before { content: "\f2dc"; display: block; margin-bottom: 6px; color: #6ea6e6; font: 900 1.35rem/1 "Font Awesome 6 Free"; }

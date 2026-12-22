@@ -199,7 +199,13 @@ and approved by the owner. Change them only with the owner's approval.
   (`is-snowing`, set in `assets/home-motion.js`). The offer is $185, regularly
   $235, through March 19, 2027, the last day of winter. When it ends, change
   the price, date and scene in `index.html` and every mention in
-  `services/dryer-vent-cleaning.html`, including its `Offer` schema.
+  `services/dryer-vent-cleaning.html`, including its `Offer` schema. Also change
+  the offer line and hidden `offer` field in `#dryerVentForm`.
+- **Dryer vent request (homepage closing section, Clone 87).** The Request
+  button opens `#dryerVentForm` in place. It uses the same Formspree address as
+  the quote form, with its own subject, **New Dryer Vent Cleaning Request**, and
+  is counted as `dryer_vent`. To send it to a separate Formspree form, change
+  the form's `action`.
 - **Reduced motion.** With `prefers-reduced-motion: reduce`, none of the above
   animates. The button and the scene stay visible and still.
 
@@ -215,7 +221,7 @@ the corresponding part of the page degrades.
 | --- | --- | --- | --- |
 | Poppins | `fonts.googleapis.com` / `fonts.gstatic.com` | Site typeface | Falls back to the system sans-serif |
 | Font Awesome Free 6.4.0 | `cdn.jsdelivr.net` | All icons, including the CSS pseudo-element glyphs | Icons do not render |
-| Formspree | `formspree.io` | Quote form and CleanFlow Checkup submissions | Form submissions fail; the phone and text fallback is always shown |
+| Formspree | `formspree.io` | Quote form, dryer vent request and CleanFlow Checkup submissions | Form submissions fail; the phone and text fallback is always shown |
 | Google Analytics 4 | `www.googletagmanager.com` | Visit and lead measurement, production only (see [Analytics](#analytics)) | Nothing on the page changes; visits are not measured |
 | — | — | Imagery is **not** an external dependency. Every image is tracked in `assets/`, or drawn with CSS. See [`assets/README.md`](assets/README.md). | — |
 
@@ -238,7 +244,7 @@ Events sent on production:
 | Event | When | Parameters |
 | --- | --- | --- |
 | Page views | GA4's default page tracking | GA4 defaults |
-| `generate_lead` | Once per form submission that Formspree confirms | `form_name` (`quote`, `checkup` or `gutter_installation`), plus `lead_source: gutter_cleaning_calculator` for estimate requests from the calculator |
+| `generate_lead` | Once per form submission that Formspree confirms | `form_name` (`quote`, `checkup`, `gutter_installation` or `dryer_vent`), plus `lead_source: gutter_cleaning_calculator` for estimate requests from the calculator |
 | `services_wheel_open` | Each time a visitor opens the Services wheel from the floating Services button by tap, click or key press (added in Clone 71). A script's `click()` is not counted. A tap that lands before `analytics.js` has loaded is counted once it does. | None of its own; GA4 still records its standard page and device details |
 
 No event includes a name, phone number, address, notes or photos. Google

@@ -1,5 +1,5 @@
 const QUOTE_SENDER = 'noreply@formspree.io';
-const QUOTE_SUBJECTS = ['New CleanFlow Quote Request', 'New Seamless Gutter Estimate Request'];
+const QUOTE_SUBJECTS = ['New CleanFlow Quote Request', 'New Seamless Gutter Estimate Request', 'New Dryer Vent Cleaning Request'];
 const QUOTE_QUERY = 'from:' + QUOTE_SENDER + ' {' +
   QUOTE_SUBJECTS.map(subject => 'subject:"' + subject + '"').join(' ') + '}';
 const ALERT_TEXT = 'CleanFlow: New website quote request. Check the CleanFlow inbox for details.';

@@ -1,6 +1,6 @@
 # CleanFlow quote alerts
 
-This private Google Apps Script checks the CleanFlow Gmail account about once a minute. When a new Formspree email arrives for a homepage quote or a seamless gutter installation estimate, Twilio sends one short text to the owner's mobile. The customer details stay in the original email. The script works independently of GitHub and Vercel once installed.
+This private Google Apps Script checks the CleanFlow Gmail account about once a minute. When a new Formspree email arrives for a homepage quote, a dryer vent cleaning request or a seamless gutter installation estimate, Twilio sends one short text to the owner's mobile. The customer details stay in the original email. The script works independently of GitHub and Vercel once installed.
 
 On the 30-day trial your phone receives Twilio's preset internal alert. With an upgraded account and approved sender, it receives:
 
@@ -33,4 +33,4 @@ Enter phone numbers in international format, starting with `+1` for U.S. numbers
 - Run **stopQuoteAlerts** to remove the timer. Starting again skips the time when it was stopped.
 - **Apps Script → Executions** shows polling failures. A Twilio rate limit is retried on a later check. A definite account or sender rejection pauses the alerts. Fix the private settings and run **startQuoteAlerts** to resume from the existing checkpoint.
 - If the connection drops during a send, the script keeps a receipt and suppresses an automatic second attempt. Use the execution time to check Twilio's Messaging Logs. The quote email stays in Gmail even if SMS delivery fails.
-- Eligibility uses the exact subjects **New CleanFlow Quote Request** and **New Seamless Gutter Estimate Request**, the Formspree sender, and Gmail's authentication checks. CleanFlow Checkup uses a separate subject. Read and archived quotes are eligible. Spam, drafts, sent mail, and trash are excluded.
+- Eligibility uses the exact subjects **New CleanFlow Quote Request**, **New Dryer Vent Cleaning Request** and **New Seamless Gutter Estimate Request**, the Formspree sender, and Gmail's authentication checks. CleanFlow Checkup uses a separate subject. Read and archived quotes are eligible. Spam, drafts, sent mail, and trash are excluded.

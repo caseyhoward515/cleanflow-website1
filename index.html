@@ -88,8 +88,8 @@
   }, {once:true});
 })();
 </script>
-<script src="/assets/checkup77/script.js?v=83" defer></script>
-<script src="/analytics.js?v=71" defer></script>
+<script src="/assets/checkup77/script.js?v=87" defer></script>
+<script src="/analytics.js?v=87" defer></script>
 
 <title>CleanFlow of Ohio | Professional Gutter Cleaning, Protection &amp; Drainage</title>
 
@@ -128,7 +128,7 @@
 <link rel="stylesheet" href="/assets/site-photography.css">
 <link rel="stylesheet" href="/assets/home-motion.css?v=84">
 <link rel="stylesheet" href="/assets/checkup77/guide.css?v=78">
-<link rel="stylesheet" href="/assets/polish.css?v=841">
+<link rel="stylesheet" href="/assets/polish.css?v=87">
 <link rel="stylesheet" href="/assets/winter-special.css?v=87">
 <noscript><style>#gcInvite .gc77-intro,#quoteWithGuide,#signs a[href="#gutter-checkup"]{display:none!important}#quoteTextOnly[hidden]{display:inline!important}
 #signs .sign-content{display:block;visibility:visible;max-height:none}
@@ -2311,20 +2311,81 @@ For all your gutter needs, go with CleanFlow!</blockquote>
     <section class="bottom-cta" id="contact">
         <div class="container">
             <div>
-                <h2>Ready for Better Water Flow?</h2>
+                <h2>Let&rsquo;s Get You on the Schedule</h2>
 
                 <p>
-                    Call now for a free estimate and to schedule your professional gutter,
-                    dryer vent, or drainage-related service.
+                    Request your dryer vent cleaning here, or call for a free estimate on
+                    gutter and drainage work.
                 </p>
 
-                <a
-                    href="tel:9374780689"
-                    class="btn btn-accent btn-lg btn-pulse"
+                <div class="schedule-actions">
+                    <button
+                        type="button"
+                        id="dryerRequestOpen"
+                        class="btn btn-accent btn-lg btn-pulse"
+                        aria-expanded="false"
+                        aria-controls="dryerVentForm"
+                    >
+                        <i class="fas fa-calendar-check" aria-hidden="true"></i>
+                        Schedule Dryer Vent Cleaning
+                    </button>
+
+                    <a href="tel:9374780689" class="btn btn-primary btn-lg">
+                        <i class="fas fa-phone-alt" aria-hidden="true"></i>
+                        Call 937-478-0689
+                    </a>
+                </div>
+
+                <form
+                    id="dryerVentForm"
+                    class="lead-form"
+                    action="https://formspree.io/f/xpqqeklz"
+                    method="POST"
+                    aria-labelledby="dryerVentTitle"
+                    hidden
                 >
-                    <i class="fas fa-phone-alt"></i>
-                    937-478-0689
-                </a>
+                    <input type="hidden" name="_next" value="https://www.cleanflowohio.com/?scheduled=true#dvFormMessage">
+                    <input type="hidden" name="_subject" value="New Dryer Vent Cleaning Request">
+                    <input type="hidden" name="company" value="CleanFlow of Ohio">
+                    <input type="hidden" name="service" value="Dryer Vent Cleaning">
+                    <input type="hidden" name="offer" value="Winter Special: $185, regularly $235, through March 19, 2027">
+
+                    <h3 id="dryerVentTitle" tabindex="-1">Schedule Your Dryer Vent Cleaning</h3>
+
+                    <p class="schedule-offer">
+                        <strong>$185 winter special</strong> for standard one-story, ground-level vents
+                    </p>
+
+                    <div class="form-group">
+                        <label for="dvName">Name</label>
+                        <input type="text" id="dvName" name="name" autocomplete="name" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="dvPhone">Phone number</label>
+                        <input type="tel" id="dvPhone" name="phone" autocomplete="tel" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="dvAddress">Address</label>
+                        <input type="text" id="dvAddress" name="address" autocomplete="street-address" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="dvTimes">
+                            Best time
+                            <span class="form-optional">Optional</span>
+                        </label>
+                        <input type="text" id="dvTimes" name="best_time" placeholder="Weekday mornings">
+                    </div>
+
+                    <div class="form-submit">
+                        <button type="submit" class="btn btn-accent btn-lg">Get Me on the Schedule</button>
+                        <p class="form-helper">We&rsquo;ll call or text to set your time.</p>
+                    </div>
+                </form>
+
+                <div id="dvFormMessage" class="form-message" role="status"></div>
             </div>
         </div>
     </section>

@@ -837,7 +837,7 @@
     const trigger = document.querySelector(".floating-service-trigger");
     const controls = document.querySelectorAll(".floating-service-trigger, .back-to-top, .gi-mobile-dock");
     if (!controls.length) return;
-    const zones = document.querySelectorAll("#quoteForm, #gutter-quote, #calculator, #gutter-checkup, #gutter-planner, [data-review-area]");
+    const zones = document.querySelectorAll("#quoteForm, #dryerVentForm, #gutter-quote, #calculator, #gutter-checkup, #gutter-planner, [data-review-area]");
     const actions = document.querySelectorAll("main a, main button, main summary, footer a, .trust-bar, .hero-content, .services-hero-content, #dryer-hero");
     const nearby = new Set();
     let frame;
@@ -1049,14 +1049,32 @@
     observer.observe(trigger);
   }
 
-  function initQuoteFormStatus() {
-    if (location.hostname.endsWith(".vercel.app") ||
-        new URLSearchParams(location.search).get("submitted") !== "true") return;
+  // The closing section's Request button opens the dryer vent form in place.
+  function initDryerRequest() {
+    const button = document.getElementById("dryerRequestOpen");
+    const form = document.getElementById("dryerVentForm");
+    if (!button || !form) return;
+    button.addEventListener("click", () => {
+      form.hidden = !form.hidden;
+      button.setAttribute("aria-expanded", String(!form.hidden));
+      if (form.hidden) return;
+      document.getElementById("dryerVentTitle").focus({ preventScroll: true });
+      form.scrollIntoView({ behavior: scrollBehaviour(), block: "start" });
+    });
+  }
 
-    const status = document.querySelector("#quote #formMessage, #giFormMessage");
+  function initQuoteFormStatus() {
+    const query = new URLSearchParams(location.search);
+    const scheduled = query.get("scheduled") === "true";
+    if (location.hostname.endsWith(".vercel.app") ||
+        (!scheduled && query.get("submitted") !== "true")) return;
+
+    const status = document.querySelector(scheduled ? "#dvFormMessage" : "#quote #formMessage, #giFormMessage");
     if (!status) return;
 
-    const received = status.id === "giFormMessage"
+    const received = scheduled
+      ? window.cleanflowHasReceipt?.("dryerVentForm")
+      : status.id === "giFormMessage"
       ? window.cleanflowHasReceipt?.("giQuoteForm")
       : window.cleanflowHasReceipt?.("quoteForm") || window.cleanflowHasReceipt?.("cleaningQuoteForm");
 
@@ -1072,7 +1090,7 @@
     status.innerHTML = `
       <span class="quote-confirmation">
         <img src="/assets/brand/cleanflow-thumbs-up.webp" alt="" width="288" height="288">
-        <span><strong>Thank you for reaching out to CleanFlow of Ohio.</strong> Someone from our team will call or text you to go over the details.</span>
+        <span><strong>Thank you for reaching out to CleanFlow of Ohio.</strong> Someone from our team will call or text you to ${scheduled ? "set your cleaning time" : "go over the details"}.</span>
       </span>`;
     status.classList.add("success");
     status.style.display = "block";
@@ -2860,6 +2878,7 @@ function initCleanFlowCheckup() {
       initSeasonTabs();
       initSmoothScrolling();
       initScrollEffects();
+      initDryerRequest();
       initQuoteFormStatus();
       initActiveNavLinks();
 
