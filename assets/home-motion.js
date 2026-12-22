@@ -292,6 +292,12 @@
     } else requestReveal();
   }
   reduce.addEventListener("change", setMotion);
+
+  // Clone 87: snow falls only while the winter offer is on screen.
+  const winter = home.querySelector("#special-offer");
+  if (winter) new IntersectionObserver(([entry]) => {
+    winter.classList.toggle("is-snowing", entry.isIntersecting);
+  }).observe(winter);
   const items = [...home.querySelectorAll(watched)];
   items.forEach(item => observer.observe(item));
   // Prepare only offscreen content. A delayed script, a restored scroll

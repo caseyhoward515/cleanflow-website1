@@ -66,6 +66,8 @@ cleanflow-website1/
 │   ├── home-motion.css / .js     Homepage only: card entrances, drain scene, Services heartbeat
 │   ├── services-motion.css / .js Services page only: desktop photo reveal
 │   ├── site-photography.css
+│   ├── winter-special.css       Homepage winter offer (Clone 87), loaded after polish.css
+│   ├── winter/                  Winter scene images (WebP)
 │   ├── polish.css               Design polish (Clone 84): loaded last on every page except privacy
 │   ├── brand/                    Logo, mascot, favicon master, hero pattern, OG image source
 │   ├── work/                     CleanFlow job photography (WebP)
@@ -191,6 +193,13 @@ and approved by the owner. Change them only with the owner's approval.
   appearance only, no content. Removing its `<link>` from a page returns that
   page to its Clone 83 look. When it changes, raise `polish.css?v=N` on every
   page that loads it.
+- **Winter special (homepage, Clone 87).** `#special-offer` shows a snow-covered
+  home at dusk (`assets/winter-special.css`, images in `assets/winter/`). The
+  images load lazily. Snow falls only while the section is on screen
+  (`is-snowing`, set in `assets/home-motion.js`). The offer is $185, regularly
+  $235, through March 19, 2027, the last day of winter. When it ends, change
+  the price, date and scene in `index.html` and every mention in
+  `services/dryer-vent-cleaning.html`, including its `Offer` schema.
 - **Reduced motion.** With `prefers-reduced-motion: reduce`, none of the above
   animates. The button and the scene stay visible and still.
 

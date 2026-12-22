@@ -21,6 +21,7 @@ name and icon, and never imply a job result.
 | Path | Type | Size | Ownership / licence | Used by |
 | --- | --- | --- | --- | --- |
 | `assets/cleaning-roof-shapes.svg` | SVG symbols | ~1 KB | Original CleanFlow website diagrams of the same house with three different roof profiles. | Optional gutter-cleaning estimate refinements |
+| `assets/winter/winter-home-*.webp` (3 files) | WebP | 25 to 71 KB | Original computer-generated winter scene made for CleanFlow in Blender. An illustration, not a photo of a job. | Homepage winter special |
 | `assets/calculator-roofline.svg` | SVG | <1 KB | Original CleanFlow roof drawing with a highlighted gutter. | Homepage calculator heading |
 | `assets/calculator-roof-pattern.svg` | SVG | <1 KB | Original CleanFlow roofline pattern. | Homepage calculator background |
 | `assets/brand/cleanflow-mascot.png` | PNG, 820x365, RGBA | ~275 KB | **Owner-approved CleanFlow of Ohio artwork**, supplied by the owner. This is the company's official mascot and logo lockup. Cropped to its content box and downscaled from the 1536x1024 original; artwork itself is unaltered. | Default social-preview source |

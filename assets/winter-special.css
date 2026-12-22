@@ -1,0 +1,105 @@
+/* ============================================================
+   CLONE 87: WINTER SPECIAL (homepage #special-offer only)
+   A snow-covered home at dusk behind the dryer vent offer. Loads after
+   polish.css. The next season swaps the scene, the colors here and the words
+   in index.html. The offer ends March 19, 2027, the last day of winter.
+   ============================================================ */
+#special-offer {
+    --ice: #d9e8fb;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding: 0;
+    background: #0a1c3c;
+}
+.winter-scene, .winter-scene img { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
+.winter-scene { z-index: -1; }
+.winter-scene img { object-fit: cover; object-position: 100% 100%; }
+.winter-scene::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(7, 20, 45, .9) 0%, rgba(7, 20, 45, .74) 30%, rgba(7, 20, 45, .28) 50%, rgba(7, 20, 45, 0) 64%); }
+
+#special-offer .special-offer {
+    display: flex;
+    flex-flow: row wrap;
+    align-content: center;
+    gap: 0 12px;
+    max-width: none;
+    min-height: clamp(560px, 46vw, 700px);
+    padding: 72px max(0px, calc(100% - 590px)) 72px 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    overflow: visible;
+    color: var(--ice);
+    text-align: left;
+}
+#special-offer .special-offer > div { flex: 0 0 100%; padding: 0; background: none; }
+#special-offer .special-offer > .offer-title { margin: 0 !important; color: #fff; font-size: clamp(1.45rem, 1.1rem + 1.3vw, 2rem); line-height: 1.22; }
+#special-offer .offer-title i { margin-right: .3em; color: #a9d2ff; font-size: .82em; }
+#special-offer .special-offer > .offer-text { margin: 12px 0 0 !important; color: var(--ice); font-size: 1.06rem; }
+#special-offer .special-offer > .offer-title ~ div:nth-child(3) {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0 16px;
+    margin: 20px 0 0 !important;
+    padding: 0;
+    color: #fff;
+    font-size: clamp(1.3rem, 1.1rem + .8vw, 1.6rem) !important;
+    font-weight: 600 !important;
+    letter-spacing: -.01em;
+}
+.winter-price {
+    font-size: clamp(5rem, 3.6rem + 5vw, 7.6rem);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -.055em;
+    padding-right: .05em;
+    color: #fff;
+    background: linear-gradient(180deg, #fff 38%, #b5d6fb 92%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 6px 26px rgba(125, 180, 255, .38));
+}
+#special-offer .special-offer > .offer-title ~ div:nth-child(4) { margin: 10px 0 24px !important; padding: 0; color: #fff; font-size: 1rem !important; font-weight: 500; }
+/* The terms follow the buttons on screen. */
+#special-offer .special-offer > div.offer-title ~ div:nth-child(5) { order: 3; margin: 22px 0 0 !important; padding: 0; color: #c3d5ed; font-size: .86rem !important; }
+#special-offer .special-offer > .btn.btn { width: auto; margin: 0 !important; padding: 15px 25px; white-space: nowrap; }
+#special-offer .btn-accent { box-shadow: 0 10px 28px rgba(0, 8, 28, .4); }
+#special-offer .btn-primary, #special-offer .btn-primary:hover { background: rgba(214, 232, 255, .14); color: #fff; box-shadow: inset 0 0 0 1.5px rgba(214, 232, 255, .62); }
+#special-offer .btn-primary:hover { background: rgba(214, 232, 255, .24); }
+
+/* Two quiet layers of snow. Each moves exactly one tile, so the loop never jumps. */
+#special-offer::before, #special-offer::after { content: ""; position: absolute; z-index: 0; inset: -620px -620px 0 0; pointer-events: none; }
+#special-offer::before {
+    opacity: .55;
+    --f: #fff 1px, transparent 1.8px;
+    background: radial-gradient(circle at 7% 12%, var(--f)), radial-gradient(circle at 31% 5%, var(--f)), radial-gradient(circle at 58% 21%, var(--f)), radial-gradient(circle at 88% 9%, var(--f)), radial-gradient(circle at 19% 38%, var(--f)), radial-gradient(circle at 74% 43%, var(--f)), radial-gradient(circle at 45% 56%, var(--f)), radial-gradient(circle at 95% 62%, var(--f)), radial-gradient(circle at 11% 71%, var(--f)), radial-gradient(circle at 63% 79%, var(--f)), radial-gradient(circle at 36% 90%, var(--f)), radial-gradient(circle at 82% 95%, var(--f));
+    background-size: 430px 430px;
+}
+#special-offer::after {
+    opacity: .75;
+    background: radial-gradient(circle at 14% 22%, rgba(255, 255, 255, .95) 1.4px, transparent 3.2px), radial-gradient(circle at 67% 8%, rgba(255, 255, 255, .85) 1.9px, transparent 4px), radial-gradient(circle at 41% 49%, rgba(255, 255, 255, .8) 1.2px, transparent 2.8px), radial-gradient(circle at 90% 37%, rgba(255, 255, 255, .9) 1.6px, transparent 3.6px), radial-gradient(circle at 25% 83%, rgba(255, 255, 255, .85) 1.7px, transparent 3.8px), radial-gradient(circle at 78% 72%, rgba(255, 255, 255, .8) 1.3px, transparent 3px);
+    background-size: 620px 620px;
+}
+#special-offer > .container { position: relative; z-index: 1; }
+@media (prefers-reduced-motion: no-preference) {
+    #special-offer.is-snowing::before { animation: winter-snow-far 34s linear infinite; }
+    #special-offer.is-snowing::after { animation: winter-snow-near 27s linear infinite; }
+}
+@keyframes winter-snow-far { to { transform: translate3d(-430px, 430px, 0); } }
+@keyframes winter-snow-near { to { transform: translate3d(-620px, 620px, 0); } }
+
+/* Phones and the open Fold: the offer sits in the night sky, the house glows below. */
+@media (max-width: 1099.98px) {
+    .winter-scene { inset: auto 0 0; height: auto; aspect-ratio: 960 / 1000; }
+    .winter-scene::after { background: linear-gradient(180deg, #0a1c3c 0%, rgba(10, 28, 60, .72) 24%, rgba(10, 28, 60, 0) 50%); }
+    #special-offer .special-offer { min-height: 0; padding: 60px 0 66vw; }
+    #special-offer .special-offer > .offer-title ~ div:nth-child(5) { max-width: 640px !important; }
+}
+@media (min-width: 576px) and (max-width: 1099.98px) { #special-offer .special-offer { padding-bottom: 57vw; } }
+@media (max-width: 575.98px) {
+    #special-offer .special-offer > .btn.btn { flex: 0 0 100%; min-height: 54px; }
+    #special-offer .special-offer > .btn + .btn { margin-top: 12px !important; }
+}
