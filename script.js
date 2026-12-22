@@ -864,7 +864,9 @@
       "main a", "main button", "main summary", "footer a", ".gi-inline-cta",
       ".trust-bar", ".hero-content", ".services-hero-content", "#dryer-hero",
       "#service-selector .section-header", ".resource-hub-intro", ".resource-hero-grid > div:first-child",
-      ".about-story-copy > h2", ".about-story-copy > p"
+      ".about-story-copy > h2", ".about-story-copy > p",
+      ".services-hero-wow + .alt-bg .section-header", ".resource-photo-label",
+      "#dryer-hero + section .warning-content", ".gi-local-proof"
     ].join(", ");
     const nearby = new Set();
     let frame;
