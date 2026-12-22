@@ -204,6 +204,11 @@
     const restore = lock(form, details, status);
     const request = { form, status, controller, restore };
     pending = request;
+    // A fast reply can move Call under a second tap or re-enable Send too soon.
+    // Start the request now, but keep the installation form still for 500 ms.
+    const tapGuard = form.id === "giQuoteForm"
+      ? new Promise(resolve => setTimeout(resolve, 500))
+      : null;
     const timeout = setTimeout(() => controller.abort(), body.get("photos")?.size ? 120000 : 45000);
     try {
       if (preview) {
@@ -224,8 +229,16 @@
           !(result.ok === true || (result.ok === undefined && result.next))) {
         throw new Error("Submission was not confirmed");
       }
+      if (tapGuard) {
+        // Only a confirmed request can be counted if the visitor leaves
+        // during this wait. Normal navigation counts it on the receipt page.
+        request.leadDuringGuard = leadParameters(details, body.get("lead_source"));
+        await tapGuard;
+        request.leadDuringGuard = null;
+      }
       if (request === pending) accepted(request, destination, body.get("lead_source"));
     } catch {
+      if (tapGuard) await tapGuard;
       if (request !== pending) return;
       restore();
       pending = null;
@@ -242,10 +255,12 @@
   // locked form or let a late network response trigger a second navigation.
   window.addEventListener("pagehide", () => {
     if (!pending) return;
+    const lead = pending.leadDuringGuard;
     pending.controller.abort();
     pending.restore();
     pending.status.style.display = "none";
     pending = null;
+    if (lead) gtag("event", "generate_lead", lead);
   });
 
   // A stale submission script cannot dismiss a newer Checkup leave warning.

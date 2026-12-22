@@ -19,6 +19,10 @@
 .gutter-install-page #gutter-planner,
 .gutter-install-page #main-content { scroll-margin-top: 96px; }
 
+/* Keep the rounded corners without a nested scroll container truncating
+   the form heading's scroll margin under the fixed header. */
+.gutter-install-page .gi-quote-card { overflow: clip; }
+
 /* The copy column (benefits + review) runs taller than the form column, so the
    height difference used to collect as one dead white block under the button.
    Centering the form splits it evenly and reads as padding. */

@@ -859,8 +859,13 @@
     const controlSelector = ".floating-service-trigger, .back-to-top, .gi-mobile-dock";
     let controls = document.querySelectorAll(controlSelector);
     if (!controls.length) return;
-    const zones = document.querySelectorAll("#quoteForm, #gutter-quote, #calculator, #gutter-checkup, #gutter-planner, [data-review-area]");
-    const actions = document.querySelectorAll("main a, main button, main summary, footer a, .trust-bar, .hero-content, .services-hero-content, #dryer-hero, #service-selector .section-header, .resource-hub-intro, .about-story-copy > h2, .about-story-copy > p");
+    const zones = document.querySelectorAll("#quoteForm, #gutter-quote, #calculator, #gutter-checkup, #gutter-planner, [data-review-area], .gi-reviews-section");
+    const actionSelector = [
+      "main a", "main button", "main summary", "footer a", ".gi-inline-cta",
+      ".trust-bar", ".hero-content", ".services-hero-content", "#dryer-hero",
+      "#service-selector .section-header", ".resource-hub-intro", ".resource-hero-grid > div:first-child",
+      ".about-story-copy > h2", ".about-story-copy > p"
+    ].join(", ");
     const nearby = new Set();
     let frame;
 
@@ -940,18 +945,24 @@
     }
 
     // Only read the geometry of nearby links as the page scrolls.
+    let observer;
     if ("IntersectionObserver" in window) {
-      const observer = new IntersectionObserver(entries => {
+      observer = new IntersectionObserver(entries => {
         for (const entry of entries) {
           if (entry.isIntersecting) nearby.add(entry.target);
           else nearby.delete(entry.target);
         }
         schedule();
       }, { rootMargin: "150px 0px" });
-      actions.forEach(action => observer.observe(action));
-    } else {
-      actions.forEach(action => nearby.add(action));
     }
+
+    function watchActions() {
+      document.querySelectorAll(actionSelector).forEach(action => {
+        if (observer) observer.observe(action);
+        else nearby.add(action);
+      });
+    }
+    watchActions();
 
     function update() {
       frame = 0;
@@ -992,11 +1003,12 @@
     if ("ResizeObserver" in window) new ResizeObserver(schedule).observe(document.body);
     document.body.classList.add("shortcuts-ready");
     update();
-    // The installation page adds its bottom bar in a later deferred script.
-    // DOMContentLoaded fires after both, so include the bar from then on.
-    if (document.readyState !== "complete") {
+    // A later deferred script adds both the dock and the inline contact links.
+    // Reusing the observer keeps previously registered targets intact.
+    if (document.body.classList.contains("gutter-install-page") && document.readyState !== "complete") {
       document.addEventListener("DOMContentLoaded", () => {
         controls = document.querySelectorAll(controlSelector);
+        watchActions();
         schedule();
       }, { once: true });
     }
