@@ -13,6 +13,7 @@ Playwright Chromium, plus npm packages @fortawesome/fontawesome-free@6.4.0 and
 @fontsource/poppins@5.3.1. --check needs only Python.
 """
 import argparse, contextlib, functools, hashlib, http.server, json, os, re, sys, threading
+from html.parser import HTMLParser
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CSS = ["style.css", "assets/site-photography.css", "assets/home-motion.css",
@@ -60,7 +61,8 @@ def pages():
 
 def icon_names():
     text = "".join(read(p) for p in [*pages(), *SCRIPTS] if os.path.exists(path(p)))
-    text = text.replace(between(text, HEAD), "") if HEAD[0] in text else text
+    for marks in (HEAD, BODY):
+        if marks[0] in text: text = text.replace(between(text, marks), "")
     return sorted(set(re.findall(r"\bfa-([a-z0-9]+(?:-[a-z0-9]+)*)", text)))
 
 
@@ -80,6 +82,39 @@ def inputs():
             "icons": sha(json.dumps([icon_names(), css_codes()])), "photos": {p: file_sha(p) for p in PHOTOS}}
 
 
+def embedded_styles(bundle):
+    # Stream the bundle after the hero. A second request could stall the
+    # parser here, leaving the menu inert and the rest of the page missing.
+    if re.search(r"</style", bundle, re.I):
+        sys.exit("unsafe closing style tag in home.css")
+    return f"{BODY[0]}\n<style>{bundle}</style>\n{BODY[1]}"
+
+
+class PhotoTags(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.photos = {}
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "img":
+            image = dict(attrs)
+            self.photos.setdefault(image.get("src"), []).append(image)
+
+
+def photo_errors(html, outputs):
+    tags = PhotoTags()
+    tags.feed(html)
+    errors = []
+    for src, sizes in PHOTOS.items():
+        variants = [f"{src[:-5]}-{w}.webp {w}w" for w in WIDTHS
+                    if f"{src[1:-5]}-{w}.webp" in outputs]
+        matches = tags.photos.get(src, [])
+        if (len(matches) != 1 or not variants or matches[0].get("sizes") != sizes
+                or matches[0].get("srcset") != ", ".join(variants)):
+            errors.append(f"{src} is missing or has stale responsive image attributes")
+    return errors
+
+
 def check():
     try: record = json.loads(read(RECORD))
     except FileNotFoundError: return ["no build record: run a rebuild"]
@@ -92,9 +127,13 @@ def check():
         if not os.path.exists(path(p)): out.append(f"{p} is missing")
         elif file_sha(p) != h: out.append(f"{p} was edited by hand")
     html = read("index.html")
+    out.extend(photo_errors(html, record["outputs"]))
     for name, marks in (("head", HEAD), ("styles", BODY)):
-        if marks[0] not in html or sha(between(html, marks)) != record["blocks"][name]:
+        if (html.count(marks[0]) != 1 or html.count(marks[1]) != 1
+                or sha(between(html, marks)) != record["blocks"][name]):
             out.append(f"the generated {name} block in index.html is missing or was edited by hand")
+    if os.path.isfile(path("assets/home.css")) and embedded_styles(read("assets/home.css")) not in html:
+        out.append("embedded styles do not match assets/home.css")
     return out
 
 
@@ -211,27 +250,48 @@ def first_screen(sheets):
     return css + "".join(f for f in frames if re.search(r"(?<![\w-])" + re.escape(f.split("{")[0].split()[-1]) + r"(?![\w-])", used))
 
 
-FRAME = """() => [...document.querySelectorAll('.topbar, .topbar *, #header, #header *, #hero, #hero *')].filter(e => !e.closest('svg')).flatMap(e =>
+FRAME = """() => [...document.querySelectorAll('.topbar, .topbar *, #header, #header *, #hero, #hero *, .floating-service-trigger, .floating-service-trigger *')].filter(e => !e.closest('svg')).flatMap(e =>
   [null, '::before', '::after'].map(p => { const s = getComputedStyle(e, p), r = e.getBoundingClientRect();
     return [e.tagName, e.id || e.className, p, Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height), ...[...s].map(k => k + s.getPropertyValue(k)).sort()].join('|'); }))"""
 
 
 def same_first_frame():
-    """The built-in styles alone must lay out the header and top section exactly like the full stylesheet."""
+    """Compare the early styles alone with the full bundle, before deferred JS."""
     bad = []
+    html = read("index.html")
+    early = html.replace(between(html, BODY), "")
     with served() as (base, browser):
         for w, h in SCREENS:
             seen = []
             for full in (True, False):
                 ctx = browser.new_context(viewport={"width": w, "height": h}); page = ctx.new_page()
-                page.route("**/*", lambda r: r.abort() if not r.request.url.startswith(base) or ".js" in r.request.url
-                           or (not full and "/home.css" in r.request.url) else r.continue_())
+                def serve(route):
+                    url = route.request.url
+                    if not url.startswith(base) or route.request.resource_type == "script":
+                        return route.abort()
+                    if url == base and not full:
+                        return route.fulfill(content_type="text/html; charset=utf-8", body=early)
+                    return route.continue_()
+                page.route("**/*", serve)
                 page.goto(base, wait_until="load"); page.evaluate("Promise.all([...document.fonts].map(f => f.load().catch(() => 0)))")
                 page.wait_for_timeout(200)
                 page.evaluate("""() => { document.getAnimations().forEach(a => a.cancel());
                   document.documentElement.style.setProperty("--header-height", document.getElementById("header").offsetHeight + "px"); }""")
-                seen.append(page.evaluate(FRAME)); ctx.close()
+                seen.append(page.evaluate(FRAME))
+                if full and page.locator("#menu-toggle").is_visible():
+                    page.locator("#menu-toggle").click()
+                    if page.locator("#menu-toggle").get_attribute("aria-expanded") != "true":
+                        bad.append(f"early menu failed at {w}x{h}")
+                ctx.close()
             if seen[0] != seen[1]: bad.append(f"first frame differs from the finished page at {w}x{h}")
+            ctx = browser.new_context(viewport={"width": w, "height": h}, java_script_enabled=False)
+            page = ctx.new_page()
+            page.route("**/*", lambda r: r.continue_() if r.request.url.startswith(base) else r.abort())
+            page.goto(base, wait_until="load")
+            panels = page.locator("#signs .sign-content")
+            if not panels.evaluate_all("els => els.length > 0 && els.every(e => e.offsetHeight > 0 && e.querySelector('p')?.offsetHeight > 0)"):
+                bad.append(f"hidden Signs explanation with scripts off at {w}x{h}")
+            ctx.close()
     return bad
 
 
@@ -273,7 +333,7 @@ def rebuild(packages):
     preload = "".join(f'<link rel="preload" href="/{FONTS}/{f}.woff2" as="font" type="font/woff2" crossorigin>\n'
                       for f in ("poppins-400", "poppins-600", "poppins-700", "icons"))
     head = f"{HEAD[0]}\n{preload}<style>{faces}{base}{glyphs(top)}{first_screen(sheets)}</style>\n{HEAD[1]}"
-    body = f'{BODY[0]}\n<link rel="stylesheet" href="/assets/home.css?v={sha(bundle)[:8]}">\n{BODY[1]}'
+    body = embedded_styles(bundle)
     html = html.replace(between(html, HEAD), head).replace(between(html, BODY), body)
     put("index.html", html)
     outputs = ["assets/home.css", *(f"{FONTS}/{f}" for f in sorted(os.listdir(path(FONTS)))), *photos]
