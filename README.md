@@ -177,11 +177,13 @@ and approved by the owner. Change them only with the owner's approval.
   trust content, the Services, Resources and drainage introductions, the
   article introduction and photo caption, the About story, the dryer vent
   warning and the installation page’s local business highlights.
-- **Services shows at first paint on the homepage.** `assets/home-motion.css`
-  puts the button in its reserved spot at the lower left of the first screen
-  before `script.js` runs. That deliberately overrides the no-JavaScript
-  fallback in `style.css`, so the button never pops in late. Stepping aside
-  starts once `script.js` adds `shortcuts-ready`.
+- **Early homepage navigation (Clone 91).** As the hero arrives, the header
+  menu works immediately and a temporary Services shortcut reuses the header
+  destination. The permanent link after the footer takes over as soon as
+  the browser parses it. Before the wheel is ready, the link opens /services.
+  When the deferred navigation script loads, it takes over any open drawer
+  and removes the early handlers. Test with HTML paused after the hero, then
+  with only analytics.js delayed. One tap should yield one menu action.
 - **Drain-scene loop (homepage).** After the first pass draws the pipe, water
   runs to the pop-up emitter again about every 4 seconds while at least 70% of
   the scene is in the window. No new run starts once less than 70% is in the
@@ -197,17 +199,21 @@ and approved by the owner. Change them only with the owner's approval.
   appearance only, no content. Removing its `<link>` from a page returns that
   page to its Clone 83 look. When it changes, raise `polish.css?v=N` on every
   page that loads it.
-- **Fast homepage (Clone 90).** The styles for the header and top section are
-  built into `index.html`, so the first screen draws without waiting for any
-  other file. The rest arrives in `assets/home.css`, loaded right after the top
-  section. It combines the homepage's six stylesheets, which stay the source of
-  truth. **After changing any of them, the homepage's header or top section, an
-  icon anywhere, or a homepage work photo, run**
-  `python3 tools/build-home.py --packages node_modules`. Setup is at the top of
-  that file. Before pushing, `python3 tools/build-home.py --check` fails if
-  anything is out of date and changes nothing. Do not edit the parts of
-  `index.html` between the `build-home` comments by hand. The short script after
-  the header measures it before the top section draws, so the page does not jump.
+- **Homepage styles (Clones 90 and 91).** The header and hero styles arrive
+  in the head. The complete generated CSS follows the hero inline, so an
+  independent stylesheet request cannot stall the parser or fail halfway
+  down the page. A new HTML download includes the CSS even on return visits.
+  The six source stylesheets remain authoritative. The generated
+  `assets/home.css` is a build artifact and matches the embedded styles.
+  The no-script rule keeps the Signs explanations expanded even though
+  the bundle arrives later in the document.
+  After changes to any source stylesheet, the header or hero, icons, or
+  homepage photos, run `python3 tools/build-home.py --packages node_modules`.
+  Setup is at the top of that file. The rebuild checks early styles, mobile
+  menu activation and the Signs explanations with JavaScript disabled.
+  Run `python3 tools/build-home.py --check` before pushing to verify hashes,
+  embedded styles and responsive photo attributes without writing files.
+  Do not edit generated blocks by hand.
 - **Winter special (homepage, Clone 87).** `#special-offer` shows a snow-covered
   home at dusk (`assets/winter-special.css`, images in `assets/winter/`). The
   images load lazily. Snow falls only while the section is on screen
@@ -264,15 +270,19 @@ Events sent on production:
 
 The installation and dryer vent forms send immediately and hold the Send
 button steady for at least half a second. On a fresh thank-you page, taps on
-Call or Text are ignored for the first second after navigation starts. If a
+Call or Text are ignored for the first second after navigation starts. The
+inline guard honors an input timestamp of zero when a tap crosses page
+navigation and the browser dispatches the click late. If a
 send fails, the same protection ends one second after Send. Keyboard calls
 and retries are unaffected. Refreshing a receipt does not restart the guard.
 
 If a visitor leaves after confirmation during the half-second wait, the page
 records the lead and saves the receipt in that history entry. When storage
 is blocked and the lead is already queued, leaving during the callback wait
-saves only the receipt. Back shows the thank-you. A page restored from memory
-reloads once to display it. Neither Back nor refresh counts another lead.
+saves only the receipt. Back centers this interrupted confirmation once,
+after the previous scroll position is restored. Later Back visits respect
+the visitor's scroll position. A page restored from memory reloads once to
+display the confirmation. Neither Back nor refresh counts another lead.
 
 No event includes a name, phone number, address, notes or photos. Google
 signals are off (`allow_google_signals: false`). GA4 sets first-party cookies
@@ -338,12 +348,10 @@ This project is configured for deployment on Vercel. `vercel.json` provides:
 - On `*.vercel.app` previews only, a `form-action 'none'` content security
   policy, so preview forms cannot post anywhere
 
-Every page loads the shared files at the same address, `style.css?v=N` and
-`script.js?v=N`, so a visitor's browser reuses them from page to page. When
-`style.css` or `script.js` changes, raise its `N` on every page that loads it,
-not only the homepage. Before Clone 72 the inner pages used unversioned
-addresses, so the first inner page after the homepage downloaded both files
-again.
+When changing `style.css` or `script.js`, raise the version on each page
+that loads that file. The homepage embeds the generated CSS and uses
+`assets/checkup77/script.js`. The homepage and installation page both
+request `analytics.js?v=91` for the updated receipt behavior.
 
 The body font stack is `'Poppins', 'Poppins Fallback', sans-serif`.
 `Poppins Fallback` (top of `style.css`) is Arial or Roboto scaled to Poppins'
