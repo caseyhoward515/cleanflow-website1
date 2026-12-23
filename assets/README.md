@@ -81,8 +81,10 @@ and installation gradients. Measured worst cases: **7.32:1** for label text
 
 | Dependency | Basis |
 | --- | --- |
-| Poppins (Google Fonts CDN) | SIL Open Font License 1.1 |
-| Font Awesome Free 6.4.0 (jsDelivr) | Icons CC BY 4.0, CSS/JS MIT. Free tier only — no Pro glyphs are referenced. |
+| Poppins (Google Fonts CDN on inner pages; `assets/fonts/v1/poppins-*.woff2` on the homepage) | SIL Open Font License 1.1 (`LICENSE-poppins.txt`) |
+| Font Awesome Free 6.4.0 (jsDelivr on inner pages) | Icons CC BY 4.0, CSS/JS MIT. Free tier only — no Pro glyphs are referenced. |
+| `assets/fonts/v1/icons.woff2` (homepage) | A 106-icon subset of Font Awesome Free 6.4.0 Solid, renamed CleanFlow Icons. SIL Open Font License 1.1 (`LICENSE-icons.txt`) |
+| `assets/work/**/*-480.webp`, `*-800.webp`, `*-1100.webp` | Smaller copies of the homepage work photos beside them. Same ownership as the originals. |
 | Liberation Sans | SIL Open Font License 1.1. Used only inside the social-preview render; the glyphs are baked into the PNG. |
 
 These are typography and icon dependencies, not imagery. See the runtime

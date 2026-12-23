@@ -66,6 +66,8 @@ cleanflow-website1/
 │   ├── home-motion.css / .js     Homepage only: card entrances, drain scene, Services heartbeat
 │   ├── services-motion.css / .js Services page only: desktop photo reveal
 │   ├── site-photography.css
+│   ├── home.css                 Generated: the homepage's six stylesheets in one file (Clone 90). Do not edit
+│   ├── fonts/v1/                Homepage Poppins and icon subset, with licenses (Clone 90)
 │   ├── winter-special.css       Homepage winter offer (Clone 87), loaded after polish.css
 │   ├── winter/                  Winter scene images (WebP)
 │   ├── polish.css               Design polish (Clone 84): loaded last on every page except privacy
@@ -195,6 +197,17 @@ and approved by the owner. Change them only with the owner's approval.
   appearance only, no content. Removing its `<link>` from a page returns that
   page to its Clone 83 look. When it changes, raise `polish.css?v=N` on every
   page that loads it.
+- **Fast homepage (Clone 90).** The styles for the header and top section are
+  built into `index.html`, so the first screen draws without waiting for any
+  other file. The rest arrives in `assets/home.css`, loaded right after the top
+  section. It combines the homepage's six stylesheets, which stay the source of
+  truth. **After changing any of them, the homepage's header or top section, an
+  icon anywhere, or a homepage work photo, run**
+  `python3 tools/build-home.py --packages node_modules`. Setup is at the top of
+  that file. Before pushing, `python3 tools/build-home.py --check` fails if
+  anything is out of date and changes nothing. Do not edit the parts of
+  `index.html` between the `build-home` comments by hand. The short script after
+  the header measures it before the top section draws, so the page does not jump.
 - **Winter special (homepage, Clone 87).** `#special-offer` shows a snow-covered
   home at dusk (`assets/winter-special.css`, images in `assets/winter/`). The
   images load lazily. Snow falls only while the section is on screen
@@ -221,14 +234,14 @@ the corresponding part of the page degrades.
 
 | Dependency | Loaded from | Used for | If unavailable |
 | --- | --- | --- | --- |
-| Poppins | `fonts.googleapis.com` / `fonts.gstatic.com` | Site typeface | Falls back to the system sans-serif |
-| Font Awesome Free 6.4.0 | `cdn.jsdelivr.net` | All icons, including the CSS pseudo-element glyphs | Icons do not render |
+| Poppins | `fonts.googleapis.com` / `fonts.gstatic.com` | Site typeface on the inner pages and privacy page. The homepage serves its own copy from `assets/fonts/v1/` | Falls back to the system sans-serif |
+| Font Awesome Free 6.4.0 | `cdn.jsdelivr.net` | Icons on the inner pages and privacy page, including the CSS pseudo-element glyphs. The homepage serves its own subset from `assets/fonts/v1/` | Icons do not render |
 | Formspree | `formspree.io` | Quote form, dryer vent request and CleanFlow Checkup submissions | Form submissions fail; the phone and text fallback is always shown |
 | Google Analytics 4 | `www.googletagmanager.com` | Visit and lead measurement, production only (see [Analytics](#analytics)) | Nothing on the page changes; visits are not measured |
 | — | — | Imagery is **not** an external dependency. Every image is tracked in `assets/`, or drawn with CSS. See [`assets/README.md`](assets/README.md). | — |
 
-The Font Awesome CDN link is version-pinned. Icons still come from that CDN;
-bringing them in-repo is not yet done. **Imagery is already local** — the site
+The Font Awesome CDN link is version-pinned. Inner pages still use that CDN;
+only the homepage uses the in-repo copy (Clone 90). **Imagery is already local** — the site
 references no external image host.
 
 ---
