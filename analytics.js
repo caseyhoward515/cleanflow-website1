@@ -27,8 +27,9 @@
   let confirmedForm;
   window.cleanflowHasReceipt = formId => confirmedForm === formId;
 
-  function rememberReceipt(formId, url, fresh = false) {
-    history.replaceState({ ...history.state, cleanflowReceipt: { formId, url, fresh } }, "", url);
+  function rememberReceipt(formId, url, flags = {}) {
+    const cleanflowReceipt = { formId, url, fresh: false, ...flags };
+    history.replaceState({ ...history.state, cleanflowReceipt }, "", url);
   }
 
   const needsTapGuard = id => id === "giQuoteForm" || id === "dryerVentForm";
@@ -55,13 +56,13 @@
     gtag("config", measurementId, { allow_google_signals: false });
 
     const saved = history.state?.cleanflowReceipt;
+    let interrupted = false;
     if (saved?.url === location.href) {
       confirmedForm = saved.formId;
-      // Storage-disabled submissions reload with a one-use history receipt.
-      if (saved.fresh) {
-        guardContactTaps(1000);
-        rememberReceipt(confirmedForm, saved.url);
-      }
+      // Consume each one-use flag without counting the same request again.
+      interrupted = saved.interrupted === true;
+      if (saved.fresh) guardContactTaps(1000);
+      if (saved.fresh || interrupted) rememberReceipt(confirmedForm, saved.url);
     }
     try {
       const receipt = JSON.parse(sessionStorage.getItem(receiptKey));
@@ -78,9 +79,9 @@
     } catch {
       // The send handler also works with storage disabled.
     }
-    // Reload can restore the old form's scroll position after the thank-you
-    // message is rendered. Recenter a verified receipt after restoration only.
-    if (confirmedForm && performance.getEntriesByType("navigation")[0]?.type !== "back_forward") {
+    // Back can restore the old Send position over an interrupted confirmation.
+    // Center that receipt once, then respect later history scroll positions.
+    if (confirmedForm && (interrupted || performance.getEntriesByType("navigation")[0]?.type !== "back_forward")) {
       window.addEventListener("pageshow", () => {
         requestAnimationFrame(() => {
           const message = document.querySelector(confirmedForm === "checkupForm"
@@ -131,7 +132,7 @@
         if (navigating || request !== pending) return;
         navigating = true;
         request.returnUrl = null;
-        rememberReceipt(formId, destination.href, needsTapGuard(formId));
+        rememberReceipt(formId, destination.href, { fresh: needsTapGuard(formId) });
         notifyAccepted();
         location.reload();
       };
@@ -303,7 +304,7 @@
 
     // The normal redirect was interrupted after confirmation. Keep only the
     // receipt in this history entry. A cached document still has the old UI.
-    rememberReceipt(form.id, returnUrl);
+    rememberReceipt(form.id, returnUrl, { interrupted: true });
     if (event.persisted) {
       window.addEventListener("pageshow", show => {
         if (show.persisted) location.reload();

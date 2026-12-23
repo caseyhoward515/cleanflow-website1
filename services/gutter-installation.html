@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <script src="/analytics.js?v=89" defer></script>
+    <script src="/analytics.js?v=91" defer></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script>
@@ -23,7 +23,8 @@
   // A busy browser may deliver a first-second tap after a timer has expired.
   // Use the input timestamp and leave keyboard activation alone.
   document.addEventListener("click", event => {
-    const tappedAt = event.timeStamp || performance.now();
+    // A tap queued across navigation can have a valid timestamp of zero.
+    const tappedAt = event.timeStamp ?? performance.now();
     if (event.detail > 0 && tappedAt < 1000 &&
         event.target.closest('a[href^="tel:"], a[href^="sms:"]')) {
       event.preventDefault();
