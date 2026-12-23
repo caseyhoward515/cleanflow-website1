@@ -16,7 +16,7 @@
 
   function leadParameters(details, source) {
     const params = { form_name: details.name };
-    if (details.name === "quote" && source === "gutter_cleaning_calculator") {
+    if (details.name === "quote" && (source === "gutter_cleaning_calculator" || source === "gutter_cost_page")) {
       params.lead_source = source;
     }
     return params;

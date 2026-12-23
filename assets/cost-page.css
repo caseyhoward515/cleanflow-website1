@@ -1,0 +1,115 @@
+/* Gutter cleaning cost calculator page. Loaded after style.css and polish.css. */
+/* The top bar is in the page flow; only the fixed header needs clearing. */
+.cost-page main.page-content { padding-top: var(--header-height, 68px); }
+.cost-wrap { width: min(100% - 32px, 820px); margin-inline: auto; }
+
+/* The calculator is the first screen. */
+.cost-hero.cleaning-calculator { padding-top: 18px; padding-bottom: 26px; }
+.cost-hero .calc-head { margin-bottom: 14px; min-height: 0; }
+.cost-sub { margin: 8px 0 0; color: #cfe0f4; font-size: clamp(.86rem, 3.6vw, 1rem); line-height: 1.45; }
+.cost-hero #cleaningCalculatorTitle { font-size: clamp(1.42rem, 6.6vw, 2.3rem); }
+.cost-hero #cleaningCalculatorTitle::before { height: 128px; top: 50%; margin-top: -10px; transform: translateY(-50%); }
+.cost-hero .calc-head #cleaningCalculatorTitle::before { position: absolute; }
+.cost-hero.calc-measuring .cost-sub { display: none; }
+.cost-hero.calc-measuring .calc-short { color: #fff; }
+.cost-trust { list-style: none; margin: 16px auto 0; padding: 0 4px; max-width: 660px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; color: #e6effa; font-size: clamp(.74rem, 3.1vw, .86rem); line-height: 1.35; }
+.cost-trust li { display: flex; gap: 7px; }
+.cost-trust i { color: #ffc34a; margin-top: .15em; }
+
+/* One tap per answer */
+.cost-ready .cleaning-fields .form-group { position: relative; }
+.cost-ready #homeInputs .cleaning-fields { grid-template-columns: 1fr; gap: 14px; }
+#calculator .cost-source { position: absolute; left: 0; bottom: 0; width: 1px; height: 1px; min-height: 0; opacity: 0; pointer-events: none; padding: 0; border: 0; }
+.cost-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+#calculator .cost-choices button { min-height: 50px; padding: 8px 6px; border: 1.5px solid #b5c7d9; border-radius: 12px; background: #fafcff; color: var(--calculator-ink); font-size: .95rem; font-weight: 600; line-height: 1.25; -webkit-tap-highlight-color: transparent; }
+#calculator .cost-choices button[aria-pressed="true"] { border-color: #15385e; background: #15385e; color: #fff; }
+@media (min-width: 640px) { .cost-choices-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+/* Picking the second answer shows the range, so the button is only for Done. */
+.cost-ready #homeInputs:has(~ #cleaningResult[hidden]) #showCleaningRange { display: none; }
+.cost-ready #homeInputs:has(~ #cleaningResult[hidden]) .calc-privacy { display: none; }
+
+.cost-quick { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin-top: 12px; }
+.cost-quick a { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 8px 10px; border: 1.5px solid #b5c7d9; border-radius: 26px; color: #15385e; font-weight: 700; font-size: .92rem; line-height: 1.25; text-align: center; }
+.cost-quick a[hidden] { display: none; }
+
+/* Below the calculator */
+.cost-section { padding: clamp(40px, 6vw, 68px) 0; }
+.cost-tint { background: var(--pol-tint); }
+.cost-section h2, .cost-final h2 { margin: 0 0 14px; padding: 0; color: var(--pol-ink); font-size: clamp(1.4rem, 5.4vw, 2rem); text-align: left; }
+.cost-section h2::after, .cost-final h2::after { content: none; }
+.cost-section p { color: var(--pol-text); }
+.cost-note { font-size: .86rem; margin: 14px 0 0; }
+
+.cost-review { padding: 30px 0 32px; background: #fff; }
+.cost-review figure { margin-block: 0; }
+.cost-stars { color: #e8930c; font: 1.2rem/1 Arial, sans-serif; letter-spacing: .14em; }
+.cost-review blockquote { margin: 10px 0; color: var(--pol-ink); font-size: clamp(.98rem, 3.9vw, 1.1rem); line-height: 1.6; }
+.cost-review figcaption { color: var(--pol-text); font-size: .9rem; }
+.cost-review figcaption a { color: #135eaf; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+
+.cost-table { width: 100%; border-collapse: separate; border-spacing: 0; background: #fff; border: 1px solid var(--pol-line); border-radius: 16px; overflow: hidden; font-size: clamp(.82rem, 3.5vw, 1rem); }
+.cost-table th, .cost-table td { padding: 8px 6px; border-top: 1px solid var(--pol-line); text-align: center; vertical-align: middle; }
+.cost-table thead th { border-top: 0; background: #15385e; color: #fff; font-weight: 600; padding-block: 12px; }
+.cost-table tr > :first-child { text-align: left; padding-left: 12px; }
+.cost-table tbody th { color: var(--pol-ink); font-weight: 600; line-height: 1.35; width: 34%; }
+.cost-price { display: flex; align-items: center; justify-content: center; min-height: 48px; border-radius: 10px; background: var(--pol-tint); color: #15385e; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cost-price:hover, .cost-price:focus-visible { background: #15385e; color: #fff; }
+
+.cost-factors { margin: 0; display: grid; gap: 0; }
+.cost-factors div { padding: 14px 0; border-top: 1px solid var(--pol-line); }
+.cost-factors dt { color: var(--pol-ink); font-weight: 700; }
+.cost-factors dd { margin: 4px 0 0; color: var(--pol-text); line-height: 1.55; }
+@media (min-width: 700px) { .cost-factors { grid-template-columns: 1fr 1fr; column-gap: 32px; } }
+
+.cost-split { display: grid; gap: 26px; }
+.cost-split img { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 16px; }
+@media (min-width: 800px) { .cost-split { grid-template-columns: minmax(0, 1fr) 320px; align-items: center; } }
+.cost-checks { list-style: none; margin: 0 0 18px; padding: 0; }
+.cost-checks li { display: flex; gap: 10px; padding: 7px 0; color: var(--pol-ink); line-height: 1.45; }
+.cost-checks i { color: #e8930c; margin-top: .22em; }
+.cost-more { color: #135eaf; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; display: inline-block; min-height: 44px; }
+
+.cost-owner { display: flex; gap: 18px; align-items: flex-start; }
+.cost-owner img { width: clamp(76px, 22vw, 120px); height: auto; border-radius: 50%; flex: none; }
+.cost-owner h2 { margin-bottom: 8px; }
+.cost-owner p { margin: 0 0 8px; }
+.cost-owner-links, .cost-final-alt { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+.cost-owner-links a, .cost-final-alt a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.cost-owner-links a { color: #135eaf; }
+
+.cost-faq { background: #fff; border: 1px solid var(--pol-line); border-radius: 12px; margin-top: 10px; }
+.cost-faq summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; padding: 10px 16px; cursor: pointer; list-style: none; }
+.cost-faq summary::-webkit-details-marker { display: none; }
+.cost-faq summary::after { content: "+"; flex: none; font-size: 1.4rem; line-height: 1; color: #15385e; }
+.cost-faq[open] summary::after { content: "−"; }
+.cost-faq h3 { margin: 0; font-size: .98rem; line-height: 1.4; color: var(--pol-ink); }
+.cost-faq p { margin: 0; padding: 0 16px 16px; line-height: 1.6; }
+
+.cost-final { padding: clamp(40px, 6vw, 64px) 0; background: linear-gradient(122deg, #102b4a, #163b60 70%, #153655); color: #fff; }
+.cost-final .cost-wrap { text-align: center; }
+.cost-final h2 { color: #fff; text-align: center; margin-bottom: 8px; }
+.cost-final p { color: #d5e5f7; }
+.cost-final-main { display: flex; align-items: center; justify-content: center; max-width: 420px; min-height: 56px; margin: 16px auto 8px; border-radius: 30px; background: linear-gradient(155deg, #ffda68, #ffb526); color: #102c4c; font-weight: 700; font-size: 1.05rem; }
+.cost-final-alt { justify-content: center; margin: 0; }
+.cost-final-alt a { color: #fff; }
+
+.cost-crumbs { padding: 14px 16px; text-align: center; font-size: .82rem; color: var(--pol-text); }
+.cost-crumbs a { color: #135eaf; text-decoration: underline; }
+
+/* The page's own action bar replaces the floating Services and top buttons. */
+.cost-page .floating-service-trigger, .cost-page .back-to-top { display: none !important; }
+.cost-dock { display: none; }
+@media (max-width: 991.98px) {
+  .cost-dock { position: fixed; z-index: 900; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: 74px 74px 1fr; gap: 8px; padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px)); background: #fff; border-top: 1px solid var(--pol-line); box-shadow: 0 -6px 20px #0b25451f; transform: translateY(110%); visibility: hidden; transition: transform .22s ease, visibility 0s .22s; }
+  .cost-dock.is-on { transform: none; visibility: visible; transition: transform .22s ease; }
+  .cost-dock a { display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 50px; border-radius: 14px; border: 1.5px solid #b5c7d9; color: #15385e; font-weight: 700; font-size: .9rem; white-space: nowrap; }
+  .cost-dock .cost-dock-main { border: 0; background: linear-gradient(155deg, #ffda68, #ffb526); color: #102c4c; font-size: 1rem; }
+  body:is(.menu-open, .radial-menu-open) .cost-dock { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .cost-dock, .cost-dock.is-on { transition: none; } }
+
+/* Hold the calculator's opening height so the page does not jump when it loads. */
+@media (scripting: enabled) {
+  .cost-hero .cleaning-calculator-card { min-height: 278px; }
+  @media (min-width: 640px) { .cost-hero .cleaning-calculator-card { min-height: 236px; } }
+}

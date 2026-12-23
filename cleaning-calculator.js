@@ -448,5 +448,13 @@
     }
   }
 
+  // The cost calculator page's price table reads the same model, so a price
+  // change here reaches it too. Typical debris, roof and access not stated.
+  window.cleanflowTypicalRange = (size, stories) => {
+    const [shortRun, longRun] = homeSizeFeet[size];
+    const at = linearFeet => getEstimateRange({ stories, linearFeet, debris:"medium", access:"unknown", roof:"unknown" });
+    return formatMoney(at(shortRun).low) + "–" + formatMoney(at(longRun).high);
+  };
+
   initCleaningEstimate();
 })();

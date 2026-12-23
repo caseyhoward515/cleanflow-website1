@@ -619,6 +619,21 @@
   box-shadow: 0 20px 52px rgba(13, 27, 54, 0.1);
 }
 
+.resource-card + .resource-card {
+  margin-top: 28px;
+}
+
+/* A portrait photo fills its half of the card instead of stretching it. */
+.resource-card-media.is-cropped {
+  position: relative;
+}
+
+.resource-card-media.is-cropped img {
+  position: absolute;
+  inset: 0;
+  object-position: 50% 30%;
+}
+
 .resource-card-media {
   min-height: 390px;
   background: #0d1b36;

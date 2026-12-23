@@ -1,6 +1,10 @@
 {
   "rewrites": [
     {
+      "source": "/gutter-cleaning-cost-calculator",
+      "destination": "/gutter-cleaning-cost-calculator.html"
+    },
+    {
       "source": "/services",
       "destination": "/services.html"
     },

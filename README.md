@@ -50,6 +50,7 @@ cleanflow-website1/
 ├── about.html
 ├── resources.html                Resources hub
 ├── privacy.html                  Privacy & cookies (own styles, loads no site scripts)
+├── gutter-cleaning-cost-calculator.html  Price landing page (Clone 92)
 ├── services/
 │   ├── gutter-cleaning.html
 │   ├── gutter-installation.html
@@ -66,6 +67,7 @@ cleanflow-website1/
 │   ├── home-motion.css / .js     Homepage only: card entrances, drain scene, Services heartbeat
 │   ├── services-motion.css / .js Services page only: desktop photo reveal
 │   ├── site-photography.css
+│   ├── cost-page.css / .js       Cost calculator page only (Clone 92)
 │   ├── home.css                 Generated: the homepage's six stylesheets in one file (Clone 90). Do not edit
 │   ├── fonts/v1/                Homepage Poppins and icon subset, with licenses (Clone 90)
 │   ├── winter-special.css       Homepage winter offer (Clone 87), loaded after polish.css
@@ -77,9 +79,10 @@ cleanflow-website1/
 │   ├── *.svg                     Calculator illustrations
 │   └── README.md                 Asset ownership and licensing
 ├── integrations/quote-sms/       Apps Script for lead text alerts (not deployed)
+├── tools/                        Homepage builder and cost-table price check
 ├── script.js                     Shared behaviour for every page except privacy
 ├── analytics.js                  GA4 and form sending (see Analytics)
-├── cleaning-calculator.js        Gutter-cleaning cost calculator (home, gutter cleaning)
+├── cleaning-calculator.js        Gutter-cleaning cost calculator (home, gutter cleaning, cost page)
 ├── style.css
 ├── favicon.ico, apple-touch-icon.png
 ├── sitemap.xml, robots.txt
@@ -117,9 +120,10 @@ treating that manifest as complete.
 | Seamless gutter installation | `services/gutter-installation.html` | `/services/gutter-installation` | yes |
 | Underground downspout drainage | `services/underground-downspout-drainage.html` | `/services/underground-downspout-drainage` | yes |
 | Dryer vent cleaning | `services/dryer-vent-cleaning.html` | `/services/dryer-vent-cleaning` | yes |
+| Gutter cleaning cost calculator | `gutter-cleaning-cost-calculator.html` | `/gutter-cleaning-cost-calculator` | yes |
 | Privacy & cookies | `privacy.html` | `/privacy.html` | no (served by file name) |
 
-The first nine routes appear in `sitemap.xml`; the privacy page does not. Each
+Every route except the privacy page appears in `sitemap.xml`. Each
 page's canonical URL is the URL above. Internal links throughout the site use
 these paths.
 
@@ -127,6 +131,25 @@ Gutter repairs and gutter guards are sections on `/services`
 (`#gutter-repairs-service`, `#gutter-protection-service`) rather than dedicated
 pages. Underground drainage has its own page and also keeps a section on
 `/services` (`#underground-drainage-service`).
+
+### Cost calculator page (Clone 92)
+
+`/gutter-cleaning-cost-calculator` is the landing page for price searches. It
+is linked from Resources and from every footer "Cost Calculator" link. The
+calculators on the homepage and the gutter-cleaning page stay where they are.
+
+- It runs the same `cleaning-calculator.js`, so prices live in one place.
+  `assets/cost-page.js` and `assets/cost-page.css` add the tap buttons, the
+  "Text this range" link, the price-by-home-size table and the phone bar.
+- The price table is also written into the HTML so search engines and visitors
+  without JavaScript can read it. **After changing prices, run
+  `node tools/check-cost-page.js`** and update the table (and the FAQ wording
+  and its schema) if it reports a difference.
+- Requests sent from this page keep the usual subject line and carry
+  `lead_source: gutter_cost_page`.
+- The floating Services and Back to Top buttons are hidden here. Below 992px a
+  Call / Text / price bar appears instead, only while the calculator, closing
+  section and footer are off screen.
 
 ---
 
@@ -139,7 +162,7 @@ page only wires up the components it actually contains.
 | --- | --- |
 | Service wheel | A complete six-service static fallback ships in every page except the privacy page. JavaScript enhances that markup and only fills the overlay if a page shipped it empty. Exactly one floating trigger is guaranteed. |
 | Mobile navigation | Toggle button with `aria-expanded` / `aria-controls`, Escape to close, and focus moved into and restored out of the menu. |
-| Cost calculator | The homepage and gutter-cleaning page share one calculator. Home size and stories give a price range and the option to request a free on-site estimate. Optional refinements cover roof shape, room for a ladder, gutter length and debris. Some steep sections add $45 to the high end. A mostly steep roof or difficult ground adds $45 to both ends, once even when both apply. |
+| Cost calculator | The homepage, gutter-cleaning page and cost calculator page share one calculator. Home size and stories give a price range and the option to request a free on-site estimate. Optional refinements cover roof shape, room for a ladder, gutter length and debris. Some steep sections add $45 to the high end. A mostly steep roof or difficult ground adds $45 to both ends, once even when both apply. |
 | CleanFlow Checkup | Guided questionnaire that assembles a summary, preselects the quote form's service, and posts to Formspree as `multipart/form-data` with optional photos. Photos are validated client-side for type, per-file size, and total size before submit. |
 | Review carousel | Auto-advancing with pause control, dot navigation with `aria-current`, and reduced-motion handling. |
 | Accordions | Semantic buttons with `aria-expanded` and `aria-controls`. |
@@ -265,7 +288,7 @@ Events sent on production:
 | Event | When | Parameters |
 | --- | --- | --- |
 | Page views | GA4's default page tracking | GA4 defaults |
-| `generate_lead` | Once per form submission that Formspree confirms | `form_name` (`quote`, `checkup`, `gutter_installation` or `dryer_vent`), plus `lead_source: gutter_cleaning_calculator` for estimate requests from the calculator |
+| `generate_lead` | Once per form submission that Formspree confirms | `form_name` (`quote`, `checkup`, `gutter_installation` or `dryer_vent`), plus `lead_source` for estimate requests from the calculator: `gutter_cleaning_calculator`, or `gutter_cost_page` from the cost calculator page |
 | `services_wheel_open` | Each time a visitor opens the Services wheel from the floating Services button by tap, click or key press (added in Clone 71). A script's `click()` is not counted. A tap that lands before `analytics.js` has loaded is counted once it does. | None of its own; GA4 still records its standard page and device details |
 
 The installation and dryer vent forms send immediately and hold the Send
