@@ -187,7 +187,7 @@
           <div class="calc-line calc-ticks" aria-hidden="true"><span>50 ft</span><span>500 ft</span></div>
         </div>
         <details class="cleaning-options cleaning-roof-details">
-          <summary>Roof, access &amp; debris</summary>
+          <summary><span>Refine my estimate<small>Roof, ladder access &amp; debris</small></span></summary>
           <fieldset class="cleaning-roof-fieldset">
             <legend>From the yard, which picture looks most like the roof above your gutters?</legend>
             <div class="cleaning-roof-options">${roofOptions}

@@ -1,7 +1,7 @@
 {
  "inputs": {
   "css": {
-   "style.css": "9cfc7877aaf0a74b15fa324262860bad469a0aec3cf0c962a3a76fcf1101bbb5",
+   "style.css": "36dac1e928f8fc744e495acd2732a554425ffa33ed5825adf764e32dae222b26",
    "assets/site-photography.css": "e2da4f351eec4d4b256ba78e6df1c012aa225f1b64d403181ee80d81b6549164",
    "assets/home-motion.css": "6ae3097c1f742fc7f91fd5a647b165668d579f3dd041962d94e81af0c3169e68",
    "assets/checkup77/guide.css": "ab1bd0abd8a65e54361c38572008d52d2ef5092abf496ba821ff8087bc15f009",
@@ -21,7 +21,7 @@
   }
  },
  "outputs": {
-  "assets/home.css": "e288b1dbab1ab4b46f1dfb47c709bec6e8a8046ecc2a16331f37b517b205baf0",
+  "assets/home.css": "c7aa813db26d08f74e4767fb49b2ff542eabb474fe0ab842108bf246fe60db1d",
   "assets/fonts/v1/LICENSE-icons.txt": "820bbde20fe718e9ca04253814cc4ba06e128b49fdd643299967b344096c3d84",
   "assets/fonts/v1/LICENSE-poppins.txt": "5c4a92c8f8ce0ab211f4c72889d82383c9644546115d9ba39a4f2d5b8f37014b",
   "assets/fonts/v1/icons.woff2": "de0069f293c362a8ca0f4f80beb2ded47abda81958699f18afb8c0e7b55bd8b6",
@@ -50,6 +50,6 @@
  },
  "blocks": {
   "head": "e91d8721540d04215cf22c439296084b84332c3b2d1e702c85ff91164a6dfef9",
-  "styles": "781d97747e40290c44cae363e099bec6ee777e7f01cdfed10c33524c6d812763"
+  "styles": "1c021f8b367a91817bc0ab75cecbc821ab4cf43ac61e921c87b1af40523a2f5d"
  }
 }

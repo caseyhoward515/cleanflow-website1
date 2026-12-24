@@ -763,8 +763,11 @@ a.btn[href="#calculator"]::after {
 }
 #feetSlider.calc-unset { opacity: .65; }
 .calc-ticks { margin-top: -5px; color: #45627c; font-size: .8rem; }
-#calculator .cleaning-options { margin: 4px 0 -8px; }
-#calculator .cleaning-options > summary { background: white; border: none; padding: 9px 0; color: #193c60; font-size: .9rem; }
+/* A boxed control, so people can see there is something here to tap. */
+#calculator .cleaning-options { margin: 10px 0 0; }
+#calculator .cleaning-options > summary { min-height: 60px; padding: 9px 16px; border: 2px solid #9fc2e3; border-radius: 13px; background: #edf6fd; color: #164b83; font-size: 1rem; font-weight: 700; }
+#calculator .cleaning-options > summary:hover { border-color: #2563a3; }
+#calculator .cleaning-options > summary small { display: block; color: #45627c; font-size: .8rem; font-weight: 500; }
 #calculator .cleaning-address { grid-column: 1 / -1; }
 #calculator #cleaningQuoteRange {
     margin: 14px 0;
